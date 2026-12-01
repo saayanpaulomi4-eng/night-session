@@ -236,6 +236,15 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);lin
 .onjoin input{flex:1 1 0;width:0;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:6px;color:var(--chalk);font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:8px}
 .onjoin input:focus{outline:2px solid var(--optic);outline-offset:1px}
 .onwait{display:grid;justify-items:center;gap:12px;text-align:center}
+.onfmt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.onfmt button{min-width:0;padding:7px 6px;font-size:13px;letter-spacing:.03em;white-space:normal;line-height:1.15}
+.onlobby{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(520px,100%)}
+.lteam{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px;text-align:left;background:rgba(255,255,255,.03)}
+.lteam em{font-style:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lrow{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.lrow b{font-weight:600;color:var(--muted);text-align:right}
+.lrow.in b{color:var(--chalk)}
+@media (max-width:520px){.onlobby{grid-template-columns:1fr}}
 .onwait p{margin:0;color:var(--muted)}
 .onwait .btns{justify-content:center}
 .oncode{font-family:var(--display);font-weight:800;font-size:clamp(54px,12vw,84px);letter-spacing:.24em;color:var(--optic);line-height:1;padding-left:.24em}
@@ -683,14 +692,14 @@ kbd.wide{min-width:52px}
 
 <div class="ov" id="online" hidden>
   <div class="slate menu">
-    <div class="mtop"><h1>Online <em>1v1</em></h1><div class="kicker">Play a friend on their own device</div></div>
+    <div class="mtop"><h1>Online <em>1v1 · 2v2</em></h1><div class="kicker">Play friends on their own devices</div></div>
     <p class="lede" id="onStatus">Host a match and send your friend the code, type the code your friend sent you, or find a random opponent.</p>
     <div class="onrow" id="onPick">
-      <div class="oncol"><h3>Host a match</h3><p>You get a 4-letter code to send your friend. Your match length and court are used.</p><button class="cta" id="onCreate">Create match</button></div>
+      <div class="oncol"><h3>Host a match</h3><div class="seg onfmt" id="onFmt" role="group" aria-label="Match format"><button data-f="S">1v1</button><button data-f="A">2v2 · each + CPU</button><button data-f="B">2v2 · team up</button><button data-f="C">2v2 · 4 people</button></div><p id="onFmtTxt">You get a 4-letter code to send your friend. Your match length and court are used.</p><button class="cta" id="onCreate">Create match</button></div>
       <div class="oncol"><h3>Random match</h3><p>Get paired with the next person who taps this. You each get a random player · quick match · random court.</p><button class="cta" id="onRandom">Find match</button></div>
       <div class="oncol"><h3>Join a match</h3><p>Type the code your friend sent you.</p><div class="onjoin"><input id="onCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Match code"><button class="cta" id="onJoin">Join</button></div></div>
     </div>
-    <div class="onwait" id="onWait" hidden><div class="oncode" id="onCodeBig">----</div><p id="onWaitTxt">Waiting for your friend to join…</p><div class="btns"><button class="ghost" id="onCopy">Copy invite</button><button class="ghost" id="onCancel">Cancel</button></div></div>
+    <div class="onwait" id="onWait" hidden><div class="oncode" id="onCodeBig">----</div><p id="onWaitTxt">Waiting for your friend to join…</p><div class="onlobby" id="onLobby" hidden></div><div class="btns"><button class="cta" id="onStart" hidden>Start match</button><button class="ghost" id="onCopy">Copy invite</button><button class="ghost" id="onCancel">Cancel</button></div></div>
     <p class="fine">You play as <b id="onYou"></b> (pick your player on the main menu; a random match picks for you). No account needed: anyone with the game's link and your code can join.</p>
     <div class="btns"><button class="ghost" id="onBack">← Back</button></div>
   </div>
@@ -908,7 +917,7 @@ function createSim(H, cfg) {
     deadT: 0, after: null, score: null, stats: null, longest: 0,
     rally: { lastHitter: -1, lastAth: -1, isServe: false, boxSign: 1, shots: 0, lastHitT: 0, touched: false },
     srvAth: 0, taker: [0, 1], takerT: 0,
-    timers: [], input: { x: 0, z: 0 }, aim: { x: 0, z: 0 }, input2: { x: 0, z: 0 }, aim2: { x: 0, z: 0 }, hold: null, netHold: 0.34, sprint: false,
+    timers: [], input: { x: 0, z: 0 }, aim: { x: 0, z: 0 }, input2: { x: 0, z: 0 }, aim2: { x: 0, z: 0 }, inN: {}, aimN: {}, remMoves: {}, netHoldN: {}, hold: null, netHold: 0.34, sprint: false,
   };
 
   function later(sec, fn) { S.timers.push({ t: S.t + sec, fn }); }
@@ -1230,9 +1239,10 @@ function createSim(H, cfg) {
   const ALC_FH = [117, 128, 140];
   // (how far behind his own baseline a player stands, in metres - Medvedev's Deep wall)
   const behindBase = h => h.side * h.pos.z - 11.885;
-  // online 1v1 (cfg.net): both players are people - the far one plays from a friend's device
-  const isMe = h => h.idx === 0 || (!!cfg.net && h.idx === 1);
-  const remote = h => h.idx === 1 && !!cfg.net;
+  // online (cfg.net): the far player plays from a friend's device - in doubles (v190) any of the other three may, the
+  // ones listed in cfg.netRem; the rest are CPU players
+  const remote = h => !!cfg.net && h.idx !== 0 && (cfg.netRem ? cfg.netRem.includes(h.idx) : h.idx === 1);
+  const isMe = h => h.idx === 0 || remote(h);
   // the rating a stroke actually plays at, after the player's ability
   function statFor(h, kind) {
     let v = h.prof[kind]; if (!isMe(h)) return v;
@@ -2045,8 +2055,8 @@ function createSim(H, cfg) {
   function retake() {
     if (P.length < 4 || S.phase !== 'rally' || S.rally.lastHitter < 0 || S.rally.isServe) return;
     const t = 1 - S.rally.lastHitter, cur = P[S.taker[t]];
-    const me = P[0];
-    if (t === 0 && cur !== me && (me.charging || me.pending) && me.plan && Math.hypot(me.plan.x - me.pos.x, me.plan.z - me.pos.z) < ASSIST_R * 1.2 && !(cur.anim.fwd || (cur.anim.active && !cur.anim.prep))) { S.taker[0] = 0; return; }
+    // (v190: any person - online doubles can have two on a team, or a friend paired with the CPU)
+    for (const me of teamOf(t)) if (!me.ai && cur !== me && (me.charging || me.pending) && me.plan && Math.hypot(me.plan.x - me.pos.x, me.plan.z - me.pos.z) < ASSIST_R * 1.2 && !(cur.anim.fwd || (cur.anim.active && !cur.anim.prep))) { S.taker[t] = me.idx; return; }
     if (S.t - S.takerT < 0.15) return;
     const tc = timeToCrossExact(cur); if (isFinite(tc) && tc < 0.5) { S.takerT = S.t; return; }
     if (cur.anim.fwd) return;
@@ -2188,7 +2198,11 @@ function createSim(H, cfg) {
     if (!h.ai) H.miss(h.idx);
   }
   function powerAt(h, t) { return clamp(0.2 + (t - h.chStart) / 0.7 * 0.8, 0.2, 1); }
-  const inpOf = i => i === 1 && cfg.net ? S.input2 : S.input, aimOf = i => i === 1 && cfg.net ? S.aim2 : S.aim;
+  const inpOf = i => i && cfg.net && remote(P[i]) ? (i === 1 ? S.input2 : S.inN[i] || (S.inN[i] = { x: 0, z: 0 })) : S.input;
+  const aimOf = i => i && cfg.net && remote(P[i]) ? (i === 1 ? S.aim2 : S.aimN[i] || (S.aimN[i] = { x: 0, z: 0 })) : S.aim;
+  const holdFor = h => S.netHoldN[h.idx] || S.netHold;
+  // (online host: how late each friend's strikes have been landing - for the ball as drawn, see hostLt)
+  const lsOf = i => { const L = S.lsN || (S.lsN = {}); return L[i] || (L[i] = { lates: [], sv: [], est: undefined, dev: undefined }); };
   function aimNow(i = 0) { const A = aimOf(i); return { lx: clamp(A.x, -1, 1), d: clamp(-A.z, -1, 1) }; }
   const AIM_D = { top: 0.2, flat: 0.35, slice: 0.15, lob: 0.3, drop: 0, smash: 0.3 };
   // Two shot buttons. Space: topspin (up = flat drive, down = lob). Shift: slice (down = drop shot).
@@ -2235,7 +2249,7 @@ function createSim(H, cfg) {
       //  14 m on this screen. Swinging at it, they are allowed a little more reach here; one they really can't get to,
       //  their screen says so at once)
       const rch = canReach(h, ball.x, ball.y) || (Math.abs(ball.x - h.pos.x) <= 2.7 + Math.min(0.6, Math.hypot(h.vel.x, h.vel.z) * 0.1) && ball.y > 0.04 && ball.y <= 3.3);
-      if ((h.charging || h.pending || netStrikeDue(h)) && !S.hold && (h.pending || netStrikeDue(h) || (rch && h.netHeldK !== hk))) { h.netHeldK = hk; S.hold = { idx: h.idx, t: S.t, until: S.t + S.netHold }; return; }
+      if ((h.charging || h.pending || netStrikeDue(h)) && !S.hold && (h.pending || netStrikeDue(h) || (rch && h.netHeldK !== hk))) { h.netHeldK = hk; S.hold = { idx: h.idx, t: S.t, until: S.t + holdFor(h) }; return; }
       // (v171: a ball they haven't pressed for flies on by. It used to wait at their racket for the fifth of a second a
       //  last-moment press would take to get here - on every ball they let go by, a winner or one going out: the ball
       //  stopped at them on this screen, and on theirs it stopped, or was pulled back to them, as it went past. A press
@@ -2273,7 +2287,7 @@ function createSim(H, cfg) {
       if (r.isServe) return;
       if (h.ai) {
         if (h.plan && h.plan.leave) return;
-        if (h.team === 0 && (P[0].charging || P[0].pending)) return;
+        if (P.some(m => m !== h && m.team === h.team && !m.ai && (m.charging || m.pending))) return;
         if (!canReach(h, ball.x, ball.y) || Math.abs(ball.x - h.pos.x) > 1.25) return;
       } else if (!(h.charging || h.pending)) return;
     }
@@ -2407,14 +2421,13 @@ function createSim(H, cfg) {
 
   // online: a friend moves on their own screen (no waiting on the network to see their own player respond); we are
   // told where they are and how fast they're going, and follow that - flown on by how old the news is
-  function followRemote(p, dt) {
-    const R = S.remMove;
+  function followRemote(p, R, dt) {
     if (teamInc(p) && p.plan && S.t - p.planT > 0.1) { const keep = p.plan.readyAt; p.plan = computePlan(p, predict(ball)); p.plan.readyAt = keep; p.planT = S.t; }
     // (v149: the track arrives already smooth - played back from a short buffer of where they actually were, in
     //  order - so it is followed exactly. It used to chase a guess of where they'd be by now, which overshot every
     //  stop and turn and sprang back: the "jelly" look)
     const e = Math.min(0.05, Math.max(0, S.t - R.t));
-    p.pos.x = clamp(R.x + R.vx * e, -9.5, 9.5); p.pos.z = clamp(R.z + R.vz * e, -19.5, -0.75);
+    p.pos.x = clamp(R.x + R.vx * e, -9.5, 9.5); p.pos.z = p.side > 0 ? clamp(R.z + R.vz * e, 0.75, 19.5) : clamp(R.z + R.vz * e, -19.5, -0.75);
     p.vel.x = R.vx; p.vel.z = R.vz;
     p.assist = R.as || 0;
   }
@@ -2642,7 +2655,7 @@ function createSim(H, cfg) {
     return true;
   }
   function netStrikeApply(h) {
-    const sk = h.netSk, hd0 = S.hold && !S.hold.serve && S.hold.idx === h.idx ? S.hold : null; sk.done = true; S.hold = null; h.netFell = false;
+    const sk = h.netSk, hd0 = S.hold && !S.hold.serve && S.hold.idx === h.idx ? S.hold : null, ret = !!S.rally.isServe; sk.done = true; S.hold = null; h.netFell = false;
     if (sk.pass) { h.netPass = S.tossStart + ':' + S.rally.shots; return; } // (it went by them without a swing: on it goes)
     if (sk.miss) { whiff(h); S.rally.touched = true; return; }
     // (v167: the ball was stopped where OUR copy of them meets it, but they struck it a moment earlier or later on their
@@ -2658,9 +2671,15 @@ function createSim(H, cfg) {
     // the ball has been in flight since they struck it: catch up to now (a few hundredths of a second, normally)
     let rem = clamp(S.t - sk.t, 0, 0.6);
     // (how far behind the drawn ball had to be for this one: from the earlier of the stop and their strike)
-    const rl = sk.relHold !== undefined ? sk.relHold : clamp(S.t - (hd0 ? Math.min(hd0.t, sk.t) : sk.t), 0, 0.5); S.lateEst = S.lateEst === undefined ? rl : S.lateEst * 0.7 + rl * 0.3;
-    S.lateDev = S.lateDev === undefined ? 0.02 : S.lateDev * 0.8 + Math.abs(rl - S.lateEst) * 0.2;
-    const Ls = S.lates || (S.lates = []); Ls.push(rl); if (Ls.length > 12) Ls.shift();
+    const rl = sk.relHold !== undefined ? sk.relHold : clamp(S.t - (hd0 ? Math.min(hd0.t, sk.t) : sk.t), 0, 0.5);
+    // (v190: a return of serve is kept apart - see hostLtSv; and each friend's own, in doubles)
+    const LS = lsOf(h.idx);
+    if (ret) { LS.sv.push(rl); if (LS.sv.length > 8) LS.sv.shift(); }
+    else {
+      LS.est = LS.est === undefined ? rl : LS.est * 0.7 + rl * 0.3;
+      LS.dev = LS.dev === undefined ? 0.02 : LS.dev * 0.8 + Math.abs(rl - LS.est) * 0.2;
+      LS.lates.push(rl); if (LS.lates.length > 12) LS.lates.shift();
+    }
     while (rem > 1e-6) { const st = Math.min(1 / 240, rem); rem -= st; EV.length = 0; stepBall(ball, st, EV); bRec(st, undefined, S.t - rem); for (const e of EV) onEvent(e); }
     for (const a of P) if (a !== h) a.prevF = null;
   }
@@ -2682,7 +2701,7 @@ function createSim(H, cfg) {
       return;
     }
     if (hd.grace && !h.charging && !h.pending) { if (S.t >= hd.until) S.hold = null; return; } // (nothing came: the ball goes on by)
-    if (hd.grace) hd.until = Math.max(hd.until, hd.t + S.netHold); // (a press came: wait for their strike as usual)
+    if (hd.grace) hd.until = Math.max(hd.until, hd.t + holdFor(h)); // (a press came: wait for their strike as usual)
     if (S.t >= hd.until + (remote(h) && (h.charging || h.pending) ? 0.15 : 0) || (!h.charging && !h.pending)) resolveHold();
   }
   function resolveHold() {
@@ -2734,12 +2753,15 @@ function createSim(H, cfg) {
       S.t += h;
       if (S.phase === 'serveReady') { holdBall(); continue; }
       if (S.phase === 'feedWait') { machineBall(); P[0].prevF = null; continue; }
-      if (cfg.net && S.phase === 'rally' && !S.hold && netStrikeDue(P[1]) && S.t >= P[1].netSk.t - 1e-4) netStrikeApply(P[1]);
-      if (cfg.net && S.phase === 'rally' && P[1].netFell) netStrikeLate(P[1]);
-      if (cfg.net && S.phase === 'toss' && netServeDue(P[1]) && S.t - S.tossStart >= P[1].netSk.tt - 1e-4) netServeApply(P[1]);
+      if (cfg.net) for (const q of P) {
+        if (!remote(q)) continue;
+        if (S.phase === 'rally' && !S.hold && netStrikeDue(q) && S.t >= q.netSk.t - 1e-4) netStrikeApply(q);
+        if (S.phase === 'rally' && q.netFell) netStrikeLate(q);
+        if (S.phase === 'toss' && netServeDue(q) && S.t - S.tossStart >= q.netSk.tt - 1e-4) netServeApply(q);
+      }
       if (S.hold) { holdTick(); if (S.hold) continue; }
       // online: a friend's serve waits at the top of the toss until their release arrives
-      if (S.phase === 'toss' && cfg.net && S.srvAth === 1 && !S.hold && !S.srvHeld && (P[1].charging || P[1].awaitPress) && S.tossT > tossIdeal(P[1]) - 0.01 && S.tossT < tossIdeal(P[1]) + 0.2 && ball.vy < 0) { S.hold = { idx: 1, t: S.t, until: S.t + S.netHold, serve: true }; S.srvHeld = true; continue; }
+      if (S.phase === 'toss' && cfg.net && P[S.srvAth] && remote(P[S.srvAth]) && !S.hold && !S.srvHeld) { const q = P[S.srvAth]; if ((q.charging || q.awaitPress) && S.tossT > tossIdeal(q) - 0.01 && S.tossT < tossIdeal(q) + 0.2 && ball.vy < 0) { S.hold = { idx: q.idx, t: S.t, until: S.t + holdFor(q), serve: true }; S.srvHeld = true; continue; } }
       EV.length = 0; stepBall(ball, h, EV); bRec(h);
       for (const e of EV) onEvent(e);
       if (S.phase === 'toss') {
@@ -2768,7 +2790,8 @@ function createSim(H, cfg) {
     // impact lands with weight (too short to touch anyone's timing)
     if (S.hitStop > 0) { S.hitStop -= Math.min(rdt, 0.05); S.timeScale = Math.min(S.timeScale, 0.08); }
     const dt = Math.min(rdt, 0.05) * S.timeScale;
-    updatePlayer(dt, 0); if (cfg.net) { if (S.remMove && S.remMove.pe === (S.pe || 0) && S.t - S.remMove.t < 0.6) followRemote(P[1], dt); else updatePlayer(dt, 1); }
+    updatePlayer(dt, 0);
+    if (cfg.net) for (const q of P) { if (!remote(q)) continue; const R = S.remMoves[q.idx]; if (R && R.pe === (S.pe || 0) && S.t - R.t < 0.6) followRemote(q, R, dt); else updatePlayer(dt, q.idx); }
     retake();
     updateAI(dt);
     if (S.phase === 'rally') for (const a of P) {
@@ -2877,7 +2900,8 @@ function createSim(H, cfg) {
     // two players or four
     P.length = 0; for (const a of (DBL() ? P4 : P4.slice(0, 2))) P.push(a);
     P[0].prof = PROFILES[cfg.player] || PROFILES.fed; P[0].hand = P[0].prof.hand;
-    P[1].ai = !cfg.net; S.hold = null; S.input2.x = S.input2.z = S.aim2.x = S.aim2.z = 0;
+    for (let i = 1; i < P.length; i++) P[i].ai = !remote(P[i]);
+    S.hold = null; S.input2.x = S.input2.z = S.aim2.x = S.aim2.z = 0; S.inN = {}; S.aimN = {}; S.remMoves = {}; S.netHoldN = {}; S.lsN = {};
     // the CPU's own ratings scale with difficulty
     { const r = [80, 89, 100, 110][cfg.diff] || 88; P[1].prof = Object.assign({}, PROFILES.cpu, { serve: r, fh: r, bh: r, net: r - 2, speed: 88, slice: r, drop: r - 2 }); }
     // an epic: the CPU IS the real opponent (their ratings, hand and style); the difficulty still sets how sharp it plays
@@ -2891,7 +2915,17 @@ function createSim(H, cfg) {
       // doubles: your partner and the two opponents are real players (named on the menu); the difficulty sets how
       // sharp they play, as in an epic
       const t = [-12, -5, 0, 8][cfg.diff] || 0, as = (a, key) => { const o = PROFILES[key] || PROFILES.cpu; a.prof = Object.assign({}, o); for (const k of ['serve', 'fh', 'bh', 'net', 'slice', 'drop']) a.prof[k] = o[k] + t; a.hand = a.prof.hand || 1; };
-      as(P[2], cfg.partner); as(P[1], cfg.opp1); as(P[3], cfg.opp2);
+      if (cfg.net && Array.isArray(cfg.lineup)) {
+        // (v190, online doubles) each person plays their own player (their own custom ratings, if they built one);
+        // the CPU players as in doubles
+        for (let i = 1; i < 4; i++) {
+          const key = cfg.lineup[i];
+          if (!remote(P[i])) { as(P[i], key); continue; }
+          const o = PROFILES[key] && key !== 'cpu' ? PROFILES[key] : PROFILES.fed, cu = cfg.cusN && cfg.cusN[i]; P[i].prof = Object.assign({}, o);
+          if (key === 'cus' && cu && typeof cu === 'object') for (const k of ['serve', 'fh', 'bh', 'net', 'speed', 'slice', 'drop']) { const v = +cu[k]; if (isFinite(v)) P[i].prof[k] = clamp(Math.round(v), 0, 250); }
+          P[i].hand = P[i].prof.hand || 1;
+        }
+      } else { as(P[2], cfg.partner); as(P[1], cfg.opp1); as(P[3], cfg.opp2); }
       NAME[0] = P[0].prof.short + '·' + P[2].prof.short; NAME[1] = P[1].prof.short + '·' + P[3].prof.short;
     }
     for (const a of P) { a.stamina = 1; a.cheer = 0; a.slump = 0; a.megaArmed = false; a.megaSpent = false; a.abilOn = false; a.alcN = 0; }
@@ -2905,10 +2939,14 @@ function createSim(H, cfg) {
     _dbg: { computePlan, doStrike, doServe, afterStrike, onEvent },
     newMatch, setDrill, MACHINE, DRILLS, update, shotDown, shotUp, chargeInfo, timeToCrossExact, crossPointExact, aimPreview, predict, timeToCross, incomingTo, teamInc,
     setInput(x, z, ax, az) { S.input.x = x; S.input.z = z; S.aim.x = ax === undefined ? x : ax; S.aim.z = az === undefined ? z : az; },
-    setInput2(x, z, ax, az) { S.input2.x = x; S.input2.z = z; S.aim2.x = ax; S.aim2.z = az; },
-    setRemoteMove(x, z, vx, vz, pe, age, as) { S.remMove = { x, z, vx, vz, pe, age, as, t: S.t }; },
+    isRemote(i) { return !!P[i] && remote(P[i]); },
+    lsOf,
+    setInput2(x, z, ax, az, i = 1) { const I = i === 1 ? S.input2 : S.inN[i] || (S.inN[i] = { x: 0, z: 0 }), A = i === 1 ? S.aim2 : S.aimN[i] || (S.aimN[i] = { x: 0, z: 0 }); I.x = x; I.z = z; A.x = ax; A.z = az; },
+    setRemoteMove(x, z, vx, vz, pe, age, as, i = 1) { S.remMoves[i] = { x, z, vx, vz, pe, age, as, t: S.t }; },
     moveSelf(i, dt) { updatePlayer(dt, i); },
-    setNetHold(sec, behind) { S.netHold = clamp(sec, 0.2, 0.55); S.netBehind = clamp(behind || 0, 0, 0.3); },
+    setNetHold(sec, behind, i) { const v = clamp(sec, 0.2, 0.55); if (i) S.netHoldN[i] = v; else S.netHold = v; S.netBehind = clamp(behind || 0, 0, 0.3); },
+    // (v190, online) a friend who has gone: the CPU plays their player from now on (doubles carries on)
+    netDrop(i) { const h = P[i]; if (!h || !cfg.netRem) return; cfg.netRem = cfg.netRem.filter(k => k !== i); h.ai = true; h.charging = false; h.pending = null; h.netSk = null; h.awaitPress = false; delete S.remMoves[i]; if (S.hold && S.hold.idx === i) S.hold = null; aiCache = null; },
     // online helpers: a friend's strike (host), our own strike / swing / ball on the friend's screen (guest)
     setNetStrike(i, sk) { const h = P[i]; if (!h.netSk || h.netSk.k !== sk.k) { sk.rcvT = S.t; h.netSk = sk; } },
     tossNow(i) { tossStart(P[i]); P[i].charging = true; P[i].awaitPress = false; return Object.assign({}, ball); },
@@ -2972,7 +3010,7 @@ if ($('fade')) $('fade').classList.remove('on');
 { const st = document.getElementById('stage'); if (st) st.querySelectorAll('canvas').forEach(c => c.remove()); }
 
 /* ---------------- settings ---------------- */
-const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo: 1 };
+const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo: 1, onFmt: 'S' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('night-session-tennis') || '{}')); } catch (e) {}
 // an in-page copy too, so a restart inside the page (switching graphics) keeps the settings even where storage is blocked
 if (window.__nightSessionSettings) Object.assign(settings, window.__nightSessionSettings);
@@ -3442,13 +3480,32 @@ function netTPlane(b, zc, dir, maxT) {
 //  trip and a little, 0.1 to 0.25 s; it was up to 0.45 s. A few very late strikes - a hiccup in the connection, or
 //  swings let go too early to be sent ahead - had the next few of your shots drawn at two thirds of their pace and the
 //  friend's sent back at 1.6 times it. Beyond it the ball waits at their racket for a moment instead)
-function hostLtCap() { const r = NET.peerRtt > 0 ? NET.peerRtt : NET.rtt > 0 ? NET.rtt : 150; return Math.max(0.1, Math.min(0.25, 0.03 + r / 2000)); }
-function hostLt(S) {
-  const Ls = S.lates, cap = hostLtCap();
-  if (!Ls || Ls.length < 3) return Math.min(cap, Math.max(0.03, (S.lateEst === undefined ? 0.05 : S.lateEst) + 1.5 * (S.lateDev || 0.02) + 0.01));
+// (v190) each friend's connection, as their game reports it (in doubles there can be three)
+const netCn = i => (NET.GN && NET.GN[i]) || { rtt: NET.peerRtt, dl: NET.peerDl, ping: NET.peerPing };
+const netRttOf = i => { const c = netCn(i); return c.rtt > 0 ? c.rtt : NET.rtt > 0 ? NET.rtt : 150; };
+function hostLtCap(i) { const r = netRttOf(i); return Math.max(0.1, Math.min(0.25, 0.03 + r / 2000)); }
+function hostLt(S, i = 1) {
+  const LS = sim.lsOf(i), Ls = LS.lates, cap = hostLtCap(i);
+  // (v190: until their first few rally strikes are in, about what one costs at this connection's speed - returns of
+  //  serve, which used to give the first figures, are kept apart now)
+  if (!Ls || Ls.length < 3) return Math.min(cap, Math.max(0.03, (LS.est === undefined ? Math.max(0.05, netRttOf(i) / 2000 - 0.05) : LS.est) + 1.5 * (LS.dev || 0.02) + 0.01));
   const s = Ls.slice().sort((a, b) => a - b);
   return Math.min(cap, Math.max(0.025, s[Math.floor(0.7 * (s.length - 1))] + 0.015));
 }
+// (v190) your serve: the friend's screen no longer runs it in quick to make up what the connection costs (it came in
+// at up to 1.4 times its pace there - their serves and yours looked nothing alike), so their return lands about that
+// much later here, and the room for it is made here - your serve is drawn that much slower, as theirs is on their own
+// screen. Kept apart from the rally's (much smaller) lateness, from their recent returns, or worked out from the
+// connection until there are some
+function hostLtSvCap(i) { const r = netRttOf(i) + (netCn(i).dl || 45); return Math.max(0.1, Math.min(0.42, 0.03 + r / 1000 * 0.8)); }
+function hostLtSv(S, i = 1) {
+  const Ls = sim.lsOf(i).sv, cap = hostLtSvCap(i);
+  if (!Ls || Ls.length < 2) { const r = netRttOf(i) + (netCn(i).dl || 45); return Math.min(cap, Math.max(0.04, r / 1000 - 0.12)); }
+  const s = Ls.slice().sort((a, b) => a - b);
+  return Math.min(cap, Math.max(0.03, s[Math.floor(0.7 * (s.length - 1))] + 0.015));
+}
+// (v190) who strikes the ball next: the other side's player (in doubles, the one of the pair who is taking it)
+function netNextOf(S) { const t = 1 - S.rally.lastHitter, P = sim.P; if (S.rally.lastHitter < 0) return null; return P.length === 4 ? P[S.taker ? S.taker[t] : t] || null : P[t]; }
 function hostDisp(rdt, b) {
   const clamp = (v, a, c) => v < a ? a : v > c ? c : v;
   const S = sim.S, Hh = S.bh, n = Hh ? Hh.length / 9 : 0;
@@ -3460,29 +3517,32 @@ function hostDisp(rdt, b) {
   //  away below, HBS). It used to stay where it was in time - on the new flight, already far out of their racket)
   if (S.btCutN !== HD.cutN) { HD.cutN = S.btCutN; if (HD.td !== null && isFinite(S.btCut) && HD.td > S.btCut && S.btCut <= bt) HD.td = S.btCut; }
   if (HD.td === null || HD.td > bt || bt - HD.td > 0.75) HD.td = bt;
-  const P1 = sim.P[1], P0 = sim.P[0], L = bt - HD.td, CF = sim.CF;
+  // (v190: who strikes it next - a friend (whose strike lands here late), or you or the CPU (here and now); and whether
+  //  the last strike was a friend's, still to be reached by the ball as drawn)
+  const nx = netNextOf(S), nxRem = !!nx && sim.isRemote(nx.idx), remLast = S.rally.lastAth > 0 && sim.isRemote(S.rally.lastAth);
+  const L = bt - HD.td, CF = sim.CF;
   let rate = 1;
   if (S.phase === 'dead') rate = clamp(1 + L / 0.5, 1, 1.25); // (the point's over: the ball we draw catches up gently - it used to jump)
-  else if (S.rally.lastHitter === 0) {
+  else if (nxRem && !(remLast && S.btSk !== undefined && HD.td < S.btSk - 1e-4 && S.btSk <= bt)) {
     // (how late their strikes have been landing, with room for the connection's unevenness)
-    const Lt = hostLt(S);
+    const sv = !!S.rally.isServe, Lt = sv ? hostLtSv(S, nx.idx) : hostLt(S, nx.idx);
     // (waiting at their racket for their strike: on at the same pace, easing in only if it is nearly there)
     if (S.hold) rate = clamp(Math.min(HD.r, L / 0.045), 0.12, 1);
     else {
-      const R = netTPlane(b, P1.pos.z + CF, -1, 1.5);
+      const R = netTPlane(b, nx.pos.z + nx.fwd * CF, nx.side, 1.5);
       // (v171: gone by them without a stroke - nothing more to wait for: it catches up gently. It went on slowing
       //  towards the room for a strike that wasn't coming, at three quarters of its pace until the point was over)
       if (R <= 0) rate = clamp(1 + L / 0.3, 1, 1.25);
-      else rate = L < Lt ? clamp(1 - (Lt - L) / Math.max(0.1, R), 0.72, 1) : clamp(1 + (L - Lt) / Math.max(0.15, R), 1, 1.3);
+      else rate = L < Lt ? clamp(1 - (Lt - L) / Math.max(0.1, R), sv ? 0.6 : 0.72, 1) : clamp(1 + (L - Lt) / Math.max(0.15, R), 1, 1.3);
     }
-  } else if (S.btSk !== undefined && HD.td < S.btSk - 1e-4 && S.btSk <= bt) {
+  } else if (remLast && S.btSk !== undefined && HD.td < S.btSk - 1e-4 && S.btSk <= bt) {
     rate = HD.rOut || 1; // (still drawing the ball on its way into their stroke: at the pace it had)
   } else {
-    // their shot: caught up evenly over its flight, done a moment before it reaches you
-    const R = netTPlane(b, P0.pos.z - CF, 1, 1.5);
+    // their shot: caught up evenly over its flight, done a moment before it reaches you (or the CPU player taking it)
+    const R = nx ? netTPlane(b, nx.pos.z + nx.fwd * CF, nx.side, 1.5) : 1.5;
     rate = clamp(1 + L / Math.max(0.08, R - 0.1), 1, 1.45);
   }
-  if (S.phase === 'rally' && S.rally.lastHitter === 0 && !S.hold) HD.rOut = rate;
+  if (S.phase === 'rally' && nxRem && !S.hold) HD.rOut = rate;
   HD.r = rate;
   HD.td = Math.min(bt, HD.td + rdt * S.timeScale * rate);
   const F = S.bft && S.bft.length === n ? S.bft : null;
@@ -3512,7 +3572,7 @@ const H = {
     // (v169) online host: the friend's strike comes into our game as soon as it arrives, but the ball we draw is a
     // moment behind it - the hit is seen and heard when that ball gets to their racket (it used to be up to a fifth of
     // a second early: the sound, and the ball drawn leaving the strings while it was still metres away)
-    if (NET.live && NET.role === 'host' && idx === 1 && !bD && HD.td !== null && sim.S.btSk !== undefined && HD.td < sim.S.btSk - 1e-4) { HD.q.push({ bt: sim.S.btSk, k: 's', idx, info }); return; }
+    if (NET.live && NET.role === 'host' && idx > 0 && sim.isRemote(idx) && !bD && HD.td !== null && sim.S.btSk !== undefined && HD.td < sim.S.btSk - 1e-4) { HD.q.push({ bt: sim.S.btSk, k: 's', idx, info }); return; }
     const bF = bD || sim.ball;
     rpEvent('strike', { idx, power: info.power, smash: info.smash, volley: info.volley, type: info.type, kmh: info.kmh, label: info.label, serve: !!info.serve, side: info.side, tw: !!info.tweener, q: info.q });
     if (idx === 0) { const pr = sim.predict(sim.ball); if (pr.fb) { landFlash.position.x = pr.fb.x; landFlash.position.z = pr.fb.z; landFlashT = Math.min(1.1, pr.fb.t + 0.35); } }
@@ -10784,7 +10844,9 @@ function netPingTick(now) {
   const el = document.getElementById('netPing'); if (!el) return;
   if (!NET.live) { if (!el.hidden) el.hidden = true; return; }
   if (now - netPingT < 500) return; netPingT = now;
-  const ms = Math.round(NET.role === 'host' ? (NET.peerRtt || 0) : NET.rtt), via = NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : '';
+  // (v190: hosting doubles, the slowest friend's)
+  let hm = 0; if (NET.role === 'host' && NET.GN) for (const i in NET.GN) if (sim.isRemote(+i)) { const c = NET.GN[i]; hm = Math.max(hm, c.ping || c.rtt || 0); }
+  const ms = Math.round(NET.role === 'host' ? (hm || NET.peerPing || NET.peerRtt || 0) : (NET.ping || NET.rtt)), via = NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : '';
   el.hidden = !(ms > 0);
   el.className = ms < 110 ? '' : ms < 220 ? 'mid' : 'bad';
   const rl = via === 'relay' || via === 'turn';
@@ -10808,7 +10870,7 @@ function netPingTick(now) {
 }
 // (v181) The connection over the match, in words, for the match report (and the ping's tooltip): how the two games were
 // linked, the round trip, how often updates were held up, why there was no direct link - and which way got there first
-const netHostName = u => { try { const p = new URL(u).hostname.split('.'); return p.length > 1 ? p[p.length - 2] : p[0]; } catch (e) { return ''; } };
+const netHostName = u => { try { const h = new URL(u).hostname, K = { 'broker.emqx.io': 'EMQX', 'broker-cn.emqx.io': 'EMQX Asia', 'broker.hivemq.com': 'HiveMQ', 'mqtt.eclipseprojects.io': 'Eclipse' }; if (K[h]) return K[h]; const p = h.split('.'); return p.length > 1 ? p[p.length - 2] : p[0]; } catch (e) { return ''; } };
 function netCxLines() {
   const C = NET.cx; if (!C) return [];
   const v = C.via, ks = Object.keys(v).filter(k => k !== '-' && k !== 'none');
@@ -10832,7 +10894,8 @@ function netCxLines() {
   if (parts.length > 1) out.push('First to arrive: ' + parts.join(' · '));
   return out;
 }
-window.__nightNet = () => ({ role: NET.role, mix: NET.R ? !!NET.R.mix : null, resets: NET.rtResets || 0, cx: netCxLines(), ice: NET.ice || null, live: NET.live, mid: NET.mid, started: NET.startedMid, ok: NET.R && NET.R.ok, err: NET.R && NET.R.err, remote: NET.R && NET.R.remote ? Object.keys(NET.R.remote).join(',') + '|go=' + NET.R.remote.go : null, rn: NET.R && NET.R.rn, sn: NET.R && NET.R.sn, buf: NET.buf.length, delay: Math.round(NET.delay), rtt: Math.round(NET.rtt), hold: window.__nightSession && window.__nightSession.S.netHold, via: NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : null }); // (for testing)
+window.__nightNet = () => ({ role: NET.role, mix: NET.R ? !!NET.R.mix : null, resets: NET.rtResets || 0, cx: netCxLines(), ice: NET.ice || null, live: NET.live, mid: NET.mid, started: NET.startedMid, ok: NET.R && NET.R.ok, err: NET.R && NET.R.err, remote: NET.R && NET.R.remote ? Object.keys(NET.R.remote).join(',') + '|go=' + NET.R.remote.go : null, rn: NET.R && NET.R.rn, sn: NET.R && NET.R.sn, buf: NET.buf.length, delay: Math.round(NET.delay), rtt: Math.round(NET.rtt), hold: window.__nightSession && window.__nightSession.S.netHold, via: NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : null,
+  relay: { sel: NET.relaySel, cs: MQ.cs ? MQ.cs.map(c => [c.up ? 1 : 0, c.dead ? 1 : 0, c.rttMed() === null ? null : Math.round(c.rttMed())]) : null }, ping: Math.round(NET.ping || 0), peerPing: Math.round(NET.peerPing || 0), peerRtt: Math.round(NET.peerRtt || 0), snapLen: NET.snapLen, snapMax: NET.snapMax }); // (for testing)
 const NET_PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 const NET_TEST = (() => { try { const m = /[?&]nettest(?:=(\d+))?/.exec(location.search); const j = /[?&]netjit=(\d+)/.exec(location.search); return m ? { lat: +(m[1] || 0), jit: j ? +j[1] : 0 } : null; } catch (e) { return null; } })();
 const NET = { oppBg: false, mode: 'code', slot: 0, qGen: 0, qTries: 0, lib: null, libP: null, R: null, role: null, code: '', live: false, mid: null, timer: null, keep: null,
@@ -10871,12 +10934,12 @@ function netRoom(code, role, rnd) {
     onPeers(cb, onClose) { R.cb = cb; R.onClose = onClose; return () => { R.cb = null; }; },
     rx(d, via, rk) {
       if (R.closed || !d || typeof d !== 'object') return;
-      if (d.full) { R.fail('full'); return; }
+      if (d.full) { R.nx = typeof d.nx === 'string' && /^-[23]$/.test(d.nx) ? d.nx : null; R.fail('full'); return; }
       const now = performance.now(), kind = via === 'r' ? 'r' : 'd';
       netArrive(R, kind, rk || kind, d.n, now);
       if (!(d.n > R.rn) || !d.p || typeof d.p !== 'object') return; // (late or repeated)
       if (NET.live && NET.cx && R.lastIn && now - R.lastIn > 400 && now - (NET.liveT || 0) > 3000) NET.cx.gaps++; // (a hiccup: nothing new for 0.4 s)
-      R.rn = d.n; R.remote = d.p; R.lastIn = now; R.via = R.mix ? 'm' : kind;
+      R.rn = d.n; R.remote = d.p; R.lastIn = now; R.via = R.mix ? 'm' : kind; d.p.__at = now; // (v190: when it came in - for the ping)
       R.inbox.push(d.p); if (R.inbox.length > 40) R.inbox.shift(); // (every update, in order - not just the newest)
       if (R.cb) R.cb({ left: [] });
     },
@@ -10894,22 +10957,57 @@ function netRoom(code, role, rnd) {
 //     messages through it - a little slower, but it works from almost anywhere a web page works.
 // Every message carries a number and the receiver drops ones it already has, so sending the same message both ways is
 // harmless; once the direct link is up and talking, the relay goes quiet (it stays connected as a backup).
-const NET_RELAYS = (() => { try { const m = /[?&]netrelay=([^&]+)/.exec(location.search); if (m) return decodeURIComponent(m[1]).split(','); } catch (e) {} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt']; })();
+// (v190) four public servers, in different parts of the world: each game measures how quickly each one answers it,
+// the two games tell each other, and the match goes through the two with the quickest way through for the pair of them
+// (it used to be the first two whatever: a server on another continent from both players cost a round trip of 300 ms
+// and more, with a nearer one unused)
+const NET_RELAYS = (() => { try { const m = /[?&]netrelay=([^&]+)/.exec(location.search); if (m) return decodeURIComponent(m[1]).split(','); } catch (e) {} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt']; })();
 const NET_NOP2P = (() => { try { return /[?&]nop2p\b/.test(location.search); } catch (e) { return false; } })();
-// a minimal MQTT 3.1.1 client (connect, subscribe to one topic, publish, keep-alive): JSON messages, QoS 0
+// a minimal MQTT 3.1.1 client (connect, subscribe, publish, keep-alive): JSON messages, QoS 0
 // (v179) Every update carries the whole match as it is now, and presses and strikes are repeated in the ones after, so
 // a missed update costs nothing but the next one supersedes it. When a connection can't keep up, the browser queues
 // what it is given and sends it late: each update then waits behind all the older ones, and the delay grows second by
 // second. So an update is skipped while the way out still holds more than about two earlier ones (one update is 1-2 KB).
 const NET_BUF = 4000;
-function mqttOpen(urls, topic, onMsg, onState) {
+// (v190) one connection to each server, shared by every room on the page (a host with three friends has three rooms -
+// it used to be two connections per room), opened as the online menu opens so a room is up at once
+const MQ = { cs: null, subs: new Map(), ls: new Set(), closeT: null };
+function mqStart() {
+  clearTimeout(MQ.closeT); MQ.closeT = null;
+  if (!MQ.cs) MQ.cs = NET_RELAYS.map((u, i) => mqConn(u, i));
+  return MQ;
+}
+// (no room left: closed a while later - unless a new one comes along)
+function mqIdle() {
+  clearTimeout(MQ.closeT);
+  MQ.closeT = setTimeout(() => { MQ.closeT = null; if (MQ.subs.size || !MQ.cs) return; const om = document.getElementById('online'); if (om && !om.hidden) { mqIdle(); return; } for (const c of MQ.cs) c.close(); MQ.cs = null; }, 60000);
+}
+function mqSub(topic, fn) {
+  mqStart(); MQ.subs.set(topic, fn); for (const c of MQ.cs) c.sub(topic);
+  return () => { if (MQ.subs.get(topic) !== fn) return; MQ.subs.delete(topic); if (MQ.cs) for (const c of MQ.cs) c.unsub(topic); if (!MQ.subs.size) mqIdle(); };
+}
+const mqUp = () => !!MQ.cs && MQ.cs.some(c => c.up);
+const mqDead = () => !!MQ.cs && MQ.cs.every(c => c.dead && !c.up);
+function mqPub(topic, obj, drop, sel) { if (MQ.cs) for (const c of MQ.cs) if (c.up && (!sel || sel.includes(c.bi))) c.pub(topic, obj, drop); }
+const mqRtt = bi => { const c = MQ.cs && MQ.cs[bi]; return c && c.up ? c.rttMed() : null; };
+function mqConn(url, bi) {
   const enc = new TextEncoder(), dec = new TextDecoder();
-  let ws = null, i = 0, closed = false, buf = new Uint8Array(0), ping = null;
+  const cid = 'nst' + Math.random().toString(36).slice(2, 14), pgT = 'night-session-tennis/pg/' + cid;
+  let ws = null, buf = new Uint8Array(0), ka = null, pgIv = null, pid = 1, fails = 0;
   const str = t => { const b = enc.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (h, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n); const o = new Uint8Array(1 + len.length + body.length); o[0] = h; o.set(len, 1); o.set(body, 1 + len.length); return o; };
-  const M = { up: false,
-    pub(t, obj, drop) { if (!M.up || !ws) return; if (drop && ws.bufferedAmount > NET_BUF) { NET.held = (NET.held || 0) + 1; return; } try { const tb = str(t), pb = enc.encode(JSON.stringify(obj)), body = new Uint8Array(tb.length + pb.length); body.set(tb); body.set(pb, tb.length); ws.send(pkt(0x30, body)); } catch (e) {} },
-    close() { closed = true; M.up = false; clearInterval(ping); try { ws.send(new Uint8Array([0xe0, 0])); } catch (e) {} try { ws.close(); } catch (e) {} } };
+  const C = { bi, url, up: false, dead: false, closed: false, rtt: [],
+    raw(b) { try { if (ws && ws.readyState === 1) ws.send(b); } catch (e) {} },
+    sub(t) { if (!C.up) return; C.raw(pkt(0x82, new Uint8Array([pid >> 8, pid & 255, ...str(t), 0]))); pid = pid % 60000 + 1; },
+    unsub(t) { if (!C.up) return; C.raw(pkt(0xa2, new Uint8Array([pid >> 8, pid & 255, ...str(t)]))); pid = pid % 60000 + 1; },
+    // (one connection carries every room's updates now: a host with three friends sends three each time - the way out
+    //  is only backed up beyond about two updates for each of them)
+    pub(t, obj, drop) { if (!C.up || !ws) return; if (drop && ws.bufferedAmount > NET_BUF * Math.max(1, MQ.subs.size)) { NET.held = (NET.held || 0) + 1; return; } try { const tb = str(t), pb = enc.encode(JSON.stringify(obj)), body = new Uint8Array(tb.length + pb.length); body.set(tb); body.set(pb, tb.length); ws.send(pkt(0x30, body)); } catch (e) {} },
+    // (how long this server takes to send a message back to us: the middle of the last few)
+    rttMed() { const r = C.rtt; if (!r.length) return null; const v = r.slice().sort((a, b) => a - b); return v[v.length >> 1]; },
+    close() { C.closed = true; C.up = false; clearInterval(ka); clearInterval(pgIv); try { if (ws) ws.send(new Uint8Array([0xe0, 0])); } catch (e) {} try { if (ws) ws.close(); } catch (e) {} } };
+  const state = st => { for (const fn of [...MQ.ls]) { try { fn(bi, st); } catch (e) {} } };
+  const ping = () => C.pub(pgT, { t: Math.round(performance.now() * 10) / 10 });
   const feed = b => {
     const a = new Uint8Array(buf.length + b.length); a.set(buf); a.set(b, buf.length); buf = a;
     for (;;) {
@@ -10919,62 +11017,90 @@ function mqttOpen(urls, topic, onMsg, onState) {
       if (buf.length < k + n) return;
       const t = buf[0], body = buf.subarray(k, k + n); buf = buf.slice(k + n);
       const ty = t >> 4;
-      if (ty === 2) { // CONNACK
+      if (ty === 2) { // CONNACK: listen for our own pings and every room's messages, then say we're up
         if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
-        M.up = true; ws.send(pkt(0x82, new Uint8Array([0, 1, ...str(topic), 0])));
-        clearInterval(ping); ping = setInterval(() => { try { ws.send(new Uint8Array([0xc0, 0])); } catch (e) {} }, 20000);
-      } else if (ty === 9) onState('up'); // SUBACK: listening
-      else if (ty === 3) { const tl = (body[0] << 8) | body[1], q = (t >> 1) & 3; try { onMsg(JSON.parse(dec.decode(body.subarray(2 + tl + (q ? 2 : 0))))); } catch (e) {} }
+        C.up = true; C.dead = false; fails = 0; C.rtt = [];
+        C.sub(pgT); for (const tp of MQ.subs.keys()) C.sub(tp);
+        clearInterval(ka); ka = setInterval(() => C.raw(new Uint8Array([0xc0, 0])), 20000);
+        clearInterval(pgIv); pgIv = setInterval(ping, 2000); setTimeout(ping, 150); setTimeout(ping, 600);
+        state('up');
+      } else if (ty === 3) {
+        const tl = (body[0] << 8) | body[1], q = (t >> 1) & 3, tp = dec.decode(body.subarray(2, 2 + tl));
+        let m = null; try { m = JSON.parse(dec.decode(body.subarray(2 + tl + (q ? 2 : 0)))); } catch (e) {}
+        if (!m) continue;
+        if (tp === pgT) { const r = performance.now() - m.t; if (r >= 0 && r < 5000) { C.rtt.push(r); if (C.rtt.length > 7) C.rtt.shift(); } continue; }
+        const fn = MQ.subs.get(tp); if (fn) { try { fn(m, bi); } catch (e) {} }
+      }
     }
   };
   const go = () => {
-    if (closed) return;
-    if (i >= urls.length) { onState('dead'); i = 0; setTimeout(go, 5000); return; } // (all down: keep trying now and then)
-    const url = urls[i++];
-    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { setTimeout(go, 0); return; }
+    if (C.closed) return;
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { fails++; C.dead = true; state('dead'); setTimeout(go, Math.min(30000, 4000 * fails)); return; }
     ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
-    const me = ws, to = setTimeout(() => { if (ws === me && !M.up) { try { me.close(); } catch (e) {} } }, 6000);
-    me.onopen = () => { try { me.send(pkt(0x10, new Uint8Array([...str('MQTT'), 4, 2, 0, 30, ...str('nst' + Math.random().toString(36).slice(2, 14))]))); } catch (e) {} };
+    const me = ws, to = setTimeout(() => { if (ws === me && !C.up) { try { me.close(); } catch (e) {} } }, 6000);
+    me.onopen = () => { try { me.send(pkt(0x10, new Uint8Array([...str('MQTT'), 4, 2, 0, 30, ...str(cid)]))); } catch (e) {} };
     me.onmessage = ev => { if (ws === me && ev.data instanceof ArrayBuffer) feed(new Uint8Array(ev.data)); };
     me.onerror = () => {};
-    me.onclose = () => { clearTimeout(to); if (ws !== me) return; clearInterval(ping); const was = M.up; M.up = false; if (closed) return; if (was) { onState('down'); i = 0; setTimeout(go, 800); } else setTimeout(go, 0); };
+    me.onclose = () => {
+      clearTimeout(to); if (ws !== me) return; clearInterval(ka); clearInterval(pgIv); const was = C.up; C.up = false; if (C.closed) return;
+      if (was) { state('down'); setTimeout(go, 800); }
+      else { fails++; C.dead = true; state('dead'); setTimeout(go, Math.min(30000, 4000 * fails)); } // (not reachable from here: tried again now and then, less often)
+    };
   };
   go();
-  return M;
-}
-// both relays at once: every message goes through each one that is up, and whichever copy arrives first is used (the
-// other is dropped as a repeat) - so the match runs at the speed of the faster one, and carries on if either drops
-function mqttMulti(urls, topic, onMsg, onState) {
-  const st = urls.map(() => 'conn');
-  const cs = urls.map((u, i) => mqttOpen([u], topic, m => onMsg(m, i), x => { st[i] = x; if (x === 'up') onState('up'); else if (x === 'dead' && st.every(v => v === 'dead')) onState('dead'); }));
-  return { get up() { return cs.some(c => c.up); }, pub(t, o, drop) { for (const c of cs) if (c.up) c.pub(t, o, drop); }, close() { for (const c of cs) c.close(); } };
+  return C;
 }
 // one "room" on the relay: the host listens on .../h, a guest on .../g; hello -> welcome, then data both ways
+// (v190) every 2 s each game tells the other how quickly each server answers it; the match then goes through the two
+// servers with the quickest way through for the two of them - set-up messages still go through every one
 function netRelayLink(key, role, R, H) {
   const me = Math.random().toString(36).slice(2, 10), base = 'night-session-tennis/' + NET_V + '/' + key + '/';
-  let other = null, tries = 0, helloT = null;
-  const out = (k, x, drop) => C.pub(base + (role === 'host' ? 'g' : 'h'), Object.assign({ k, f: me }, x), drop);
+  const inT = base + (role === 'host' ? 'h' : 'g'), outT = base + (role === 'host' ? 'g' : 'h');
+  let other = null, tries = 0, helloT = null, theirs = null, sel = null, selT = 0;
+  const out = (k, x, drop, only) => mqPub(outT, Object.assign({ k, f: me }, x), drop, only);
   const hello = () => { if (R.closed || other || L.closed) return; if (++tries > 16) { H.relayNo(); return; } out('hello', { tok: H.tok }); helloT = setTimeout(hello, 700); };
-  const C = mqttMulti(NET_RELAYS, base + (role === 'host' ? 'h' : 'g'), (m, bi) => {
+  const unsub = mqSub(inT, (m, bi) => {
     if (!m || m.f === me || R.closed || L.closed) return;
     if (role === 'host') {
       if (m.k === 'hello') {
         if (other === m.f) { out('welcome', { to: other }); return; }
-        if (!H.claim(m.tok)) { if (!R.rnd) out('d', { to: m.f, d: { full: 1 } }); return; }
-        other = m.f; out('welcome', { to: other }); H.up('relay'); return;
+        if (!H.claim(m.tok)) { if (!R.rnd) out('d', { to: m.f, d: netFull() }); return; }
+        other = m.f; theirs = null; out('welcome', { to: other }); H.up('relay'); return;
       }
     } else if (m.k === 'welcome' && m.to === me && !other) { other = m.f; clearTimeout(helloT); H.up('relay'); return; }
     if (m.k === 'd' && m.to === me && (!other || m.f === other)) { if (other) H.inRelay(); H.rx(m.d, bi); return; }
+    if (m.k === 'bk' && m.to === me && other && m.f === other && Array.isArray(m.r)) { theirs = m.r.map(v => typeof v === 'number' && isFinite(v) ? v : null); return; }
     if (m.k === 'sig' && m.to === me && other && m.f === other) { H.sig(m.s); return; } // (v171: setting up the direct link)
     if (m.k === 'bye' && m.f === other) { other = null; H.down('relay'); }
-  }, st => {
-    if (st === 'up') { L.dead = false; if (role === 'guest' && !other) { tries = 0; clearTimeout(helloT); hello(); } else if (other && role === 'guest') out('hello', { tok: H.tok }); }
-    else if (st === 'dead') { L.dead = true; H.relayDead(); }
   });
-  const L = { closed: false, dead: false, up: () => !!other && C.up,
-    send: d => { if (other) out('d', { to: other, d }, true); }, // (match updates may be skipped while the connection is busy - never set-up messages)
+  const onState = (bi, st) => {
+    if (L.closed) return;
+    if (st === 'up') { L.dead = false; if (role === 'guest' && !other) { tries = 0; clearTimeout(helloT); hello(); } else if (other && role === 'guest') out('hello', { tok: H.tok }); }
+    else if (st === 'dead' && mqDead()) { L.dead = true; H.relayDead(); }
+  };
+  MQ.ls.add(onState);
+  // (the servers may be up already, or all out of reach already)
+  setTimeout(() => { if (L.closed) return; if (mqUp()) onState(-1, 'up'); else if (mqDead()) onState(-1, 'dead'); }, 0);
+  const bkIv = setInterval(() => { if (other && !L.closed) out('bk', { to: other, r: NET_RELAYS.map((u, i) => { const r = mqRtt(i); return r === null ? null : Math.round(r); }) }); }, 2000);
+  // (the two quickest ways through - ours and theirs added up. Until both sides have figures, every server that's up;
+  //  a server they can't reach isn't used. A new choice only for a real gain, so it doesn't flicker between two)
+  const pick = () => {
+    const now = performance.now(); if (now - selT < 1000) return sel; selT = now;
+    const sc = NET_RELAYS.map((u, i) => { const a = mqRtt(i), b = theirs ? theirs[i] : null; return a === null || !theirs || b === null ? Infinity : a + b; });
+    const order = sc.map((v, i) => i).filter(i => isFinite(sc[i])).sort((a, b) => sc[a] - sc[b]);
+    if (!order.length) { sel = null; return sel; }
+    // (hosting doubles with friends on the relay, each update goes to each of them: only the quickest server then, unless
+    //  the next is about as quick - two copies of three friends' updates is a lot to send)
+    const two = MQ.subs.size < 2 || (order.length > 1 && sc[order[1]] - sc[order[0]] < 25);
+    const best = order.slice(0, two ? 2 : 1), worst = v => Math.max(...v.map(i => sc[i])), quick = v => Math.min(...v.map(i => sc[i]));
+    const keep = sel && sel.length === best.length && sel.every(i => isFinite(sc[i])) && quick(sel) <= quick(best) + 15 && worst(sel) <= worst(best) + 40;
+    if (!keep) { sel = best; NET.relaySel = sel.slice(); }
+    return sel;
+  };
+  const L = { closed: false, dead: false, up: () => !!other && mqUp(),
+    send: d => { if (other) out('d', { to: other, d }, true, pick()); }, // (match updates may be skipped while the connection is busy - never set-up messages)
     sig: s => { if (other) out('sig', { to: other, s }); },
-    close: () => { L.closed = true; clearTimeout(helloT); try { if (other) out('bye', { to: other }); } catch (e) {} C.close(); } };
+    close: () => { L.closed = true; clearTimeout(helloT); clearInterval(bkIv); MQ.ls.delete(onState); try { if (other) out('bye', { to: other }); } catch (e) {} unsub(); } };
   return L;
 }
 const NET_ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' },
@@ -11113,7 +11239,7 @@ function netDualLink(code, role, R) {
       peer = new Peer(id, { debug: 1, config: NET_ICE });
       peer.on('connection', c => {
         const t = c.metadata && c.metadata.tok;
-        if (!H.claim(t)) { c.on('open', () => { try { c.send({ full: 1 }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); }); return; }
+        if (!H.claim(t)) { c.on('open', () => { try { c.send(netFull()); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 400); }); return; }
         if (conn && conn !== c) { try { conn.close(); } catch (e) {} }
         attach(c);
         if (rnd) startRelay(id + '~' + c.peer); // (a random pair meets on the relay too, under both their names)
@@ -11164,7 +11290,7 @@ function netTestLink(code, role, R) {
     const m = ev.data; if (!m || m.from === me || R.closed) return;
     if (m.k === 'claim' && role === 'host' && !other && m.from !== me) { if (performance.now() - t0 > 300 || me < m.from) post({ k: 'taken', from: me, to: m.from }); return; } // (like the real server: one claim wins)
     if (m.k === 'taken' && m.to === me && role === 'host' && !other) { R.fail('taken'); return; }
-    if (m.k === 'hello' && role === 'host') { if (other && other !== m.from) { if (!R.rnd) post({ k: 'd', from: me, to: m.from, d: { full: 1 } }); return; } other = m.from; R.ok = true; R.lastIn = performance.now(); post({ k: 'welcome', from: me, to: other }); R.flush(); return; }
+    if (m.k === 'hello' && role === 'host') { if (other && other !== m.from) { if (!R.rnd) post({ k: 'd', from: me, to: m.from, d: netFull() }); return; } other = m.from; R.ok = true; R.lastIn = performance.now(); post({ k: 'welcome', from: me, to: other }); R.flush(); return; }
     if (m.k === 'welcome' && role === 'guest' && m.to === me) { other = m.from; R.ok = true; R.lastIn = performance.now(); R.flush(); return; }
     if (m.k === 'bye' && m.from === other) { R.gone(); return; }
     if (m.k === 'd' && m.to === me && (!other || m.from === other)) R.rx(m.d);
@@ -11187,6 +11313,8 @@ function netStatus(msg) {
 function showOnline() {
   ['menu', 'end', 'pause', 'epics', 'doubles', 'rallies'].forEach(id => $(id).hidden = true);
   $('online').hidden = false; $('onPick').hidden = false; $('onWait').hidden = true; netStatus();
+  if (netHere()) { mqStart(); mqIdle(); } // (v190: the relay servers connected and measured while you choose)
+  renderOnFmt();
   $('onYou').textContent = (sim.PROFILES[settings.player] || sim.PROFILES.fed).name;
   setTimeout(() => (netHere() ? $('onCreate') : $('onBack')).focus({ preventScroll: true }), 0);
 }
@@ -11201,16 +11329,21 @@ function netFindRandom() { NET.qGen++; NET.qTries = 0; netOpen(netSlot(1), 'gues
 async function netOpen(code, role, mode = 'code', slot = 0) {
   netLeave();
   NET.role = role; NET.code = code; NET.mode = mode; NET.slot = slot; NET.live = false; NET.mid = null; NET.startedMid = null;
-  const rnd = mode === 'random', gen = NET.qGen;
-  $('onPick').hidden = true; $('onWait').hidden = false; $('onCodeBig').textContent = code; $('onStatus').hidden = true; $('onCodeBig').hidden = rnd || role !== 'host'; $('onCopy').hidden = rnd;
-  $('onWaitTxt').textContent = rnd ? 'Looking for an opponent…' : role === 'host' ? 'Connecting…' : `Joining match ${code}…`;
+  NET.ping = 0; NET.peerPing = 0; NET.relaySel = null; NET.GN = {};
+  if (role !== 'host' || mode === 'random') NET.fmt = 'S'; // (a friend learns the format from the host; a random match is 1v1)
+  const rnd = mode === 'random', gen = NET.qGen, shown = code.slice(0, 4);
+  $('onPick').hidden = true; $('onWait').hidden = false; $('onCodeBig').textContent = shown; $('onStatus').hidden = true; $('onCodeBig').hidden = rnd || role !== 'host'; $('onCopy').hidden = rnd;
+  $('onLobby').hidden = true; $('onStart').hidden = true;
+  $('onWaitTxt').textContent = rnd ? 'Looking for an opponent…' : role === 'host' ? 'Connecting…' : `Joining match ${shown}…`;
   const okLib = await netLoadLib();
   if (NET.role !== role || NET.code !== code || NET.qGen !== gen) return;
   if (!okLib && rnd) { netBack('Couldn’t load the online part of the game. Check your internet connection and try again.'); return; } // (a match by code can still go through the relay)
   const R = netRoom(code, role, rnd);
-  NET.R = R;
+  NET.R = R; R.slot = 1; R.ix = role === 'host' ? netFix(1) : 0;
   R.onFail = why => {
     if (NET.R !== R) return;
+    // (v190: doubles for four - that spot is taken, and the host says which is still open: try that one)
+    if (why === 'full' && role === 'guest' && !rnd && R.nx) { netOpen(code.slice(0, 4) + R.nx, 'guest'); return; }
     if (rnd && why !== 'net' && why !== 'browser') {
       // the queue: nobody waiting here -> wait here; someone grabbed the spot first -> join them; spot busy or stuck -> next spot
       if (++NET.qTries > 60) { netBack('Couldn’t find an opponent right now. Try again in a little while.'); return; }
@@ -11221,21 +11354,21 @@ async function netOpen(code, role, mode = 'code', slot = 0) {
     }
     if (why === 'taken' && role === 'host') { netOpen(netGenCode(), 'host'); return; } // (that code is in use: pick another)
     const msg = { nomatch: `No match found with code ${code}. Check the code with your friend (they need to keep the game open on the code screen) and try again.`,
-      full: 'That match already has two players.', browser: 'This browser can’t play online. Try Chrome, Edge, Safari or Firefox.',
+      full: 'That match is full.', browser: 'This browser can’t play online. Try Chrome, Edge, Safari or Firefox.',
       net: 'Couldn’t reach the online service. Check your internet connection and try again.' }[why] || 'Something went wrong connecting. Try again.';
     netBack(msg);
   };
-  const base = { role, v: NET_V, rnd: rnd ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null };
-  if (role === 'host') Object.assign(base, { len: settings.len, sf: settings.surface, go: null, s: null });
-  else Object.assign(base, { g: null });
+  const base = role === 'host' ? netHostBase(R) : { role, v: NET_V, rnd: rnd ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, g: null };
   R.presence(base);
-  R.onPeers(netPeers);
+  R.onPeers(ch => netPeers(ch, R));
+  // (v190: doubles for four - a room for each friend; they find theirs through the code: see netFull)
+  if (role === 'host' && !rnd && NET.fmt === 'C') { NET.RX = {}; for (const k of [2, 3]) netOpenX(code, k); }
   if (rnd) {
     if (role === 'host') setTimeout(() => { if (NET.R === R && !R.err && !R.remote) $('onWaitTxt').textContent = 'Waiting in the queue for an opponent… (keep this screen open)'; }, NET_TEST ? 50 : 1200);
     // a guest that can't get through moves on; someone waiting in a spare spot looks back at spot 1 now and then
     NET.qTimer = setTimeout(() => { if (NET.R === R && !R.ok && !R.err && role === 'guest') R.fail('slow'); else if (NET.R === R && role === 'host' && slot > 1 && !R.remote && !NET.live) R.fail('restart'); }, role === 'host' ? 10000 : 7000);
   }
-  else if (role === 'host') setTimeout(() => { if (NET.R === R && !R.err && !R.remote) $('onWaitTxt').textContent = 'Send your friend this code and the game’s link. Waiting for them to join…'; }, NET_TEST ? 50 : 1500);
+  else if (role === 'host') setTimeout(() => { if (NET.R === R && !R.err && !R.remote) { $('onWaitTxt').textContent = NET.fmt === 'C' ? 'Send your friends this code and the game’s link (up to three can join).' : NET.fmt === 'S' ? 'Send your friend this code and the game’s link. Waiting for them to join…' : 'Send your friend this code and the game’s link. Waiting for them to join… (doubles)'; netLobby(); } }, NET_TEST ? 50 : 1500);
   else {
     NET.timer = setTimeout(() => { if (NET.R === R && !R.remote && !R.err) $('onWaitTxt').textContent = 'Still connecting… (some school or work networks block online games)'; }, 9000);
     NET.qTimer = setTimeout(() => { if (NET.R === R && !R.ok && !R.err) netBack('Couldn’t connect to your friend’s device. Some school, work or public Wi-Fi blocks online games: try mobile data or a home network, then try again.'); }, 20000);
@@ -11247,33 +11380,76 @@ async function netOpen(code, role, mode = 'code', slot = 0) {
     if (NET.R !== R) return;
     // (if this page itself was frozen - building the players at the start of a match on a slow phone, say - the
     // friend's messages are still queued: don't count that time as them going quiet)
-    const nowT = performance.now(); if (nowT - lastTick > 1000) R.lastIn = Math.max(R.lastIn, nowT - 1000); lastTick = nowT;
-    if (performance.now() - R.lastOut > 240) R.flush(); // (also while this tab is in the background)
-    // (generous: a slow phone can freeze for seconds building the players at the start of a match; a real goodbye
-    // arrives straight away as the link closing)
-    if (R.remote && performance.now() - R.lastIn > (R.remote.ld ? 45000 : NET.live ? 12000 : 20000)) R.gone(); // (longer while they're loading the match)
+    const nowT = performance.now(), froze = nowT - lastTick > 1000; lastTick = nowT;
+    for (const Q of netRooms()) {
+      if (froze) Q.lastIn = Math.max(Q.lastIn, nowT - 1000);
+      if (nowT - Q.lastOut > 240) Q.flush(); // (also while this tab is in the background)
+      // (generous: a slow phone can freeze for seconds building the players at the start of a match; a real goodbye
+      // arrives straight away as the link closing)
+      if (Q.remote && nowT - Q.lastIn > (Q.remote.ld ? 45000 : NET.live ? 12000 : 20000)) Q.gone(); // (longer while they're loading the match)
+    }
   }, 250);
 }
 function netBack(msg) { netLeave(); if ($('online').hidden) return; $('onPick').hidden = false; $('onWait').hidden = true; netStatus(msg); }
+// (v190) online doubles. S: 1v1. A: you and a CPU partner vs your friend and theirs. B: you and your friend vs two CPU
+// players. C: up to four people - the first friend to join plays against you, the second with you, the third with the
+// first; CPU players take any spot left open. Which player each friend's spot is (in the host's game):
+const NET_FIX = { S: { 1: 1 }, A: { 1: 1 }, B: { 1: 2 }, C: { 1: 1, 2: 2, 3: 3 } };
+const netFix = k => (NET_FIX[NET.fmt] || NET_FIX.S)[k] || 1;
+function netHostBase(R) { return { role: 'host', v: NET_V, rnd: NET.mode === 'random' ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, len: settings.len, sf: settings.surface, go: null, s: null, fm: NET.fmt || 'S', ix: R.ix }; }
+function netOpenX(code, k) {
+  const R = netRoom(code + '-' + k, 'host', false); R.slot = k; R.ix = netFix(k);
+  (NET.RX || (NET.RX = {}))[k] = R;
+  R.onFail = () => { if (NET.RX && NET.RX[k] === R) { delete NET.RX[k]; try { R.leave(); } catch (e) {} netLobby(); } }; // (that spot can't be had: one fewer)
+  R.presence(netHostBase(R));
+  R.onPeers(ch => netPeers(ch, R));
+}
+// (a late friend, on a room already taken: which room of this match is still open, if any)
+function netFull() {
+  const o = { full: 1 };
+  if (NET.role === 'host' && NET.fmt === 'C' && NET.RX && !NET.live && !NET.mid) for (const k of [2, 3]) { const R = NET.RX[k]; if (R && !R.remote && !R.err && !R.closed) { o.nx = '-' + k; break; } }
+  return o;
+}
+// (the host's waiting screen, doubles for four: who is in, which spots the CPU will take; Start once someone has joined)
+function netLobby() {
+  const el = $('onLobby'), st = $('onStart'); if (!el || !st) return;
+  if (NET.role !== 'host' || NET.fmt !== 'C' || NET.live) { el.hidden = true; st.hidden = true; return; }
+  const P = sim.PROFILES, nm = k => (P[k] || P.fed).name, who = { 0: settings.player };
+  for (const R of netRooms()) { const f = R.peers()[0], pr = f && f.presence; if (pr && pr.role === 'guest') who[R.ix] = pr.pk && P[pr.pk] && pr.pk !== 'cpu' ? pr.pk : 'fed'; }
+  const row = (i, lab) => `<div class="lrow${who[i] ? ' in' : ''}"><span>${lab}</span><b>${who[i] ? (i === 0 ? 'You · ' : '') + nm(who[i]) : 'Open · CPU'}</b></div>`;
+  el.innerHTML = `<div class="lteam"><em>Your team</em>${row(0, 'You')}${row(2, '2nd to join')}</div><div class="lteam"><em>Opponents</em>${row(1, '1st to join')}${row(3, '3rd to join')}</div>`;
+  el.hidden = false;
+  const n = Object.keys(who).length - 1; st.hidden = false; st.disabled = n < 1; st.textContent = n < 1 ? 'Waiting…' : 'Start match';
+  $('onWaitTxt').textContent = n < 1 ? 'Send your friends this code and the game’s link (up to three can join).' : `${n + 1} of 4 people in${n < 3 ? ' · CPU players take the open spots. Start when you’re ready, or wait for more' : ''}.`;
+}
 function netLeave() {
   clearTimeout(NET.timer); NET.timer = null; clearTimeout(NET.qTimer); clearInterval(NET.keep); NET.keep = null;
   if (NET.R) { const R = NET.R; NET.R = null; R.leave(); }
+  if (NET.RX) { const X = NET.RX; NET.RX = null; for (const k in X) { try { X[k].leave(); } catch (e) {} } }
   NET.live = false; NET.role = null; NET.mid = null; NET.startedMid = null; NET.buf.length = 0; NET.evPend.length = 0; NET.acts.length = 0;
   cfg.net = false;
   ['restart'].forEach(id => $(id).hidden = false); $('quit').textContent = 'Main menu';
 }
-function netPeers(ch) {
-  if (!NET.R) return;
-  if (ch.left.length) { netPeerLeft(); return; }
-  const f = netPeerOf(); if (!f) return;
+function netPeers(ch, R = NET.R) {
+  if (!NET.R || !R || R.closed) return;
+  if (ch.left.length) { netPeerLeft(R); return; }
+  const f = R.peers()[0]; if (!f) return;
   const pr = f.presence || {};
-  if (NET.live && !!pr.bg !== !!NET.oppBg) {
+  if (NET.live && NET.dbl && NET.role === 'host' && R.ix && !!pr.bg !== !!R.bgShown) {
+    // (v190, doubles: each friend by name - one may be your partner)
+    R.bgShown = !!pr.bg; const nm = sim.P[R.ix] ? sim.P[R.ix].prof.short : 'A friend';
+    toast(pr.bg ? `${nm} switched away from the game` : `${nm} is back`);
+  } else if (NET.live && R === NET.R && !NET.dbl && !!pr.bg !== !!NET.oppBg) {
     NET.oppBg = !!pr.bg;
     if (pr.bg) toast(NET.role === 'host' ? 'Your opponent switched away from the game' : 'Your opponent switched away: the match waits for them');
     else toast('Your opponent is back');
+  } else if (NET.live && NET.dbl && NET.role === 'guest' && !!pr.bg !== !!NET.oppBg) {
+    NET.oppBg = !!pr.bg; toast(pr.bg ? 'The host switched away: the match waits for them' : 'The host is back');
   }
   if (pr.v !== NET_V || !!pr.rnd !== (NET.mode === 'random')) { $('onWaitTxt').textContent = 'Your friend’s game is a different version. Both of you reload the page and try again.'; return; }
-  if (NET.role === 'host' && !NET.live && !NET.mid && pr.role === 'guest' && !NET.timer) {
+  // (v190: doubles for four - the host starts it, from the list of who has joined)
+  if (NET.role === 'host' && !NET.live && !NET.mid && pr.role === 'guest' && NET.fmt === 'C') { netLobby(); return; }
+  if (NET.role === 'host' && !NET.live && !NET.mid && pr.role === 'guest' && !NET.timer && R === NET.R) {
     NET.gpk = sim.PROFILES[pr.pk] && pr.pk !== 'cpu' ? pr.pk : 'fed'; NET.gcus = NET.gpk === 'cus' && pr.cus && typeof pr.cus === 'object' ? pr.cus : null;
     $('onWaitTxt').textContent = NET.mode === 'random' ? 'Opponent found! Starting…' : `${sim.PROFILES[NET.gpk].name} joined! Starting…`;
     // (v171: if a direct link is being set up, wait for it a moment - up to 3 s more - rather than start on the relay
@@ -11282,11 +11458,20 @@ function netPeers(ch) {
     NET.timer = setTimeout(go, 1200);
   }
   if (NET.role === 'guest' && pr.role === 'host') {
-    if (!NET.live && !pr.go) $('onWaitTxt').textContent = NET.mode === 'random' ? 'Opponent found! Starting…' : 'Found the match! Starting…';
+    if (!NET.live && !pr.go) $('onWaitTxt').textContent = NET.mode === 'random' ? 'Opponent found! Starting…' : pr.fm === 'C' ? 'You’re in! Waiting for the host to start the match…' : 'Found the match! Starting…';
     if (pr.go && pr.go !== NET.startedMid) startNetMatch();
   }
 }
-function netPeerLeft() {
+function netPeerLeft(R = NET.R) {
+  // (v190, doubles: a friend left - before the start their spot is open again; during the match the CPU plays their
+  //  player and it goes on, as long as anyone else is still in)
+  if (NET.role === 'host' && NET.fmt && NET.fmt !== 'S' && R) {
+    if (!NET.live && NET.fmt === 'C') { netLobby(); return; }
+    if (NET.live && cfg.net && R.ix && sim.isRemote(R.ix)) {
+      const nm = sim.P[R.ix].prof.short; sim.netDrop(R.ix);
+      if (netRooms().some(Q => Q.remote && Q.ix && sim.isRemote(Q.ix))) { toast(`${nm} left · the CPU plays for them`, 3500, 1); return; }
+    }
+  }
   const rnd = NET.mode === 'random', who = rnd ? 'opponent' : 'friend';
   const report = (NET.live || cfg.net) && (!$('end').hidden || sim.S.phase === 'end' || !!(sim.S.score && sim.S.score.matchOver)), inMatch = NET.live || report || !!RP.active;
   netLeave(); cfg.net = false;
@@ -11316,7 +11501,28 @@ function startNetMatch() {
   AU.init();
   const host = NET.role === 'host', hc = host ? null : (netPeerOf() || {}).presence || {};
   cfg.practice = false; cfg.net = true; cfg.doubles = false; cfg.diff = 2; cfg.assist = 1; cfg.slowmo = settings.slowmo;
-  cfg.player = settings.player;
+  cfg.player = settings.player; cfg.netRem = undefined; cfg.lineup = undefined; cfg.cusN = undefined;
+  // (v190) doubles online: the host sets out the four players - each person's own, CPU players (all different, none
+  // anyone is playing) for the open spots - and each friend sees it from their own end: their own player at the near
+  // end, their partner beside them
+  let dbl = null;
+  if (host && NET.fmt && NET.fmt !== 'S' && NET.mode !== 'random') {
+    const lu = [settings.player, null, null, null], cu = settings.player === 'cus' && settings.custom ? { 0: settings.custom } : {}, rem = [];
+    for (const R of netRooms()) { const f = R.peers()[0], pr = f && f.presence; if (!pr || pr.role !== 'guest' || !R.ix) continue; const k = sim.PROFILES[pr.pk] && pr.pk !== 'cpu' ? pr.pk : 'fed'; lu[R.ix] = k; if (k === 'cus' && pr.cus && typeof pr.cus === 'object') cu[R.ix] = pr.cus; rem.push(R.ix); }
+    const used = new Set(lu.filter(Boolean)); for (let i = 1; i < 4; i++) if (!lu[i]) { const pool = D_POOL.filter(k => !used.has(k)); lu[i] = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'fed'; used.add(lu[i]); }
+    dbl = { lu, cu, hm: [1, ...[1, 2, 3].map(i => rem.includes(i) ? 1 : 0)] };
+    gvMap(0, 4); cfg.lineup = lu; cfg.cusN = cu; cfg.netRem = rem; cfg.player = lu[0];
+    // (a spot no one took won't be needed: closed, so nobody joins a match already under way)
+    if (NET.RX) for (const k in NET.RX) { const R = NET.RX[k]; if (!R.remote) { delete NET.RX[k]; try { R.leave(); } catch (e) {} } }
+  } else if (!host && hc.fm && hc.fm !== 'S' && Array.isArray(hc.lu) && hc.lu.length === 4 && Array.isArray(hc.hm) && [1, 2, 3].includes(hc.ix)) {
+    const ok = k => !!sim.PROFILES[k] && k !== 'cpu';
+    gvMap(hc.ix, 4);
+    const lu = [0, 1, 2, 3].map(k => { const v = hc.lu[GV.Li[k]]; return ok(v) ? v : 'fed'; }), cu = {}, rem = [];
+    for (let k = 1; k < 4; k++) { const j = GV.Li[k]; if (hc.hm[j]) { rem.push(k); if (lu[k] === 'cus' && hc.cu && hc.cu[j] && typeof hc.cu[j] === 'object') cu[k] = hc.cu[j]; } }
+    lu[0] = settings.player; dbl = { lu };
+    cfg.lineup = lu; cfg.cusN = cu; cfg.netRem = rem; cfg.player = settings.player;
+  } else gvMap(host ? 0 : 1, 2);
+  NET.dbl = !!dbl;
   cfg.opp = host ? NET.gpk : (sim.PROFILES[hc.pk] && hc.pk !== 'cpu' ? hc.pk : 'fed');
   cfg.oppCus = host ? NET.gcus : (cfg.opp === 'cus' && hc.cus && typeof hc.cus === 'object' ? hc.cus : null);
   cfg.len = host ? settings.len : ([0, 1, 2].includes(hc.len) ? hc.len : 0);
@@ -11331,26 +11537,35 @@ function startNetMatch() {
     cfg.len = 0; cfg.surface = [0, 1, 2, 3].includes(rp[2]) ? rp[2] : 0;
   }
   applySurface(cfg.surface); applyVenue('default');
-  setPlayerModel(cfg.player); setOppModel(cfg.opp); setDoublesView(null);
+  if (dbl) { cfg.doubles = true; cfg.partner = cfg.lineup[2]; cfg.opp1 = cfg.lineup[1]; cfg.opp2 = cfg.lineup[3]; setPlayerModel(cfg.player); setDoublesView([cfg.lineup[2], cfg.lineup[1], cfg.lineup[3]]); }
+  else { setPlayerModel(cfg.player); setOppModel(cfg.opp); setDoublesView(null); }
   ['menu', 'pause', 'end', 'epics', 'doubles', 'online', 'rallies'].forEach(id => $(id).hidden = true);
   $('hud').hidden = false; $('touch').hidden = !isTouch; $('fade').classList.remove('on');
   clearInput(); blurActive(); hintCount = 0;
   sim.newMatch();
-  gvReset(); NET.lastSkK = null;
-  NET.live = true; NET.tdS = null; NET.gTm = undefined; NET.gW = []; NET.gT = []; NET.gA = []; NET.gAt = undefined; _ra.T = null; _ra.w = 0; NET.gD = undefined; NET.gMin = undefined; NET.oppBg = false; NET.evq.length = 0; NET.evPend.length = 0; NET.buf.length = 0; NET.lastK = -1; NET.offs.length = 0; NET.off = null; NET.scKey = ''; NET.lastRx = performance.now(); NET.liveT = performance.now(); NET.ldq = []; NET.rtK = undefined; NET.rtAt = undefined; NET.viaShown = null; NET.lostShown = false;
+  // (v190: the host always serves first - the friend's own copy of the match had them serving, and showed them how to)
+  if (!host) H.serveReady(1);
+  gvReset(); NET.GN = {};
+  NET.live = true; NET.tdS = null; NET.G = {}; NET.oppBg = false; NET.evq.length = 0; NET.evPend.length = 0; NET.buf.length = 0; NET.lastK = -1; NET.offs.length = 0; NET.off = null; NET.scKey = ''; NET.lastRx = performance.now(); NET.liveT = performance.now(); NET.ldq = []; NET.rtK = undefined; NET.rtAt = undefined; NET.viaShown = null; NET.lostShown = false;
   NET.cx = { via: {}, ping: [], gaps: 0 }; NET.rtResets = 0; if (NET.R) { NET.R.rs = {}; NET.R.fa = new Map(); } // (v181: for the match report's connection lines)
   for (const h of sim.P) { h.charging = false; h.pending = null; }
   if (host) {
     NET.mid = Math.random().toString(36).slice(2, 10);
-    const g = (netPeerOf() || {}).presence; const gg = g && g.g; NET.lastSeq = gg && Array.isArray(gg.a) && gg.a.length ? +gg.a[gg.a.length - 1][0] || 0 : 0;
-    NET.R.presence({ go: NET.mid, rp, s: null, ld: 0 });
+    // (each friend's room: their presses and strikes are counted afresh; v190: in doubles, the line-up goes too)
+    for (const R of netRooms()) {
+      const g = (R.peers()[0] || {}).presence, gg = g && g.g;
+      R.gs = { lastSkK: null, lastSeq: gg && Array.isArray(gg.a) && gg.a.length ? +gg.a[gg.a.length - 1][0] || 0 : 0 };
+      R.presence(Object.assign({ go: NET.mid, rp, s: null, ld: 0 }, dbl ? { fm: NET.fmt, ix: R.ix, lu: dbl.lu, hm: dbl.hm, cu: dbl.cu } : {}));
+    }
+    netLobby();
   } else { NET.startedMid = hc.go; NET.evDone = 0; NET.acts.length = 0; NET.R.presence({ ld: 0 }); }
   $('youName').textContent = sim.NAME[0]; $('cpuName').textContent = sim.NAME[1];
   applyMode();
   $('restart').hidden = true; $('quit').textContent = 'Leave match';
-  callout(NET.mode === 'random' ? 'RANDOM MATCH' : 'ONLINE', NET.mode === 'random' ? `You’re ${sim.P[0].prof.name} · vs ${sim.P[1].prof.name}` : `${sim.P[0].prof.name} vs ${sim.P[1].prof.name}`, 'good', NET.mode === 'random' ? 2200 : 1500);
+  if (dbl) { const P = sim.P; callout('ONLINE DOUBLES', `${P[0].prof.short} & ${P[2].prof.short} vs ${P[1].prof.short} & ${P[3].prof.short}`, 'good', 1800); }
+  else callout(NET.mode === 'random' ? 'RANDOM MATCH' : 'ONLINE', NET.mode === 'random' ? `You’re ${sim.P[0].prof.name} · vs ${sim.P[1].prof.name}` : `${sim.P[0].prof.name} vs ${sim.P[1].prof.name}`, 'good', NET.mode === 'random' ? 2200 : 1500);
 }
-function netRematch() { if (NET.role === 'host' && NET.R && netPeerOf()) startNetMatch(); }
+function netRematch() { if (NET.role === 'host' && NET.R && netRooms().some(R => R.remote)) startNetMatch(); }
 
 // ---- host: what the sim tells the renderer is copied for the friend ----
 const netE = e => ({ x: e.x, z: e.z, n: e.n, impact: e.impact, vx: e.vx, vz: e.vz });
@@ -11377,89 +11592,104 @@ function netPl(h) {
 }
 function netSnap(now) {
   const S = sim.S, b = sim.ball, sc = S.score;
-  const cut = now - 1600; while (NET.evq.length && NET.evq[0][1] < cut) NET.evq.shift();
+  // (v190: each effect is sent again in every picture for 0.9 s - a lost or skipped picture costs nothing - not 1.6;
+  //  and the match stats only when they change, or every 2 s: about a fifth off each picture, which matters on a relay)
+  const cut = now - 900; while (NET.evq.length && NET.evq[0][1] < cut) NET.evq.shift();
+  const stK = JSON.stringify(S.stats), stOut = stK !== NET.stK || now - (NET.stT || 0) > 2000; if (stOut) { NET.stK = stK; NET.stT = now; }
   const s = netRound({ k: ++NET.snapK, w: Math.round(now), t: S.t, ph: S.phase === 'paused' ? S.prevPhase : S.phase, sv: S.server, sa: S.srvAth, f: S.faults,
     lh: S.rally.lastHitter, is: S.rally.isServe ? 1 : 0, sh: S.rally.shots, bx: S.rally.boxSign, ts: S.tossStart || 0, sc2: S.timeScale, pe: S.pe || 0,
     b: [b.x, b.y, b.z, b.vx, b.vy, b.vz, b.bounces, b.spin || 0, b.rolling ? 1 : 0, b.g, b.mag || 0, b.ax || 0, b.ev, b.fh, b.kd || 1],
-    p: [netPl(sim.P[0]), netPl(sim.P[1])],
+    p: sim.P.map(netPl), tk: sim.P.length === 4 && S.taker ? S.taker.slice(0, 2) : undefined, la: S.rally.lastAth,
     sc: sc ? [sc.pts, sc.games, sc.sets, sc.tb ? 1 : 0, sc.tbp, sc.history, sc.gameServer, sc.matchOver ? 1 : 0, sc.winner] : null,
-    pr: S.pressure ? [S.pressure.w, S.pressure.label, S.pressure.lv || 0] : null, lg: S.longest, st: S.stats, mid: NET.mid, ec: NET.echo, ev: NET.evq, fr: netFps() });
+    pr: S.pressure ? [S.pressure.w, S.pressure.label, S.pressure.lv || 0] : null, lg: S.longest, st: stOut ? S.stats : undefined, mid: NET.mid, ec: NET.echo, eh: Math.max(0, Math.round(now - (NET.echoAt || now))), ev: NET.evq, fr: netFps() });
   // (a data channel message is safest under 16 KB: shed the oldest effects first if a frame is ever that big)
-  while (s.ev.length && JSON.stringify(s).length > 12000) s.ev.shift();
+  let n = JSON.stringify(s).length; while (s.ev.length && n > 12000) { s.ev.shift(); n = JSON.stringify(s).length; }
+  NET.snapLen = n; NET.snapMax = Math.max(NET.snapMax || 0, n);
   return s;
 }
+// (v190) every friend's room: a host has one per friend (R.ix: the player that friend plays - in doubles up to three)
+const netRooms = () => [NET.R, ...(NET.RX ? Object.values(NET.RX) : [])].filter(Boolean);
 function netHostPre(now) {
   NET.frameNow = now;
-  const gp = netPeerOf(), g = gp && gp.presence && gp.presence.g;
-  if (!g || typeof g !== 'object' || g.mid !== NET.mid) { sim.setInput2(0, 0, 0, 0); return; }
+  for (const R of netRooms()) netHostPre1(now, R, R.ix || 1);
+}
+function netHostPre1(now, R, ix) {
+  const gp = R.peers()[0], g = gp && gp.presence && gp.presence.g, G = R.gs || (R.gs = { lastSkK: null, lastSeq: 0 });
+  if (!sim.isRemote(ix)) return; // (gone: the CPU plays their player now)
+  if (!g || typeof g !== 'object' || g.mid !== NET.mid) { sim.setInput2(0, 0, 0, 0, ix); return; }
   const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0;
-  sim.setInput2(num(g.x, -1, 1), num(g.z, -1, 1), num(g.ax, -1, 1), num(g.az, -1, 1)); NET.echo = num(g.tm, 0, 1e12);
+  sim.setInput2(num(g.x, -1, 1), num(g.z, -1, 1), num(g.ax, -1, 1), num(g.az, -1, 1), ix); G.echo = num(g.tm, 0, 1e12); G.echoAt = num(gp.presence.__at, 0, 1e12) || now;
   // how long the ball may wait at the friend's racket: what their view and their reply cost (with a little spare)
-  sim.setNetHold((num(g.rt, 0, 600) + num(g.dl, 0, 300)) / 1000 + 0.07, num(g.bh, 0, 400) / 1000);
-  NET.peerRtt = num(g.rt, 0, 3000);
+  sim.setNetHold((num(g.rt, 0, 600) + num(g.dl, 0, 300)) / 1000 + 0.07, num(g.bh, 0, 400) / 1000, ix);
+  const C = (NET.GN || (NET.GN = {}))[ix] = { rtt: num(g.rt, 0, 3000), dl: num(g.dl, 0, 300), ping: num(g.pg, 0, 3000) };
+  if (R === NET.R) { NET.peerRtt = C.rtt; NET.peerDl = C.dl; NET.peerPing = C.ping; NET.echo = G.echo; NET.echoAt = G.echoAt; }
   // where they are (on their screen - their own player answers their keys at once there): every update that came in
   // goes into a short track, played back smoothly a little behind (by how uneven their updates' arrival has been)
-  const box = (NET.R && NET.R.inbox) || []; const ins = box.length ? box.splice(0) : [];
-  for (const q of ins) { const gg = q && q.g; if (gg && gg.mid === NET.mid) { netTrackIn(gg, now, num); netAnimIn(gg); } }
-  netTrackOut(now);
+  const RS = netRS(ix), box = R.inbox || [], ins = box.length ? box.splice(0) : [];
+  for (const q of ins) { const gg = q && q.g; if (gg && gg.mid === NET.mid) { netTrackIn(gg, now, num, RS); netAnimIn(gg, RS); } }
+  netTrackOut(now, RS);
   // their strike, made on their screen: mirrored into our frame and played at the moment they struck it
-  const k = g.sk; if (k && typeof k === 'object' && k.k !== NET.lastSkK && isFinite(k.t) && (isFinite(k.ts) || k.sv)) {
-    NET.lastSkK = k.k;
+  const k = g.sk; if (k && typeof k === 'object' && k.k !== G.lastSkK && isFinite(k.t) && (isFinite(k.ts) || k.sv)) {
+    G.lastSkK = k.k;
     const sk = { k: k.k, ts: +k.ts, sh: k.sh | 0, t: +k.t, miss: !!k.miss, pass: !!k.pass, sv: !!k.sv, tt: +k.tt || 0 };
     if (!sk.miss && Array.isArray(k.b) && k.b.length >= 15 && k.b.every(v => typeof v === 'number' && isFinite(v)) && k.i && typeof k.i === 'object') {
-      sk.b = k.b.slice(); // (already in our frame: the friend mirrors it before sending)
+      sk.b = k.b.slice(); // (already in our frame: the friend turns it round, if need be, before sending)
       const I = Object.assign({}, k.i); delete I.serve; if (sk.sv) I.serve = true; sk.info = I;
-      sim.setNetStrike(1, sk);
-    } else if (sk.miss) sim.setNetStrike(1, sk);
+      sim.setNetStrike(ix, sk);
+    } else if (sk.miss) sim.setNetStrike(ix, sk);
   }
   if (Array.isArray(g.a)) for (const a of g.a) {
     if (!Array.isArray(a)) continue;
-    const seq = +a[0]; if (!(seq > NET.lastSeq)) continue; NET.lastSeq = seq;
+    const seq = +a[0]; if (!(seq > G.lastSeq)) continue; G.lastSeq = seq;
     const key = NET_KEYS[a[2]] ? a[2] : undefined, t = num(a[3], -1e9, 1e9);
     if (sim.S.phase === 'paused' || sim.S.phase === 'end') continue;
-    if (a[1] === 'd') sim.shotDown(undefined, key || 'main', 1, t);
-    else if (a[1] === 'u') sim.shotUp(undefined, key, 1, t);
+    if (a[1] === 'd') sim.shotDown(undefined, key || 'main', ix, t);
+    else if (a[1] === 'u') sim.shotUp(undefined, key, ix, t);
   }
 }
 // the friend's player on the host's screen: samples timed on THEIR clock (when they were sent, not when they came in,
 // which bunches up), mapped onto ours by the quickest delivery seen lately; drawn at "now minus the spread of delivery
 // times", between the two samples either side, on a curve that matches their speeds at both ends
-function netTrackIn(g, now, num) {
+// (v190) each friend's player on the host's screen keeps its own state (in doubles there can be three): their track,
+// their swing's track, how it is played back. ms: -1 for a friend on the far side (their screen is turned round), 1 for
+// one on our side of the net
+function netRS(i) { const G = NET.G || (NET.G = {}); return G[i] || (G[i] = { i, ms: (i & 1) ? -1 : 1, gW: [], gT: [], gA: [], ra: { w: 0, T: null }, rb: { on: false, x: 0, z: 0, vx: 0, vz: 0, pe: -1 } }); }
+function netTrackIn(g, now, num, R) {
   if (!isFinite(g.px) || !isFinite(g.pz) || !isFinite(g.vx) || !isFinite(g.vz) || !isFinite(g.tm)) return;
-  if (NET.gTm !== undefined && g.tm <= NET.gTm) return; NET.gTm = g.tm;
-  const d = now - g.tm, W = NET.gW || (NET.gW = []);
+  if (R.gTm !== undefined && g.tm <= R.gTm) return; R.gTm = g.tm;
+  const d = now - g.tm, W = R.gW;
   W.push([d, now]); while (W.length && W[0][1] < now - 4000) W.shift();
   let mn = Infinity; for (const w of W) mn = Math.min(mn, w[0]);
   const sp = W.map(w => w[0] - mn).sort((a, b) => a - b), p90 = sp[Math.floor(sp.length * 0.9)] || 0;
   const want = Math.max(20, Math.min(200, p90 + 14));
-  NET.gD = NET.gD === undefined ? want : NET.gD + (want - NET.gD) * (want > NET.gD ? 0.2 : 0.02);
-  if (NET.gMin === undefined || mn < NET.gMin - 30 || mn > NET.gMin + 30) NET.gMin = mn; else NET.gMin += (mn - NET.gMin) * 0.05;
-  const T = NET.gT || (NET.gT = []);
-  T.push({ t: g.tm + NET.gMin, x: -num(g.px, -10, 10), z: -num(g.pz, -20, 20), vx: -num(g.vx, -12, 12), vz: -num(g.vz, -12, 12), pe: g.pe | 0, as: g.as | 0 });
+  R.gD = R.gD === undefined ? want : R.gD + (want - R.gD) * (want > R.gD ? 0.2 : 0.02);
+  if (R.gMin === undefined || mn < R.gMin - 30 || mn > R.gMin + 30) R.gMin = mn; else R.gMin += (mn - R.gMin) * 0.05;
+  const T = R.gT, m = R.ms;
+  T.push({ t: g.tm + R.gMin, x: m * num(g.px, -10, 10), z: m * num(g.pz, -20, 20), vx: m * num(g.vx, -12, 12), vz: m * num(g.vz, -12, 12), pe: g.pe | 0, as: g.as | 0 });
   while (T.length > 60) T.shift();
 }
 // (v169) the friend's own swing - as they made it on their screen - comes in with each update: kept in a short track
 // with when they sent it (on our clock, as for their position) and the match time it belongs to on their screen
 const NET_AK = { kind: 's', s: 'n', cap: 'n', rate: 'n', active: 'b', prep: 'b', fwd: 'b', fwdRate: 'n', boostTo: 'n', baseRate: 'n', flat: 'b', blendFrom: 's', lat: 'n', h: 'n', reachT: 'n', runIn: 'n', runSide: 'n', lock: 'n', cross: 'n' };
 const NET_KINDS = ['fh', 'bh', 'sfh', 'sbh', 'dfh', 'dbh', 'vfh', 'vbh', 'oh', 'srv', 'tw'];
-function netAnimIn(g) {
+function netAnimIn(g, R) {
   const an = g.an;
-  if (!an || typeof an !== 'object' || typeof g.at !== 'number' || !isFinite(g.at) || !isFinite(g.tm) || NET.gMin === undefined) return;
-  if (NET.gAt !== undefined && g.tm <= NET.gAt) return; NET.gAt = g.tm;
+  if (!an || typeof an !== 'object' || typeof g.at !== 'number' || !isFinite(g.at) || !isFinite(g.tm) || R.gMin === undefined) return;
+  if (R.gAt !== undefined && g.tm <= R.gAt) return; R.gAt = g.tm;
   const o = {};
   for (const k in NET_AK) { const v = an[k], t = NET_AK[k]; if (t === 'n' ? typeof v === 'number' && isFinite(v) : t === 'b' ? typeof v === 'boolean' : typeof v === 'string' && NET_KINDS.includes(v)) o[k] = v; }
   if (!o.kind) return;
   o.s = Math.max(0, Math.min(1, o.s || 0)); o.active = !!o.active; o.cap = Math.max(0, Math.min(1, o.cap === undefined ? 1 : o.cap)); o.rate = Math.max(0, Math.min(12, o.rate || 0));
-  const cp = an.cp; if (cp && typeof cp === 'object' && [cp.x, cp.y, cp.z].every(v => typeof v === 'number' && isFinite(v))) o.cp = { x: -cp.x, y: cp.y, z: -cp.z };
-  const Q = NET.gA || (NET.gA = []);
+  const cp = an.cp; if (cp && typeof cp === 'object' && [cp.x, cp.y, cp.z].every(v => typeof v === 'number' && isFinite(v))) o.cp = { x: R.ms * cp.x, y: cp.y, z: R.ms * cp.z };
+  const Q = R.gA;
   if (Q.length && (g.at < Q[Q.length - 1].at - 0.6 || g.at > Q[Q.length - 1].at + 5)) Q.length = 0; // (their match clock moved a long way: start the track again)
   const ps = g.ps, sp = Array.isArray(ps) && ps.length >= 4 && ps.slice(0, 3).every(v => typeof v === 'number' && isFinite(v)) ? { x: ps[0], y: ps[1], z: ps[2], tweener: !!(ps[3] & 1), volley: !!(ps[3] & 2), overhead: !!(ps[3] & 4) } : null;
-  Q.push({ T: g.tm + NET.gMin, at: g.at, an: o, sp });
+  Q.push({ T: g.tm + R.gMin, at: g.at, an: o, sp });
   while (Q.length > 80) Q.shift();
 }
 // where they were at T (our clock) on their track: as netTrackOut, without moving anything
-function netTrackAt(T, out) {
-  const Tr = NET.gT; if (!Tr || !Tr.length) return null;
+function netTrackAt(T, out, R) {
+  const Tr = R.gT; if (!Tr || !Tr.length) return null;
   let a = Tr[0], b = null;
   for (let i = 0; i < Tr.length; i++) { if (Tr[i].t <= T) a = Tr[i]; else { b = Tr[i]; break; } }
   if (b && a !== b && a.t < T && a.pe === b.pe && b.t - a.t < 400) {
@@ -11478,17 +11708,18 @@ function netTrackAt(T, out) {
 // meet on the strings here too. (It used to be our own copy of their swing, timed on the game's ball, which runs ahead
 // of the drawn one by what the connection costs: their racket reached the ball, waited, and swung on through while
 // the ball was still a few metres short - then the ball came off nothing.)
-const _ra = { w: 0, T: null };
-function netRemAnim(now, rdt, dB) {
-  const Q = NET.gA, S = sim.S, P1 = sim.P[1];
+// (v190: for any friend - R from netRS. "Theirs": the ball coming to them (in doubles: theirs to take), or struck last by them)
+const netTheirs = (S, P1) => S.rally.lastHitter === 1 - P1.team && (sim.P.length < 4 || (S.taker && S.taker[P1.team] === P1.idx));
+function netRemAnim(now, rdt, dB, R) {
+  const Q = R.gA, S = sim.S, P1 = sim.P[R.i], _ra = R.ra;
   // (their serve stays our own copy, timed on our toss; and nothing new from them for a while: our copy too)
   if (!Q || Q.length < 2 || !(S.phase === 'rally' || S.phase === 'dead') || (P1.anim.active && P1.anim.kind === 'srv') || Q[Q.length - 1].T < now - 400) { _ra.T = null; _ra.w = 0; return null; }
-  const Ts = now - (NET.gD || 40);
+  const Ts = now - (R.gD || 40), mine = S.rally.lastAth === R.i && S.rally.lastHitter === P1.team, toThem = netTheirs(S, P1);
   let wt = 0, Tb = Ts;
   if (HD.td !== null && isFinite(HD.ft)) {
-    const pre = S.rally.lastHitter === 0 || (S.rally.lastHitter === 1 && S.btSk !== undefined && HD.td < S.btSk - 1e-4);
-    if (pre) wt = netTPlane(dB, P1.pos.z + sim.CF, -1, 0.8) < 0.7 ? 1 : 0;
-    else if (S.rally.lastHitter === 1 && S.btSk !== undefined && HD.td - S.btSk < 0.2) wt = 1;
+    const pre = toThem || (mine && S.btSk !== undefined && HD.td < S.btSk - 1e-4);
+    if (pre) wt = netTPlane(dB, P1.pos.z + P1.fwd * sim.CF, P1.side, 0.8) < 0.7 ? 1 : 0;
+    else if (mine && S.btSk !== undefined && HD.td - S.btSk < 0.2) wt = 1;
     if (wt || _ra.w > 0) {
       // (the moment of their track at which their ball was where ours is drawn)
       const ft = HD.ft; let i = Q.length - 1; while (i > 0 && Q[i].at > ft) i--;
@@ -11520,9 +11751,9 @@ function netRemAnim(now, rdt, dB) {
   //  - and on through the strike, until the stream catches up. (Their newest picture held still until the next came in:
   //  the swing went round in steps)
   if (wt && HD.td !== null && isFinite(HD.ft) && T > last.T + 8 && T < last.T + 1000) {
-    const pos = netTrackAt(T, _ra.pos || (_ra.pos = {}));
-    const o = !pos || (pos.pe | 0) === (S.pe || 0) ? netRemModel(HD.ft, last, skOk ? sk : null, netTPlane(dB, (pos ? pos.z : P1.pos.z) + sim.CF, -1, 0.8)) : null;
-    if (o) { _ra.T = T; return netRemOut({ an: o, pos, sp: last.sp ? Object.assign({}, last.sp) : null }, rdt); }
+    const pos = netTrackAt(T, _ra.pos || (_ra.pos = {}), R);
+    const o = !pos || (pos.pe | 0) === (S.pe || 0) ? netRemModel(HD.ft, last, skOk ? sk : null, netTPlane(dB, (pos ? pos.z : P1.pos.z) + P1.fwd * sim.CF, P1.side, 0.8), R) : null;
+    if (o) { _ra.T = T; return netRemOut({ an: o, pos, sp: last.sp ? Object.assign({}, last.sp) : null }, rdt, R); }
   }
   T = Math.min(T, last.T + 100); // (never more than a moment past their newest)
   if (_ra.T !== null && T < _ra.T - 1) _ra.lock = false;
@@ -11543,9 +11774,9 @@ function netRemAnim(now, rdt, dB) {
   // spot they meant to meet the ball at belong together (our copy of them is a moment behind, and planned from there:
   // their racket met the ball up to a metre from where the ball we draw was struck)
   const sp = (B && T - A.T > (B.T - A.T) / 2 ? B.sp : A.sp) || A.sp;
-  const pos = netTrackAt(T, _ra.pos || (_ra.pos = {}));
+  const pos = netTrackAt(T, _ra.pos || (_ra.pos = {}), R);
   if (pos && (pos.pe | 0) !== (S.pe || 0)) return null;
-  return netRemOut({ an: o, pos, sp: sp ? Object.assign({}, sp) : null }, rdt);
+  return netRemOut({ an: o, pos, sp: sp ? Object.assign({}, sp) : null }, rdt, R);
 }
 // (v171) the other player online, as drawn: following where their updates put them, but never faster in a change of
 // speed than a quick runner's steps (45 m/s²), on a curve that keeps their speed from frame to frame. On the host's
@@ -11556,8 +11787,7 @@ function netRemAnim(now, rdt, dB) {
 // (v180: a gap of up to 4 m - their updates held up a third of a second or so, and in again all at once - is closed
 // quickly but smoothly, in about a fifth of a second, instead of the player jumping there: the one who joined saw the
 // other player teleport after every hiccup in the connection. Only a new point, or more than 4 m, is taken at once)
-const RB = { on: false, x: 0, z: 0, vx: 0, vz: 0, pe: -1 };
-function netRemBody(h, dt) {
+function netRemBody(h, dt, RB) {
   const pe = NET.role === 'guest' ? (NET.curPe || 0) : (sim.S.pe || 0); // (the point: its players are put in place at once)
   if (!RB.on || RB.pe !== pe || Math.hypot(h.pos.x - RB.x, h.pos.z - RB.z) > 4) { RB.on = true; RB.pe = pe; RB.x = h.pos.x; RB.z = h.pos.z; RB.vx = h.vel.x; RB.vz = h.vel.z; }
   else if (dt > 0) {
@@ -11573,8 +11803,8 @@ function netRemBody(h, dt) {
 }
 // (switching between their stream and the swing brought round to the ball - the two a little apart - the step in the
 //  swing is eased out over a few frames rather than shown at once)
-function netRemOut(r, rdt) {
-  const o = r.an, p = _ra.po && performance.now() - _ra.pt < 60 ? _ra.po : null; _ra.pt = performance.now();
+function netRemOut(r, rdt, R) {
+  const _ra = R.ra, o = r.an, p = _ra.po && performance.now() - _ra.pt < 60 ? _ra.po : null; _ra.pt = performance.now();
   let off = _ra.off || 0;
   if (p && o.active && p.active && o.kind === p.kind && !o.prep === !p.prep) {
     const jump = o.s - (p.raw + (p.rate || 0) * rdt); // (beyond what its own pace would have taken it)
@@ -11586,14 +11816,14 @@ function netRemOut(r, rdt) {
   _ra.po = { active: o.active, kind: o.kind, prep: o.prep, raw, rate: o.rate };
   return r;
 }
-function netRemModel(ft, last, sk, tcB) {
-  const S = sim.S, P1 = sim.P[1], an = last.an, cS = 0.42;
+function netRemModel(ft, last, sk, tcB, R) {
+  const S = sim.S, P1 = sim.P[R.i], _ra = R.ra, an = last.an, cS = 0.42, mine = S.rally.lastAth === R.i && S.rally.lastHitter === P1.team;
   if (an.kind === 'srv' || !(an.active || an.prep)) return null;
   const o = Object.assign({}, an);
   // (their strike of this ball, if it is in: when they struck it is known exactly)
-  const known = !!(sk && !sk.miss && isFinite(sk.t) && sk.sh === S.rally.shots - (S.rally.lastHitter === 1 ? 1 : 0));
-  if (!(known && sk.done && S.rally.lastHitter === 1 && ft >= sk.t)) {
-    if (S.rally.lastHitter !== 0 && !(known && sk.done && ft < sk.t)) return null; // (only for a ball coming to them)
+  const known = !!(sk && !sk.miss && isFinite(sk.t) && sk.sh === S.rally.shots - (mine ? 1 : 0));
+  if (!(known && sk.done && mine && ft >= sk.t)) {
+    if (!netTheirs(S, P1) && !(known && sk.done && ft < sk.t)) return null; // (only for a ball coming to them)
     const tc = known ? sk.t - ft : tcB;
     if (!isFinite(tc) || !an.active) return null;
     const oh = an.kind === 'oh', tF = oh ? 0.22 : 0.26;
@@ -11614,7 +11844,7 @@ function netRemModel(ft, last, sk, tcB) {
     return null;
   }
   const A = P1.anim, dt = ft - sk.t;
-  if (S.rally.lastHitter !== 1 || dt < 0 || dt > 0.5 || !A.active || A.kind === 'srv') return null;
+  if (!mine || dt < 0 || dt > 0.5 || !A.active || A.kind === 'srv') return null;
   // (on through the ball: the stroke it became and where it met the ball as our game has it, at the pace their swing
   //  carries out of the strike and settles from)
   for (const k of ['kind', 'flat', 'blendFrom', 'cp', 'lat', 'h', 'reachT', 'runIn', 'runSide', 'cross', 'lock', 'baseRate']) o[k] = A[k];
@@ -11623,9 +11853,9 @@ function netRemModel(ft, last, sk, tcB) {
   o.s = Math.min(0.999, cS + base * dt + (r0 - base) * (1 - Math.exp(-7 * dt)) / 7);
   return o;
 }
-function netTrackOut(now) {
-  const T = NET.gT; if (!T || !T.length) return;
-  const at = now - (NET.gD || 40);
+function netTrackOut(now, R) {
+  const T = R.gT; if (!T || !T.length) return;
+  const at = now - (R.gD || 40);
   let a = T[0], b = null;
   for (let i = 0; i < T.length; i++) { if (T[i].t <= at) a = T[i]; else { b = T[i]; break; } }
   while (T.length > 2 && T[1].t < at - 500) T.shift();
@@ -11642,7 +11872,7 @@ function netTrackOut(now) {
     const L = T[T.length - 1], e = Math.min(0.12, Math.max(0, (at - L.t) / 1000)), k = 1 - e / 0.24;
     x = L.x + L.vx * e * k; z = L.z + L.vz * e * k; vx = L.vx * (1 - e / 0.12); vz = L.vz * (1 - e / 0.12); pe = L.pe; as = L.as;
   }
-  sim.setRemoteMove(x, z, vx, vz, pe, 0, as);
+  sim.setRemoteMove(x, z, vx, vz, pe, 0, as, R.i);
 }
 function netHostPost(now) {
   // (v170: a picture goes the moment we strike the ball, as well as every 32 ms - the friend can't show our strike
@@ -11650,11 +11880,14 @@ function netHostPost(now) {
   const sh = sim.S.rally.shots, hit = NET.pSh !== undefined && sh !== NET.pSh && sim.S.rally.lastHitter === 0; NET.pSh = sh;
   if (!NET.R || (!hit && now - NET.sendT < 32)) return;
   NET.sendT = now;
-  NET.R.presence({ s: netSnap(now) });
+  const s = netSnap(now), rooms = netRooms();
+  if (rooms.length < 2) { NET.R.presence({ s }); return; }
+  // (v190, doubles: the same picture to every friend, each with the echo of their own last update - for their ping)
+  for (const R of rooms) { const G = R.gs || {}; R.presence({ s: Object.assign({}, s, { ec: G.echo || 0, eh: Math.max(0, Math.round(now - (G.echoAt || now))) }) }); }
 }
 
 // ---- guest: show the host's match, mirrored so we play from the near end ----
-const netMirE = e => ({ x: -e.x, z: -e.z, n: e.n, impact: e.impact, vx: -e.vx, vz: -e.vz });
+const netMirE = e => ({ x: GV.ms * e.x, z: GV.ms * e.z, n: e.n, impact: e.impact, vx: GV.ms * e.vx, vz: GV.ms * e.vz });
 // (every snapshot that came in since the last frame goes into the buffer - two arriving together used to lose one,
 //  leaving gaps the host's player and the ball were drawn straight across)
 function netGuestRx(now) {
@@ -11673,7 +11906,12 @@ function netGuestRx1(pr, now) {
   //  (or late) for a second or two, and the jitter allowance blown up by the old route's pictures for four)
   // (v181: updates coming both ways at once count as one route, 'm', so the clock isn't taken afresh at every switch)
   { const rt = (NET.R && NET.R.via) || 'd'; if (NET.rtK !== rt) { if (NET.rtK !== undefined) { NET.offs.length = 0; NET.rtAt = now; NET.rtResets = (NET.rtResets || 0) + 1; } NET.rtK = rt; } }
-  if (s.ec && s.ec !== NET.lastEc) { NET.lastEc = s.ec; const r = now - s.ec; if (r > 0 && r < 3000) NET.rtt += (r - NET.rtt) * (r < NET.rtt ? 0.3 : 0.08); }
+  if (s.ec && s.ec !== NET.lastEc) {
+    NET.lastEc = s.ec; const r = now - s.ec; if (r > 0 && r < 3000) NET.rtt += (r - NET.rtt) * (r < NET.rtt ? 0.3 : 0.08);
+    // (v190: the ping shown is the connection's own round trip - from when the picture came in, less how long the host
+    //  held our message before its next picture went. It showed those waits too, 20 to 40 ms more than the connection)
+    const rn = (pr.__at || now) - s.ec - (+s.eh || 0); if (rn > 0 && rn < 3000) NET.ping = NET.ping ? NET.ping + (rn - NET.ping) * (rn < NET.ping ? 0.3 : 0.08) : rn;
+  }
   // clock: the host's frame time minus ours; the largest recent value is the least-delayed delivery
   const v = s.w - now; NET.offs.push([v, now]); while (NET.offs.length && NET.offs[0][1] < now - 4000) NET.offs.shift();
   // (v171: the first two and a half seconds of a match - both games still setting it up, the pictures bunched - don't
@@ -11707,14 +11945,15 @@ function netApplyPl(h, f, g, a, own, hT) {
 }
 function netApplyPl0(h, f, g, a, own, hT) {
   const L = (x, y) => x + (y - x) * a;
+  const m = GV.ms;
   if (hT > 0.005 && hT < 0.4 && Math.hypot(g[0] - f[0], g[1] - f[1]) < 3) {
     // (v149: on a curve through both pictures that matches the speeds at each - straight lines between them changed
     //  speed 30 times a second, which the legs and body showed as a shudder)
     const u = a, u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
     const d00 = 6 * u2 - 6 * u, d10 = 3 * u2 - 4 * u + 1, d01 = -6 * u2 + 6 * u, d11 = 3 * u2 - 2 * u;
-    h.pos.x = -(h00 * f[0] + h10 * hT * f[2] + h01 * g[0] + h11 * hT * g[2]); h.pos.z = -(h00 * f[1] + h10 * hT * f[3] + h01 * g[1] + h11 * hT * g[3]);
-    h.vel.x = -((d00 * f[0] + d01 * g[0]) / hT + d10 * f[2] + d11 * g[2]); h.vel.z = -((d00 * f[1] + d01 * g[1]) / hT + d10 * f[3] + d11 * g[3]);
-  } else { h.pos.x = -L(f[0], g[0]); h.pos.z = -L(f[1], g[1]); h.vel.x = -f[2]; h.vel.z = -f[3]; }
+    h.pos.x = m * (h00 * f[0] + h10 * hT * f[2] + h01 * g[0] + h11 * hT * g[2]); h.pos.z = m * (h00 * f[1] + h10 * hT * f[3] + h01 * g[1] + h11 * hT * g[3]);
+    h.vel.x = m * ((d00 * f[0] + d01 * g[0]) / hT + d10 * f[2] + d11 * g[2]); h.vel.z = m * ((d00 * f[1] + d01 * g[1]) / hT + d10 * f[3] + d11 * g[3]);
+  } else { h.pos.x = m * L(f[0], g[0]); h.pos.z = m * L(f[1], g[1]); h.vel.x = m * f[2]; h.vel.z = m * f[3]; }
   // (the next picture is late: carry on at their speed for a moment, easing off, rather than stopping dead)
   const ex = NET.exT || 0; if (ex > 0 && !own) { const k = ex * (1 - ex / 0.24); h.pos.x += h.vel.x * k; h.pos.z += h.vel.z * k; }
   h.hop = L(f[4], g[4]); h.cheer = f[5]; h.slump = f[6]; h.cheerKind = f[7] ? 'small' : 'big'; h.stamina = f[9];
@@ -11722,7 +11961,7 @@ function netApplyPl0(h, f, g, a, own, hT) {
   if (!(own && GV.localAnim)) {
     const an = netLerpAnim(f[10] || {}, g[10], a, hT), A = h.anim;
     for (const k in A) if (!(k in an)) A[k] = undefined;
-    Object.assign(A, an); A.cp = an.cp ? { x: -an.cp.x, y: an.cp.y, z: -an.cp.z } : undefined;
+    Object.assign(A, an); A.cp = an.cp ? { x: m * an.cp.x, y: an.cp.y, z: m * an.cp.z } : undefined;
   }
   const sp = f[11];
   // (v169: your own plan for the ball coming to you is worked out here, against the ball and where you are on your
@@ -11731,7 +11970,7 @@ function netApplyPl0(h, f, g, a, own, hT) {
   //  forehand and backhand several times a second and started again from the beginning each time)
   const keepPlan = own && GV.localAnim && h.plan && h.plan.fh !== undefined && Math.abs(sim.S.t - (h.planT === undefined ? -99 : h.planT)) < 0.7;
   if (!keepPlan) {
-    h.plan = sp ? { spot: Object.assign({}, sp, { x: -sp.x, z: -sp.z, vx: sp.vx !== undefined ? -sp.vx : undefined, vz: sp.vz !== undefined ? -sp.vz : undefined }), leave: !!f[12] } : null;
+    h.plan = sp ? { spot: Object.assign({}, sp, { x: m * sp.x, z: m * sp.z, vx: sp.vx !== undefined ? m * sp.vx : undefined, vz: sp.vz !== undefined ? m * sp.vz : undefined }), leave: !!f[12] } : null;
     if (h.plan && h.plan.spot) { h.plan.x = h.plan.spot.x; h.plan.z = h.plan.spot.z; }
   }
   h.megaArmed = !!f[13]; h.abilOn = !!f[15]; h.assist = f[16] || 0;
@@ -11739,24 +11978,26 @@ function netApplyPl0(h, f, g, a, own, hT) {
 }
 function netApply(s0, s1, a) {
   NET.curPe = s0.pe || 0;
-  const S = sim.S, b = sim.ball, B0 = s0.b, B1 = s1.b, L = (x, y) => x + (y - x) * a;
-  S.phase = s0.ph; S.server = 1 - s0.sv; S.srvAth = 1 - (s0.sa === undefined ? s0.sv : s0.sa); S.faults = s0.f;
-  S.rally.lastHitter = s0.lh < 0 ? -1 : 1 - s0.lh; S.rally.isServe = !!s0.is; S.rally.shots = s0.sh; S.rally.boxSign = -s0.bx;
+  const S = sim.S, b = sim.ball, B0 = s0.b, B1 = s1.b, L = (x, y) => x + (y - x) * a, m = GV.ms;
+  S.phase = s0.ph; S.server = gvT(s0.sv); S.srvAth = gvIx(s0.sa === undefined ? s0.sv : s0.sa); S.faults = s0.f;
+  S.rally.lastHitter = gvT(s0.lh < 0 ? -1 : s0.lh); S.rally.isServe = !!s0.is; S.rally.shots = s0.sh; S.rally.boxSign = m * s0.bx;
+  if (s0.la !== undefined) S.rally.lastAth = gvIx(s0.la);
+  if (Array.isArray(s0.tk) && s0.tk.length === 2 && S.taker) { S.taker[gvT(0)] = gvIx(s0.tk[0]); S.taker[gvT(1)] = gvIx(s0.tk[1]); }
   S.tossStart = s0.ts; S.timeScale = s0.sc2 || 1; S.t = L(s0.t, s1.t);
   const jump = Math.hypot(B1[0] - B0[0], B1[2] - B0[2]) > 3; // (a new point: don't slide the ball across)
   const k = jump ? 0 : a;
-  b.x = -(B0[0] + (B1[0] - B0[0]) * k); b.y = B0[1] + (B1[1] - B0[1]) * k; b.z = -(B0[2] + (B1[2] - B0[2]) * k);
-  b.vx = -B0[3]; b.vy = B0[4]; b.vz = -B0[5]; b.bounces = B0[6]; b.spin = B0[7]; b.rolling = !!B0[8]; b.g = B0[9]; b.mag = B0[10]; b.ax = -B0[11]; b.ev = B0[12]; b.fh = B0[13]; b.kd = B0[14];
+  b.x = m * (B0[0] + (B1[0] - B0[0]) * k); b.y = B0[1] + (B1[1] - B0[1]) * k; b.z = m * (B0[2] + (B1[2] - B0[2]) * k);
+  b.vx = m * B0[3]; b.vy = B0[4]; b.vz = m * B0[5]; b.bounces = B0[6]; b.spin = B0[7]; b.rolling = !!B0[8]; b.g = B0[9]; b.mag = B0[10]; b.ax = m * B0[11]; b.ev = B0[12]; b.fh = B0[13]; b.kd = B0[14];
   const hT = s1 !== s0 ? (s1.t - s0.t) : 0;
-  netApplyPl(sim.P[0], s0.p[1], s1.p[1], a, true, hT);
-  netApplyPl(sim.P[1], s0.p[0], s1.p[0], a, false, hT);
+  // (v190: every player in the picture - two, or four in doubles - as ours: you first)
+  for (let j = 0; j < s0.p.length && j < sim.P.length; j++) { const P = sim.P[gvIx(j)]; if (P) netApplyPl(P, s0.p[j], s1.p[j] || s0.p[j], a, j === GV.ix, hT); }
   if (s0.sc) {
-    const [pts, games, sets, tb, tbp, hist, gs, over, win] = s0.sc, sw = x => [x[1], x[0]];
+    const [pts, games, sets, tb, tbp, hist, gs, over, win] = s0.sc, sw = x => GV.fl ? [x[1], x[0]] : [x[0], x[1]];
     const key = JSON.stringify(s0.sc) + (s0.pr ? s0.pr[0] + s0.pr[1] : '') + s0.ph + s0.sv;
-    S.score = { pts: sw(pts), games: sw(games), sets: sw(sets), tb: !!tb, tbp: sw(tbp), history: hist.map(sw), gameServer: 1 - gs, srvN: 0, matchOver: !!over, winner: win < 0 ? win : 1 - win };
-    S.pressure = s0.pr ? { w: 1 - s0.pr[0], label: String(s0.pr[1]), lv: +s0.pr[2] || 0 } : null;
+    S.score = { pts: sw(pts), games: sw(games), sets: sw(sets), tb: !!tb, tbp: sw(tbp), history: hist.map(sw), gameServer: gvT(gs), srvN: 0, matchOver: !!over, winner: win < 0 ? win : gvT(win) };
+    S.pressure = s0.pr ? { w: gvT(s0.pr[0]), label: String(s0.pr[1]), lv: +s0.pr[2] || 0 } : null;
     S.longest = s0.lg || 0;
-    if (Array.isArray(s0.st) && s0.st.length === 2) S.stats = [s0.st[1], s0.st[0]];
+    if (Array.isArray(s0.st) && s0.st.length === 2) S.stats = sw(s0.st);
     if (key !== NET.scKey) { NET.scKey = key; renderBoard(); }
   }
 }
@@ -11806,9 +12047,22 @@ function netPredict(dt) {
 // in time, and nothing has to wait for you. As it goes away it eases back onto the picture, so it meets the opponent's
 // racket exactly where the opponent is shown. Your own strike is made here, the moment you make it (swing, sound, the
 // ball flying off), and sent to the host, which plays it at that same moment of its game.
-const GV = { tau: null, ext: null, sk: null, skSeq: 0, localAnim: false, disp: null, err: { x: 0, y: 0, z: 0 }, pv: null, bnKey: '', bn: 0, prevVy: 0, ahead: 0 };
-function gvReset() { GV.cm = null; GV.leads = []; GV.hw = 0; GV.hsSh = undefined; GV.hsT = undefined; GV.st = undefined; GV.selfOn = false; GV.pe = -1; GV.sv = null; GV.svAt = 0; GV.tau = null; GV.ext = null; GV.sk = null; GV.localAnim = false; GV.disp = null; GV.err.x = GV.err.y = GV.err.z = 0; GV.pv = null; GV.bnKey = ''; GV.bn = 0; NET.skOut = null; NET.cap = null; }
-const gvMir = (B, o) => { o.x = -B[0]; o.y = B[1]; o.z = -B[2]; o.vx = -B[3]; o.vy = B[4]; o.vz = -B[5]; o.bounces = B[6]; o.spin = B[7]; o.rolling = !!B[8]; o.g = B[9]; o.mag = B[10]; o.ax = -B[11]; o.ev = B[12]; o.fh = B[13]; o.kd = B[14]; o.netTouched = false; o.netHit = false; o.wall = false; return o; };
+const GV = { tau: null, ext: null, sk: null, skSeq: 0, localAnim: false, disp: null, err: { x: 0, y: 0, z: 0 }, pv: null, bnKey: '', bn: 0, prevVy: 0, ahead: 0,
+  // (v190) whose player you are in the host's game (ix), and how its game maps onto yours: ms -1 when your side of
+  // the net is its far side (the picture turned round, so you play from the near end), fl: its team numbers swapped
+  // too, L: its player numbers to yours (you 0, your partner 2, the opponents 1 and 3), Li: yours to its
+  ix: 1, team: 1, ms: -1, fl: true, L: [1, 0], Li: [1, 0], dbl: false };
+// (host's team / player number -> ours)
+const gvT = t => t < 0 ? t : GV.fl ? 1 - t : t;
+const gvIx = j => j < 0 || j === undefined ? -1 : GV.L[j] === undefined ? j : GV.L[j];
+function gvMap(ix, n) {
+  GV.ix = ix; GV.team = ix & 1; GV.fl = GV.team === 1; GV.ms = GV.fl ? -1 : 1; GV.dbl = n === 4;
+  if (n !== 4) { GV.L = ix === 1 ? [1, 0] : [0, 1]; }
+  else { const opp = [0, 1, 2, 3].filter(j => (j & 1) !== GV.team); GV.L = []; GV.L[ix] = 0; GV.L[ix ^ 2] = 2; GV.L[opp[0]] = 1; GV.L[opp[1]] = 3; }
+  GV.Li = []; GV.L.forEach((k, j) => { GV.Li[k] = j; });
+}
+function gvReset() { GV.cm = null; GV.leads = []; GV.hw = 0; GV.hwN = {}; GV.hsK = undefined; GV.hsSh = undefined; GV.hsT = undefined; GV.st = undefined; GV.selfOn = false; GV.pe = -1; GV.sv = null; GV.svAt = 0; GV.tau = null; GV.ext = null; GV.sk = null; GV.localAnim = false; GV.disp = null; GV.err.x = GV.err.y = GV.err.z = 0; GV.pv = null; GV.bnKey = ''; GV.bn = 0; NET.skOut = null; NET.cap = null; }
+const gvMir = (B, o) => { const m = GV.ms; o.x = m * B[0]; o.y = B[1]; o.z = m * B[2]; o.vx = m * B[3]; o.vy = B[4]; o.vz = m * B[5]; o.bounces = B[6]; o.spin = B[7]; o.rolling = !!B[8]; o.g = B[9]; o.mag = B[10]; o.ax = m * B[11]; o.ev = B[12]; o.fh = B[13]; o.kd = B[14]; o.netTouched = false; o.netHit = false; o.wall = false; return o; };
 const GV_KEYS = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'bounces', 'spin', 'rolling', 'g', 'mag', 'ax', 'ev', 'fh', 'kd', 'netTouched', 'netHit', 'wall'];
 const gvCopy = (a, o) => { for (const k of GV_KEYS) o[k] = a[k]; return o; };
 // the snapshot pair around host time T (null past the newest one)
@@ -11881,10 +12135,28 @@ function gvRallyAt(T) {
   const q0 = gvSnap(T); let q = q0;
   if (q0 && q0.s1 !== q0.s0 && q0.s1.sh !== q0.s0.sh && q0.s1.ts === q0.s0.ts) { gvMir(q0.s0.b, _gb3); gvMir(q0.s1.b, _gb4); const tc = gvTurn(q0, _gb3, _gb4); if (tc !== null && T >= tc) q = { s0: q0.s1 }; }
   const s = q ? q.s0 : NET.buf[NET.buf.length - 1];
-  const r = { ph: s.ph === 'paused' ? 'rally' : s.ph, lh: s.lh < 0 ? -1 : 1 - s.lh, sh: s.sh, ts: s.ts, is: !!s.is };
+  const r = { ph: s.ph === 'paused' ? 'rally' : s.ph, lh: gvT(s.lh < 0 ? -1 : s.lh), sh: s.sh, ts: s.ts, is: !!s.is, la: gvIx(s.la === undefined ? (s.lh < 0 ? -1 : s.lh) : s.la), tk: null };
+  // (doubles: which of each pair takes the ball, in our numbers - [ours, theirs])
+  if (Array.isArray(s.tk) && s.tk.length === 2) { r.tk = [0, 0]; r.tk[gvT(0)] = gvIx(s.tk[0]); r.tk[gvT(1)] = gvIx(s.tk[1]); }
   const sk = GV.sk;
-  if (sk && T >= sk.T && T < sk.wc && (sk.sv || Math.abs(r.ts - sk.ts) < 0.02)) { if (sk.miss) return r; r.ph = 'rally'; r.lh = 0; r.sh = sk.sh + 1; r.is = !!sk.sv; }
+  if (sk && T >= sk.T && T < sk.wc && (sk.sv || Math.abs(r.ts - sk.ts) < 0.02)) { if (sk.miss) return r; r.ph = 'rally'; r.lh = 0; r.la = 0; r.sh = sk.sh + 1; r.is = !!sk.sv; }
   return r;
+}
+// (v190) the ball is coming to you to strike: the other side hit it, and (doubles) you are the one of your pair taking
+// it - the host says so, or you are lining it up yourself (as the host's game decides it then: see retake)
+function gvMine(r) {
+  if (!r || r.ph !== 'rally' || r.lh !== 1) return false;
+  if (!GV.dbl) return true;
+  if (r.tk && r.tk[0] === 0) return true;
+  const P0 = sim.P[0]; return !!((P0.charging || P0.pending) && P0.plan && Math.hypot(P0.plan.x - P0.pos.x, P0.plan.z - P0.pos.z) < 1.7);
+}
+// (v190) who strikes it next, if not you: the other side's player taking it, or in doubles your partner
+function gvNextP(r) {
+  const P = sim.P;
+  if (!r || r.lh < 0 || (r.ph !== 'rally' && r.ph !== 'paused')) return null;
+  if (!GV.dbl) return r.lh === 0 ? P[1] : null;
+  if (r.lh === 0) return P[r.tk ? r.tk[1] : 1] || P[1];
+  return gvMine(r) ? null : P[r.tk ? r.tk[0] : 2] || P[2];
 }
 // your serve: the toss goes up on your screen the moment you press (the host's toss starts as your press reaches it,
 // i.e. on the ball's clock at Ta), and the serve is struck here when you let go
@@ -11912,23 +12184,23 @@ function gvServe() {
   //  clock exactly, so it is the very flight the host plays - a guess a little out made the two disagree, and a fast
   //  serve flew on here into the back fence while the host had it coming back)
   { const L = NET.buf[NET.buf.length - 1];
-    if (L && L.ph === 'toss' && (L.sa === undefined ? L.sv : L.sa) === 1 && isFinite(L.ts) && isFinite(L.t)) {
+    if (L && L.ph === 'toss' && (L.sa === undefined ? L.sv : L.sa) === GV.ix && isFinite(L.ts) && isFinite(L.t)) {
       const dT = L.w - (L.t - L.ts) * 1000 / (L.sc2 || 1) - sv.T0;
       if (Math.abs(dT) < 250) { sv.T0 += dT; GV.tau += dT; } } }
   GV.sk = { k: sv.k, sv: true, ts: null, sh: 0, T: GV.tau, t: S.t, ball: gvCopy(b, {}), wc: Infinity, at: performance.now() };
   GV.err.x = GV.err.y = GV.err.z = 0; GV.disp = null;
   const I = {}; for (const key of ['type', 'q', 'e', 'early', 'power', 'label', 'side', 'tx', 'perfect', 'ultra', 'mega']) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key];
-  if (typeof I.tx === 'number') I.tx = -I.tx;
-  NET.skOut = { k: sv.k + '-' + NET.startedMid, sv: 1, tt: Math.round(tt * 10000) / 10000, ts: 0, sh: 0, t: Math.round(S.t * 10000) / 10000,
-    b: [-b.x, b.y, -b.z, -b.vx, b.vy, -b.vz, 0, b.spin || 0, 0, b.g, b.mag || 0, -(b.ax || 0), b.ev, b.fh, b.kd || 1].map(v => Math.round(v * 100000) / 100000), i: I };
+  if (typeof I.tx === 'number') I.tx = GV.ms * I.tx;
+  NET.skOut = { k: sv.k + '-' + NET.startedMid, sv: 1, tt: Math.round(tt * 10000) / 10000, ts: 0, sh: 0, t: Math.round(S.t * 10000) / 10000, b: gvSkB(b, 0), i: I };
   netGuestSend(performance.now(), true);
 }
+const GV_SVX = 0.15; // (their serve: at most this much quicker than its pace, as x - 1/(1-x) = 1.18 times)
 function gvTick(now, Td, dt) {
   GV.lastNow = now;
-  const S = sim.S, P0 = sim.P[0], P1 = sim.P[1], buf = NET.buf, L = buf[buf.length - 1], CF = sim.CF;
+  const S = sim.S, P0 = sim.P[0], buf = NET.buf, L = buf[buf.length - 1], CF = sim.CF;
   // our strike is in the host's pictures from this one on (or the point moved on): from then on they show it
   const sk = GV.sk;
-  if (sk && sk.wc === Infinity && (sk.sv ? (L.sh >= 1 && L.lh === 1 && L.ph !== 'toss' && L.ph !== 'serveReady') || now - sk.at > 2500
+  if (sk && sk.wc === Infinity && (sk.sv ? (L.sh >= 1 && L.lh === GV.team && L.ph !== 'toss' && L.ph !== 'serveReady') || now - sk.at > 2500
     : (Math.abs(L.ts - sk.ts) > 0.02 || L.sh > sk.sh || (sk.miss && now - sk.at > 1500)))) {
     // (only once the host's flight agrees with ours - if the host had to play it before ours arrived, it moves onto
     //  ours a moment later; until then we keep showing our own)
@@ -11973,16 +12245,24 @@ function gvTick(now, Td, dt) {
     //  reaches the next racket (e1) evenly over the ball's time left until then (R))
     const d = dt * 1000, t0 = GV.tau + d, r0 = gvRallyAt(t0), b0 = gvBallAt(t0, _gb), sc = L.sc2 || 1, e = t0 - Td;
     let e1 = 0, R = r0.ph === 'dead' ? 1000 : 600;
-    if (r0.ph === 'rally' && r0.lh === 1) { e1 = W; Rin = netTPlane(b0, P0.pos.z - CF, 1, 1.6) * 1000 / sc; R = Rin > 0 ? Math.max(150, Rin) : 1000; } // (v171: gone by you unplayed - no hurry: it was kept at the pace it came in at, up to 1.6 times, all the way to the back fence)
+    const mine0 = gvMine(r0), q0 = mine0 ? null : gvNextP(r0);
+    if (mine0) { e1 = W; Rin = netTPlane(b0, P0.pos.z - CF, 1, 1.6) * 1000 / sc; R = Rin > 0 ? Math.max(150, Rin) : 1000; } // (v171: gone by you unplayed - no hurry: it was kept at the pace it came in at, up to 1.6 times, all the way to the back fence)
     // (yours is back near the picture a little before the opponent's racket - since v170 GV.X ahead of it, their player
-    //  being drawn on the ball's clock there, so their swing and the ball meet wherever the two are)
-    else if (r0.ph === 'rally' && r0.lh === 0) { e1 = X; R = Math.max(80, netTPlane(b0, P1.pos.z + CF + 1.2, -1, 1.6) * 1000 / sc); }
-    else if ((r0.ph === 'toss' || r0.ph === 'serveReady') && S.srvAth === 1) e1 = X; // (their serve: the same)
+    //  being drawn on the ball's clock there, so their swing and the ball meet wherever the two are. v190: the same for
+    //  whoever strikes it next if not you - in doubles, your partner too: their strike comes in the host's pictures)
+    else if (q0) { e1 = X; R = Math.max(80, netTPlane(b0, q0.pos.z + q0.fwd * (CF + 1.2), q0.side, 1.6) * 1000 / sc); }
+    else if ((r0.ph === 'toss' || r0.ph === 'serveReady') && S.srvAth !== 0) e1 = X; // (their serve: the same)
     let x = Math.max(-0.8, Math.min(0.4, (e1 - e) / R));
+    // (v190: their serve comes in at no more than 1.18 times its pace. Run in quick to be ahead by W at your racket, it
+    //  came at up to 1.4 times its pace on a slow connection - their serves looked far quicker than yours, and were much
+    //  harder to return than yours were on their screen. Your return lands that much later at the host, which makes
+    //  room for it there - its serve drawn slower on its own screen (hostLtSv), as yours is here, and your return a
+    //  little quicker. A serve is a short flight, so the same catching up shows far more on it than on a return)
+    if (mine0 && r0.is) x = Math.min(x, GV_SVX);
     // (the last quarter second of their shot keeps the pace it came in at - steering the clock onto the mark right up
     //  to your racket made fast balls ease off just as you met them; whatever is left over the host covers)
     const fk = r0.ts + ':' + r0.sh;
-    if (r0.ph === 'rally' && r0.lh === 1 && Rin > 0) { if (Rin < 250 && GV.xInK === fk) x = GV.xIn; else { GV.xInK = fk; GV.xIn = x; } }
+    if (mine0 && Rin > 0) { if (Rin < 250 && GV.xInK === fk) x = GV.xIn; else { GV.xInK = fk; GV.xIn = x; } }
     tau = GV.tau + d / (1 - x);
     // (v171: waiting for a serve - the ball still in the server's hand - a clock a long way behind is put straight
     //  onto its mark. The match's first serve used to come with it still behind - it had fallen back as the clock
@@ -11995,15 +12275,17 @@ function gvTick(now, Td, dt) {
     // the ball is only flown on past the host's newest picture while it is coming to you (nothing but your own swing
     // can change it then) or flying from your own strike; anything else - the opponent's swing or serve, the end of a
     // point - isn't known until the host shows it, so the clock waits for it rather than guess
-    { const r0 = gvRallyAt(tau); const sk = GV.sk, own = sk && !sk.miss && tau >= sk.T && tau < sk.wc;
+    { const r0 = gvRallyAt(tau); const sk = GV.sk, own = sk && !sk.miss && tau >= sk.T && tau < sk.wc, mine = gvMine(r0), q = mine ? null : gvNextP(r0);
       // (a ball going away can be flown on until it nears the opponent - only their swing changes it, and that is
       //  never before it gets to them - so a late picture doesn't stop it in mid-air)
       // (v170: until it is close to where their contact plane is by now - from the newest picture, run on at their speed)
-      const lp = L.p && L.p[0], ahd = Math.max(0, tau - L.w) / 1000, pz1 = lp ? -lp[1] - lp[3] * ahd : P1.pos.z, zc = pz1 + CF + 0.15 + 3 * ahd;
-      const goingOut = r0.ph === 'rally' && r0.lh === 0 && (GV.disp ? GV.disp.z > zc : !!own); // (no ball drawn yet: your strike just made - on its way out)
+      // (v190: whoever strikes it next if not you - in doubles your partner too, from our side of the net)
+      let zc = 0, sd = -1;
+      if (q) { sd = q.side; const lp = L.p && L.p[GV.Li[q.idx]], ahd = Math.max(0, tau - L.w) / 1000, pz = lp ? GV.ms * (lp[1] + lp[3] * ahd) : q.pos.z; zc = pz + q.fwd * CF - sd * (0.15 + 3 * ahd); }
+      const goingOut = r0.ph === 'rally' && !!q && (GV.disp ? (sd < 0 ? GV.disp.z > zc : GV.disp.z < zc) : !!own); // (no ball drawn yet: your strike just made - on its way out)
       // (v171: your own shot too - it used to be flown on from your strike whatever the pictures said until they showed
       //  it, so a stall just after you struck it could fly it on past their racket and back)
-      GV.noFly = !GV.sv && !(r0.ph === 'rally' && r0.lh === 1) && !goingOut;
+      GV.noFly = !GV.sv && !mine && !goingOut;
       // (closing on the newest picture it eases off - a picture a moment late slows the ball a touch instead of
       //  stopping it dead - and never passes it. v171: well short of it, it may catch up - it was held to the picture's
       //  pace, so a clock left behind (the start of a match) caught up only once the next shot was struck, at 1.6 times
@@ -12012,7 +12294,7 @@ function gvTick(now, Td, dt) {
       if (GV.noFly) { const room = L.w - GV.tau; tau = Math.min(tau, GV.tau + d * Math.max(0.2, Math.min(1.6, room / 20)), Math.max(GV.tau, L.w)); }
       // (v171: flown on past the newest picture, it eases off in the last moment before their racket - a stall in their
       //  pictures slows it into their stroke rather than stopping it dead there, or flicking it back to the picture)
-      else if (goingOut && GV.disp && GV.tau > L.w && GV.disp.vz < -1) { const Rp = (GV.disp.z - zc) / -GV.disp.vz; tau = Math.min(tau, GV.tau + d * Math.max(0.35, Math.min(1, Rp / 0.06))); } }
+      else if (goingOut && GV.disp && GV.tau > L.w) { const ap = sd < 0 ? -GV.disp.vz : GV.disp.vz; if (ap > 1) { const Rp = Math.abs(GV.disp.z - zc) / ap; tau = Math.min(tau, GV.tau + d * Math.max(0.35, Math.min(1, Rp / 0.06))); } } }
     if (GV.snapTo !== undefined) { tau = Math.max(tau, Math.min(GV.snapTo, L.w)); GV.snapTo = undefined; }
     // (behind the picture - the clock sync moved on, say: caught up by the pace above, gently; only a long way behind
     //  is it hurried)
@@ -12025,7 +12307,7 @@ function gvTick(now, Td, dt) {
   }
   const dTau = GV.tau === null ? 0 : tau - GV.tau; GV.tau = tau; GV.Td = Td;
   // (how late a press made now would reach the host: the host gives a ball you haven't pressed for that long)
-  { const r1 = gvRallyAt(tau); if (r1.ph === 'rally' && r1.lh === 1) GV.behind = Math.max(0, NET.rtt - GV.ahead + (Rin < 200 ? Math.max(0, Ta - tau - 15) : 0)); else GV.behind *= 0.98; }
+  { const r1 = gvRallyAt(tau); if (gvMine(r1)) GV.behind = Math.max(0, NET.rtt - GV.ahead + (Rin < 200 ? Math.max(0, Ta - tau - 15) : 0)); else GV.behind *= 0.98; }
   // the ball and the rally at tau
   const r = gvRallyAt(tau);
   let b;
@@ -12033,7 +12315,8 @@ function gvTick(now, Td, dt) {
   else b = gvBallAt(tau, _gb);
   S.t = gvSimT(tau);
   if (GV.cm && GV.cm.pl) gvPlant(GV.cm.pl, S.t);
-  S.rally.lastHitter = r.lh; S.rally.shots = r.sh; S.rally.isServe = r.is;
+  S.rally.lastHitter = r.lh; S.rally.shots = r.sh; S.rally.isServe = r.is; if (r.la !== undefined) S.rally.lastAth = r.la;
+  if (r.tk && S.taker) { S.taker[0] = r.tk[0]; S.taker[1] = r.tk[1]; }
   if (GV.sv) { S.phase = GV.sv.launched ? 'rally' : 'toss'; S.tossStart = GV.sv.ts; S.srvAth = 0; }
   else if ((S.phase === 'rally' || S.phase === 'dead' || (GV.sk && GV.sk.sv && tau < GV.sk.wc)) && (r.ph === 'rally' || r.ph === 'dead')) S.phase = r.ph;
   // smooth over any correction (the host's pictures disagreeing a little with the flight we worked out): where the
@@ -12059,31 +12342,39 @@ function gvTick(now, Td, dt) {
   // racket had always gone a frame further on, past the ball, when it was struck)
   GV.localAnim = r.ph === 'rally' || r.ph === 'dead' || !!GV.sv;
   if (GV.cm && (GV.cm.ts !== r.ts || GV.cm.sh !== r.sh || (r.ph !== 'rally' && r.ph !== 'paused') || now - GV.cm.at > 1500)) GV.cm = null; // (the point moved on without it)
-  if (r.ph === 'rally' && r.lh === 1) gvStrikeAt(now, tau, dTau, r);
-  if (GV.localAnim) sim.animTick(0, r.lh === 1 && dTau > 0 ? Math.min(0.06, dTau / 1000 * (L.sc2 || 1)) : dt);
+  const mineR = gvMine(r);
+  if (mineR) gvStrikeAt(now, tau, dTau, r);
+  if (GV.localAnim) sim.animTick(0, mineR && dTau > 0 ? Math.min(0.06, dTau / 1000 * (L.sc2 || 1)) : dt);
   GV.st = S.t; GV.stPe = L.pe || 0;
 }
 // (v170) the host's player, as their racket nears the ball and just after they strike it (and through their serve), is
 // drawn on the ball's clock rather than with the rest of the picture a moment behind: the ball can then meet their
 // racket a little ahead of that picture (GV.X), which takes that much off what each exchange costs on this screen
 function gvHostAt(Td, dt) {
-  const S = sim.S, P1 = sim.P[1], buf = NET.buf, L = buf[buf.length - 1]; if (!L || GV.tau === null) return;
+  const S = sim.S, P = sim.P, buf = NET.buf, L = buf[buf.length - 1]; if (!L || GV.tau === null) return;
   const r = gvRallyAt(GV.tau);
-  if (r.ph === 'rally' && r.lh === 1 && r.sh !== GV.hsSh) { GV.hsSh = r.sh; GV.hsT = GV.tau; } // (their strike, on the ball's clock)
-  let wt = 0;
-  if (r.ph === 'rally' && r.lh === 0) wt = netTPlane(sim.ball, P1.pos.z + sim.CF, -1, 0.8) < 0.25 ? 1 : 0;
-  else if (r.ph === 'rally' && r.lh === 1 && GV.hsT !== undefined && GV.tau - GV.hsT < 150) wt = 1;
-  else if ((r.ph === 'toss' || r.ph === 'serveReady') && S.srvAth === 1 && !GV.sv) wt = 1;
-  GV.hw = Math.max(0, Math.min(1, (GV.hw || 0) + Math.max(-3 * dt, Math.min(6 * dt, wt - (GV.hw || 0)))));
+  if (r.ph === 'rally' && r.la > 0 && r.sh !== GV.hsSh) { GV.hsSh = r.sh; GV.hsT = GV.tau; GV.hsK = r.la; } // (their strike, on the ball's clock)
+  // (v190: whoever strikes it - the one about to (the next striker, if not you), the one who just did, or their server;
+  //  in doubles each is eased onto the ball's clock and back on their own)
+  let k = -1;
+  const q = gvNextP(r);
+  if (r.ph === 'rally' && GV.hsT !== undefined && GV.hsK > 0 && r.la === GV.hsK && GV.tau - GV.hsT < 150) k = GV.hsK;
+  else if (r.ph === 'rally' && q && netTPlane(sim.ball, q.pos.z + q.fwd * sim.CF, q.side, 0.8) < 0.25) k = q.idx;
+  else if ((r.ph === 'toss' || r.ph === 'serveReady') && S.srvAth > 0 && !GV.sv) k = S.srvAth;
+  const W = GV.hwN || (GV.hwN = {});
+  for (let i = 1; i < P.length; i++) { const wt = i === k ? 1 : 0, w0 = W[i] || 0; W[i] = Math.max(0, Math.min(1, w0 + Math.max(-3 * dt, Math.min(6 * dt, wt - w0)))); }
+  GV.hw = W[1] || 0;
   // (the newest picture, followed smoothly - it comes in steps, unevenly, and their player held still between steps -
   //  catching up quickly when it falls behind)
   GV.lws = GV.lws === undefined || GV.lws > L.w || L.w - GV.lws > 400 ? L.w : Math.min(L.w, GV.lws + dt * 1000 * (1 + Math.max(0, L.w - GV.lws - 8) / 40));
-  if (GV.hw <= 0.001) return;
-  const T1 = Math.min(GV.lws, Td + GV.hw * Math.max(0, GV.tau - Td));
-  if (T1 <= Td + 0.5) return; // (their picture is late: shown as the rest is, carried on at their speed)
-  const q = gvSnap(T1);
-  if (!q || q.s0.pe !== L.pe) return;
-  netApplyPl(P1, q.s0.p[0], q.s1.p[0], q.a, false, q.s1 !== q.s0 ? q.s1.t - q.s0.t : 0);
+  for (let i = 1; i < P.length; i++) {
+    const hw = W[i]; if (hw <= 0.001) continue;
+    const T1 = Math.min(GV.lws, Td + hw * Math.max(0, GV.tau - Td));
+    if (T1 <= Td + 0.5) continue; // (their picture is late: shown as the rest is, carried on at their speed)
+    const qq = gvSnap(T1), j = GV.Li[i];
+    if (!qq || qq.s0.pe !== L.pe || j === undefined || !qq.s0.p[j]) continue;
+    netApplyPl(P[i], qq.s0.p[j], (qq.s1.p[j] || qq.s0.p[j]), qq.a, false, qq.s1 !== qq.s0 ? qq.s1.t - qq.s0.t : 0);
+  }
 }
 // bounces: seen, heard and marked as the ball we draw bounces
 function gvBounce(r, B, dt) {
@@ -12100,12 +12391,12 @@ function gvBounce(r, B, dt) {
 // then you are set (v171: planted, see gvPlant), so it is struck where it was worked out. (Let go more than about a
 // quarter of a second early (v171; a sixth before), or hold on through the ball, and it is made at the plane as before)
 const GV_SKI = ['type', 'q', 'e', 'early', 'power', 'label', 'side', 'tx', 'smash', 'volley', 'stretch', 'dQ', 'perfect', 'ultra', 'mega', 'tweener'];
-function gvSkInfo(info) { const I = {}; for (const key of GV_SKI) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key]; if (typeof I.tx === 'number') I.tx = -I.tx; return I; }
-const gvSkB = b => [-b.x, b.y, -b.z, -b.vx, b.vy, -b.vz, b.bounces, b.spin || 0, 0, b.g, b.mag || 0, -(b.ax || 0), b.ev, b.fh, b.kd || 1].map(v => Math.round(v * 100000) / 100000);
+function gvSkInfo(info) { const I = {}; for (const key of GV_SKI) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key]; if (typeof I.tx === 'number') I.tx = GV.ms * I.tx; return I; }
+const gvSkB = (b, bn) => { const m = GV.ms; return [m * b.x, b.y, m * b.z, m * b.vx, b.vy, m * b.vz, bn === undefined ? b.bounces : bn, b.spin || 0, 0, b.g, b.mag || 0, m * (b.ax || 0), b.ev, b.fh, b.kd || 1].map(v => Math.round(v * 100000) / 100000); };
 function gvCommit() {
   const S = sim.S, P0 = sim.P[0], L = NET.buf[NET.buf.length - 1];
   if (GV.cm || !P0.pending || S.phase !== 'rally' || GV.tau === null || !L || GV.sv || NET.off === null) return;
-  const r = gvRallyAt(GV.tau); if (r.ph !== 'rally' || r.lh !== 1) return;
+  const r = gvRallyAt(GV.tau); if (!gvMine(r)) return;
   if (P0.plan && P0.plan.spot && P0.plan.spot.tweener) return; // (a tweener is struck its own way)
   if (GV.sk && GV.sk.ts === r.ts && GV.sk.sh === r.sh) return;
   // (v171: from letting go you are planted - brought to a stop at a running step's pace along the way you were going,
@@ -12180,10 +12471,7 @@ function gvStrike(now, tau, r) {
     const b = sim.ball, info = NET.cap;
     GV.sk = { k: ++GV.skSeq, ts: r.ts, sh: r.sh, T: tau, t: S.t, ball: gvCopy(b, {}), wc: Infinity, at: now };
     GV.err.x = GV.err.y = GV.err.z = 0; GV.disp = null;
-    const I = {}; for (const key of ['type', 'q', 'e', 'early', 'power', 'label', 'side', 'tx', 'smash', 'volley', 'stretch', 'dQ', 'perfect', 'ultra', 'mega', 'tweener']) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key];
-    if (typeof I.tx === 'number') I.tx = -I.tx;
-    NET.skOut = { k: GV.sk.k + '-' + NET.startedMid, ts: r.ts, sh: r.sh, t: Math.round(S.t * 10000) / 10000,
-      b: [-b.x, b.y, -b.z, -b.vx, b.vy, -b.vz, b.bounces, b.spin || 0, 0, b.g, b.mag || 0, -(b.ax || 0), b.ev, b.fh, b.kd || 1].map(v => Math.round(v * 100000) / 100000), i: I };
+    NET.skOut = { k: GV.sk.k + '-' + NET.startedMid, ts: r.ts, sh: r.sh, t: Math.round(S.t * 10000) / 10000, b: gvSkB(b), i: gvSkInfo(info) };
     netGuestSend(performance.now(), true);
   } else if (P0.charging && !P0.pending && S.rally.lastHitter === 1 && !(GV.sk && GV.sk.ts === r.ts && GV.sk.sh === r.sh) && (sim.ball.bounces >= 2 || (sim.ball.bounces >= 1 && sim.ball.vz > 9 && sim.ball.z > P0.pos.z + 1.2))) {
     // still holding as the ball goes by: tell the host at once, so it doesn't keep the ball waiting at your racket
@@ -12201,18 +12489,18 @@ function netGuestEvent(e) {
   const [, , name, a] = e; if (!Array.isArray(a)) return;
   const P0 = sim.P[0];
   switch (name) {
-    case 'strike': { const j = 1 - a[0]; if (j === 0) { if (GV.sk && !GV.sk.miss && !GV.sk.evSeen) { GV.sk.evSeen = true; break; } P0.pending = null; P0.charging = false; } H.strike(j, a[1] && typeof a[1] === 'object' ? a[1] : {}); break; }
+    case 'strike': { const j = gvIx(a[0]); if (j === 0) { if (GV.sk && !GV.sk.miss && !GV.sk.evSeen) { GV.sk.evSeen = true; break; } P0.pending = null; P0.charging = false; } H.strike(j, a[1] && typeof a[1] === 'object' ? a[1] : {}); break; }
     case 'bounce': break; // (bounces are shown, heard and marked from the ball as it is drawn here - see gvBounce)
     case 'mark': if (a[0]) H.mark(netMirE(a[0])); break;
-    case 'sfx': if (String(a[0]) === 'toss' && GV.svAt && performance.now() - GV.svAt < 3000) break; H.sfx(String(a[0]), -(+a[1] || 0)); break;
+    case 'sfx': if (String(a[0]) === 'toss' && GV.svAt && performance.now() - GV.svAt < 3000) break; H.sfx(String(a[0]), GV.ms * (+a[1] || 0)); break;
     case 'toast': toast(String(a[0])); break;
     case 'call': { let t = a[2]; if (t === 'alert') t = ''; else if (t === '' && /FAULT/.test(String(a[0]))) t = 'alert'; callout(String(a[0]), a[1] == null ? '' : String(a[1]), t, a[3]); break; }
-    case 'pointEnd': H.pointEnd(1 - a[0], String(a[1]), a[2] == null ? '' : String(a[2]), a[3] && typeof a[3] === 'object' ? a[3] : null, +a[4] || 0); break;
-    case 'miss': if (1 - a[0] === 0 && !(GV.sk && GV.sk.miss)) H.miss(0); break;
-    case 'end': H.end(1 - a[0]); break;
+    case 'pointEnd': H.pointEnd(gvT(a[0]), String(a[1]), a[2] == null ? '' : String(a[2]), a[3] && typeof a[3] === 'object' ? a[3] : null, +a[4] || 0); break;
+    case 'miss': if (gvIx(a[0]) === 0 && !(GV.sk && GV.sk.miss)) H.miss(0); break;
+    case 'end': H.end(gvT(a[0])); break;
     case 'fadeOut': H.fadeOut(); break;
     case 'fadeIn': H.fadeIn(); break;
-    case 'serveReady': H.serveReady(1 - a[0]); break;
+    case 'serveReady': H.serveReady(GV.dbl ? (sim.S.srvAth === 0 ? 0 : 1) : 1 - a[0]); break;
   }
 }
 function netGuestTick(rdt, now) {
@@ -12243,19 +12531,19 @@ function netGuestTick(rdt, now) {
   const P0 = sim.P[0];
   if (P0.pending && sim.S.t - P0.pending.t > 0.8) P0.pending = null;
   if (P0.charging && sim.S.phase !== 'rally' && sim.S.phase !== 'serveReady' && sim.S.phase !== 'toss') P0.charging = false;
-  if (now - NET.lastRx > 2500 && !NET.lostShown && NET.live && !NET.oppBg) { NET.lostShown = true; toast('Connection to your opponent is slow…'); }
+  if (now - NET.lastRx > 2500 && !NET.lostShown && NET.live && !NET.oppBg) { NET.lostShown = true; toast(NET.dbl ? 'Connection to the host is slow…' : 'Connection to your opponent is slow…'); }
   netGuestSend(now);
 }
 function netGuestSend(now, force) {
   if (!NET.R || (!force && now - NET.inT < 32)) return;
   NET.inT = now;
   const I = sim.S.input, A = sim.S.aim;
-  NET.R.presence({ g: { mid: NET.startedMid, x: netR3(I.x), z: netR3(I.z), ax: netR3(A.x), az: netR3(A.z), a: NET.acts, tm: Math.round(now), rt: Math.round(NET.rtt), dl: Math.round(NET.delay), bh: Math.round(GV.behind || 0), sk: NET.skOut || null,
+  NET.R.presence({ g: { mid: NET.startedMid, x: netR3(I.x), z: netR3(I.z), ax: netR3(A.x), az: netR3(A.z), a: NET.acts, tm: Math.round(now), rt: Math.round(NET.rtt), pg: Math.round(NET.ping || 0), dl: Math.round(NET.delay), bh: Math.round(GV.behind || 0), sk: NET.skOut || null,
     px: netR3(sim.P[0].pos.x), pz: netR3(sim.P[0].pos.z), vx: netR3(sim.P[0].vel.x), vz: netR3(sim.P[0].vel.z), pe: GV.pe || 0, as: sim.P[0].assist || 0,
     // (v169) your own swing as it is on your screen, and the match time it is at: the host draws your player with it
     an: GV.localAnim ? netRound(sim.P[0].anim) : 0, at: netR3(sim.S.t), ps: GV.localAnim ? netSpotOut(sim.P[0].plan) : 0, fr: netFps() } });
 }
-const netSpotOut = pl => { const sp = pl && pl.spot; if (!sp || !isFinite(sp.x) || !isFinite(sp.y) || !isFinite(sp.z)) return 0; return [netR3(-sp.x), netR3(sp.y), netR3(-sp.z), (sp.tweener ? 1 : 0) | (sp.volley ? 2 : 0) | (sp.overhead ? 4 : 0)]; };
+const netSpotOut = pl => { const sp = pl && pl.spot; if (!sp || !isFinite(sp.x) || !isFinite(sp.y) || !isFinite(sp.z)) return 0; return [netR3(GV.ms * sp.x), netR3(sp.y), netR3(GV.ms * sp.z), (sp.tweener ? 1 : 0) | (sp.volley ? 2 : 0) | (sp.overhead ? 4 : 0)]; };
 function netAct(kind, key, t) {
   NET.acts.push([++NET.seq, kind, key || null, Math.round(t * 10000) / 10000]);
   if (NET.acts.length > 8) NET.acts.shift();
@@ -12289,7 +12577,15 @@ function netGuestUp(key) {
 }
 $('toOnline').addEventListener('click', () => { AU.ui(); showOnline(); }, L);
 $('onBack').addEventListener('click', () => { AU.ui(); NET.qGen++; netLeave(); $('online').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
-$('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) netOpen(netGenCode(), 'host'); }, L);
+$('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
+// (v190) the match you host: 1v1, or one of the three kinds of doubles
+const NET_FMT_TXT = { S: 'You get a 4-letter code to send your friend. Your match length and court are used.',
+  A: 'Doubles: you and a CPU partner against your friend and theirs. Send your friend the code.',
+  B: 'Doubles: you and your friend as a team against two CPU players. Send your friend the code.',
+  C: 'Doubles for up to four people: friends join with your code, CPU players take any spot left open, and you start the match.' };
+function renderOnFmt() { const f = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; for (const b of document.querySelectorAll('#onFmt button')) b.classList.toggle('on', b.dataset.f === f); $('onFmtTxt').textContent = NET_FMT_TXT[f]; }
+$('onFmt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_FIX[b.dataset.f]) return; settings.onFmt = b.dataset.f; saveSettings(); AU.ui(); renderOnFmt(); }, L);
+$('onStart').addEventListener('click', () => { AU.ui(); if (NET.role === 'host' && NET.fmt === 'C' && !NET.live && !NET.mid && netRooms().some(R => R.remote)) startNetMatch(); }, L);
 $('onRandom').addEventListener('click', () => { AU.ui(); if (netHere()) netFindRandom(); }, L);
 const netJoinNow = () => { const c = $('onCode').value.trim().toUpperCase(); if (!netCodeOk(c)) { netStatus('Codes are 4 letters or numbers, like K7QF.'); return; } AU.ui(); if (netHere()) netOpen(c, 'guest'); };
 $('onJoin').addEventListener('click', netJoinNow, L);
@@ -12782,14 +13078,17 @@ function frameBody(now) {
   // (v169: the online host's drawn ball is worked out before the players are drawn, so they are drawn against it)
   const netHost = NET.live && NET.role === 'host';
   if (netHost) { b = hostDisp(rdt, b); hostDue(b); } else { HD.td = null; if (HD.q.length) HD.q.length = 0; }
-  const remA = netHost && live ? netRemAnim(now, rdt, b) : null;
+  // (v190: every friend's swing, as they made it - in doubles up to three)
+  const remAs = {}; if (netHost && live) for (let i = 1; i < sim.P.length; i++) if (sim.isRemote(i)) remAs[i] = netRemAnim(now, rdt, b, netRS(i));
   const drawPlayers = () => {
     for (let i = 0; i < sim.P.length; i++) {
       const h = sim.P[i];
       if (i === 1 && cfg.practice) continue; // the machine stands in for the opponent
-      const keepA = h.anim, keepPl = h.plan, kx = h.pos.x, kz = h.pos.z, kvx = h.vel.x, kvz = h.vel.z, rem = i === 1 && remA, rb = i === 1 && NET.live && sim.P.length === 2;
+      const remA = remAs[i], keepA = h.anim, keepPl = h.plan, kx = h.pos.x, kz = h.pos.z, kvx = h.vel.x, kvz = h.vel.z, rem = !!remA;
+      // (v190: in doubles, on the friend's screen every other player is drawn from the host's pictures; on the host's, the friends)
+      const rb = i > 0 && NET.live && (sim.P.length === 2 ? i === 1 : NET.role === 'guest' || sim.isRemote(i));
       if (rem) { h.anim = remA.an; if (remA.pos) { h.pos.x = remA.pos.x; h.pos.z = remA.pos.z; h.vel.x = remA.pos.vx; h.vel.z = remA.pos.vz; } if (remA.sp) h.plan = { spot: remA.sp, x: remA.sp.x, z: remA.sp.z, fh: keepPl ? keepPl.fh : true }; }
-      if (rb) netRemBody(h, vdt); // (v171: the other player online, followed smoothly - on either screen)
+      if (rb) netRemBody(h, vdt, netRS(i).rb); // (v171: the other player online, followed smoothly - on either screen)
       try {
       // racket whoosh as the forward swing starts
       if (h.anim.active && h.anim.s > 0.3 && lastAnimS[i] <= 0.3 && h.anim.kind !== 'srv') AU.whoosh(h.pos.x);
@@ -12811,7 +13110,7 @@ function frameBody(now) {
     }
   };
   if (live) {
-    if (netHost && HD.td !== null && HD.lag > 0) sim.withBall(b, S.rally.lastHitter === 1 && S.btSk !== undefined && HD.td < S.btSk - 1e-4 ? 0 : S.rally.lastHitter, drawPlayers);
+    if (netHost && HD.td !== null && HD.lag > 0) sim.withBall(b, S.rally.lastAth > 0 && sim.isRemote(S.rally.lastAth) && S.btSk !== undefined && HD.td < S.btSk - 1e-4 ? 1 - S.rally.lastHitter : S.rally.lastHitter, drawPlayers);
     else drawPlayers();
     updateNet(rdt);
   }
