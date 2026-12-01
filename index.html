@@ -87,6 +87,9 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 #readout .rs{opacity:0;transition:opacity .3s}
 #readout.show .rs{opacity:1}
 
+#dropTag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.08em;color:#fff;background:#e0249a;border-radius:5px;padding:2px 8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:0;display:none}
+#meter.thru{background:rgba(9,15,28,.16);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent}#meter.thru .mhead{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#dropTag::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid #e0249a}
 #offArrow{position:absolute;left:0;top:0;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid #fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));pointer-events:none;display:none;transform-origin:50% 60%}
 .ptag{position:absolute;left:0;top:0;transform:translate(-50%,0);display:flex;align-items:center;gap:6px;pointer-events:none;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.04em;color:#e9eef6;white-space:nowrap}
 .ptag b{background:rgba(22,34,52,.82);border:1px solid rgba(255,255,255,.18);border-radius:5px;padding:1px 6px;font-weight:700}
@@ -556,6 +559,7 @@ kbd.wide{min-width:52px}
   <div id="toast"></div>
   <div id="hint"></div>
   <div id="offArrow"></div>
+  <div id="dropTag">DROP SHOT</div>
   <div class="ptag" id="tag0"><b>P1</b><i><s></s></i></div>
   <div class="ptag" id="tag1"><b>CPU</b><i><s></s></i></div>
   <div class="ptag" id="tag2" style="display:none"><b>P2</b><i><s></s></i></div>
@@ -3578,6 +3582,9 @@ const H = {
     if (idx === 0) { const pr = sim.predict(sim.ball); if (pr.fb) { landFlash.position.x = pr.fb.x; landFlash.position.z = pr.fb.z; landFlashT = Math.min(1.1, pr.fb.t + 0.35); } }
     rallyTag();
     hintCount++; if (idx === 0 || hintCount >= 5) hint(null);
+    // (v191) the other side's drop shot, online: marked where it lands (after the line above, so its own tip stays up
+    //  until the ball is played)
+    if (NET.live && !RP.active && info && info.type === 'drop' && !info.serve && sim.P[idx] && sim.P[idx].team !== sim.P[0].team) dropAlert();
     // with perfect-shot effects off, every strike sounds and looks like a normal clean hit
     const pfx = false; // perfect / ultra / mega flashes and stings are always off
     if (pfx && info.mega && idx === 0) AU.mega(); else if (pfx && info.ultra && idx === 0) AU.ultra();
@@ -9643,6 +9650,23 @@ setMark.rotation.x = -Math.PI / 2; setMark.position.y = 0.012; setMark.visible =
 const landFlash = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.22, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
 landFlash.rotation.x = -Math.PI / 2; landFlash.position.y = 0.013; scene.add(landFlash);
 let landFlashT = 0;
+// (v191, online) the other side's drop shot: a pink ring where it will land, with a ripple running out from it, from
+// the moment it is struck until it bounces. The yellow landing guide is the same for every shot, and a drop shot -
+// disguised as a drive to the last moment - looked like any other ball until it was too late to run for it
+const DROPMK = { on: false, sh: -1, t: 0, x: 0, z: 0, has: false, pT: 0, pf: null, vis: 0, hints: 0, ov: -1, tw: 0, th: 0 };
+const MRECT = { on: false, l: 0, r: 0, t: 0, b: 0 }; // (where the timing meter was drawn last frame: the "DROP SHOT" tag gives way to it)
+const DROP_COL = 0xff3fb4;
+const dropMark = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.58, 56), new THREE.MeshBasicMaterial({ color: DROP_COL, transparent: true, opacity: 0, depthWrite: false }));
+dropMark.rotation.x = -Math.PI / 2; dropMark.position.y = 0.014; dropMark.visible = false; scene.add(dropMark);
+const dropDot = new THREE.Mesh(new THREE.CircleGeometry(0.44, 48), new THREE.MeshBasicMaterial({ color: DROP_COL, transparent: true, opacity: 0, depthWrite: false }));
+dropDot.rotation.x = -Math.PI / 2; dropDot.position.y = 0.0135; dropDot.visible = false; scene.add(dropDot);
+const dropRip = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.6, 56), new THREE.MeshBasicMaterial({ color: DROP_COL, transparent: true, opacity: 0, depthWrite: false }));
+dropRip.rotation.x = -Math.PI / 2; dropRip.position.y = 0.013; dropRip.visible = false; scene.add(dropRip);
+function dropAlert() {
+  DROPMK.on = true; DROPMK.sh = sim.S.rally.shots; DROPMK.t = performance.now(); DROPMK.has = false; DROPMK.pT = 0; DROPMK.pf = null; DROPMK.ov = -1;
+  toast('Drop shot!');
+  if (DROPMK.hints < 2) { DROPMK.hints++; hint('Drop shot! Sprint to the <b>pink ring</b> before it bounces twice'); }
+}
 const aimMark = new THREE.Group();
 {
   const r1 = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false }));
@@ -11424,6 +11448,7 @@ function netLobby() {
 }
 function netLeave() {
   clearTimeout(NET.timer); NET.timer = null; clearTimeout(NET.qTimer); clearInterval(NET.keep); NET.keep = null;
+  DROPMK.on = false; DROPMK.vis = 0; { const t = document.getElementById('dropTag'); if (t) t.style.display = 'none'; }
   if (NET.R) { const R = NET.R; NET.R = null; R.leave(); }
   if (NET.RX) { const X = NET.RX; NET.RX = null; for (const k in X) { try { X[k].leave(); } catch (e) {} } }
   NET.live = false; NET.role = null; NET.mid = null; NET.startedMid = null; NET.buf.length = 0; NET.evPend.length = 0; NET.acts.length = 0;
@@ -13224,6 +13249,49 @@ function frameBody(now) {
   } else landMark.material.opacity = Math.max(0, lmOp - rdt * (b.bounces > 0 ? 10 : 3));
   if (!sim.incomingTo(p0)) ohAnnounced = false;
   {
+    // (v191, online) the other side's drop shot, marked where it lands: from your plan for the ball (where its first
+    //  bounce is), or else worked out from the ball itself; it follows the plan as it is redone in flight, fades out
+    //  as the ball bounces, and goes the moment the ball is struck again or the point is over
+    const on = DROPMK.on && NET.live && !RP.active && S.phase === 'rally' && S.rally.shots === DROPMK.sh;
+    if (DROPMK.on && !on) DROPMK.on = false;
+    let want = 0;
+    if (on && b.bounces === 0) {
+      // (not for one that won't come over the net)
+      const pl = p0.plan, mine = pl && pl.shot === S.rally.shots; let fb = mine && pl.fb && !pl.netHit ? pl.fb : null;
+      if (!fb && !(mine && pl.netHit)) { if (now - DROPMK.pT > 90 && sim.ball.bounces === 0) { DROPMK.pT = now; const pr = sim.predict(sim.ball); DROPMK.pf = pr && pr.fb && pr.fb.n === 1 && !pr.netHit ? { x: pr.fb.x, z: pr.fb.z } : null; } fb = DROPMK.pf; }
+      if (fb && fb.z < 0.05) fb = null; // (only where it lands on your side of the net)
+      if (fb) {
+        if (!DROPMK.has) { DROPMK.x = fb.x; DROPMK.z = fb.z; DROPMK.has = true; }
+        else { const k = Math.min(1, rdt * 12); DROPMK.x += (fb.x - DROPMK.x) * k; DROPMK.z += (fb.z - DROPMK.z) * k; }
+        want = 1;
+      }
+    }
+    DROPMK.vis = want > DROPMK.vis ? Math.min(1, DROPMK.vis + rdt * 14) : Math.max(0, DROPMK.vis - rdt * (on ? 3 : 6));
+    const v = DROPMK.vis, show = v > 0.003, tag = $('dropTag');
+    dropMark.visible = dropDot.visible = dropRip.visible = show;
+    if (show) {
+      for (const m of [dropMark, dropDot, dropRip]) { m.position.x = DROPMK.x; m.position.z = DROPMK.z; }
+      const pulse = 1 + Math.sin(now / 95) * 0.06, rp = ((now - DROPMK.t) % 650) / 650;
+      dropMark.material.opacity = 0.95 * v; dropMark.scale.set(pulse, pulse, 1);
+      dropDot.material.opacity = 0.3 * v;
+      const rs = 1 + rp * 1.2; dropRip.scale.set(rs, rs, 1); dropRip.material.opacity = 0.8 * v * (1 - rp) * (want ? 1 : 0.5);
+      // (the yellow guide would sit on the same spot: it steps aside)
+      landMark.material.opacity = want || v > 0.5 ? 0 : Math.min(landMark.material.opacity, 0.6 * (1 - v));
+      // ("DROP SHOT" over the spot, so there's no mistaking it)
+      _mv.set(DROPMK.x, 0.75, DROPMK.z).project(camera);
+      if (_mv.z < 1) {
+        const tx = (_mv.x * 0.5 + 0.5) * window.innerWidth, ty = (-_mv.y * 0.5 + 0.5) * window.innerHeight;
+        if (tag.style.display !== 'block') tag.style.display = 'block';
+        if (!DROPMK.tw) { DROPMK.tw = tag.offsetWidth || 90; DROPMK.th = (tag.offsetHeight || 21) + 6; }
+        // (your timing meter comes first: when it would sit over the tag, the tag steps aside, and it isn't wanted over
+        //  you once you're at the ring either - you've seen it by then, and the ring stays)
+        const hit = Math.hypot(p0.pos.x - DROPMK.x, p0.pos.z - DROPMK.z) < 1.6 || MRECT.on && tx + DROPMK.tw / 2 + 4 > MRECT.l && tx - DROPMK.tw / 2 - 4 < MRECT.r && ty + 4 > MRECT.t && ty - DROPMK.th - 4 < MRECT.b;
+        const tg = hit ? 0 : 1; DROPMK.ov = DROPMK.ov < 0 ? tg : tg > DROPMK.ov ? Math.min(1, DROPMK.ov + rdt * 6) : Math.max(0, DROPMK.ov - rdt * 12);
+        tag.style.opacity = (Math.min(1, v * 1.4) * DROPMK.ov).toFixed(2); tag.style.left = tx.toFixed(0) + 'px'; tag.style.top = ty.toFixed(0) + 'px';
+      } else tag.style.display = 'none';
+    } else { dropMark.material.opacity = dropDot.material.opacity = dropRip.material.opacity = 0; if (tag.style.display !== 'none') tag.style.display = 'none'; }
+  }
+  {
     const as = cfg.practice || S.phase === 'rally' || S.phase === 'feedWait' ? (p0.assist || 0) : 0, so = setMark.material.opacity;
     const want = 0; // (the yellow ring at your feet when the shot button has you is switched off, by request)
     setMark.material.opacity = want > so ? Math.min(want, so + rdt * 8) : Math.max(want, so - rdt * 5);
@@ -13245,7 +13313,17 @@ function frameBody(now) {
     const mx = Math.max(mw / 2 + 8, Math.min(W - mw / 2 - 8, (_mv.x * 0.5 + 0.5) * W));
     const my = Math.max(mh + 70, Math.min(Hh - 8, (-_mv.y * 0.5 + 0.5) * Hh + 2));
     meter.style.left = mx.toFixed(0) + 'px'; meter.style.top = my.toFixed(0) + 'px';
-  }
+    MRECT.on = meter.classList.contains('on'); MRECT.l = mx - mw / 2; MRECT.r = mx + mw / 2; MRECT.t = my - mh; MRECT.b = my;
+    // (v191) a drop shot's pink ring is never hidden behind the meter: while the meter is over it, the meter's panel
+    //  goes see-through (the timing bar stays as it is)
+    let thru = false;
+    if (dropMark.visible && DROPMK.vis > 0.05) {
+      const R = 0.66; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const [ox, oz] of [[-R, 0], [R, 0], [0, -R], [0, R]]) { _mv.set(DROPMK.x + ox, 0, DROPMK.z + oz).project(camera); const sx = (_mv.x * 0.5 + 0.5) * W, sy = (-_mv.y * 0.5 + 0.5) * Hh; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+      thru = x1 > mx - mw / 2 && x0 < mx + mw / 2 && y1 > my - mh && y0 < my;
+    }
+    if (thru !== meter.classList.contains('thru')) meter.classList.toggle('thru', thru);
+  } else MRECT.on = false;
   // if the spot you need to reach is off screen, point to it from the edge
   {
     const arr = $('offArrow');
