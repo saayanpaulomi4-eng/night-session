@@ -129,6 +129,7 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 @media (min-width:900px){body:not(.touch) #hint{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));max-width:min(760px,calc(100vw - 500px))}} /* (on a wide screen the tips sit up top, clear of your player) */
 #toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-family:var(--display);font-weight:700;letter-spacing:.2em;font-size:16px;text-transform:uppercase;color:var(--chalk);opacity:0;transition:opacity .2s}
 #toast.on{opacity:.9}
+#toast.long{z-index:1;font-family:inherit;font-weight:600;letter-spacing:0;font-size:14px;text-transform:none;line-height:1.4;width:min(520px,calc(100vw - 48px));text-align:center;background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 14px} /* (v192: a sentence or two, readable, not shouted) */
 
 kbd{font-family:var(--display);font-weight:700;font-size:13px;background:rgba(255,255,255,.1);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;color:var(--chalk);display:inline-block;min-width:12px;text-align:center;line-height:1.5}
 
@@ -3426,10 +3427,10 @@ function callout(main, sub, tone, ms) {
   clearTimeout(callTimer); callTimer = setTimeout(() => { el.className = tone || ''; }, ms || 1100);
 }
 let toastPri = 0;
-function toast(t, ms, pri) {
+function toast(t, ms, pri, long) {
   // (v171: a message that matters - about the connection - stays up its full time; the usual quick ones wait)
   const now = performance.now(); if (!pri && now < toastPri) return;
-  const el = $('toast'); el.textContent = t; el.classList.add('on'); toastPri = pri ? now + (ms || 800) : 0;
+  const el = $('toast'); el.textContent = t; el.classList.toggle('long', !!long); el.classList.add('on'); toastPri = pri ? now + (ms || 800) : 0;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), ms || 800);
 }
 let hintCount = 0;
@@ -10885,6 +10886,14 @@ function netPingTick(now) {
     const mk = NET.mid || NET.startedMid || '-';
     if (NET.slowMe >= 6 && NET.saidMe !== mk) { NET.saidMe = mk; toast('This device is running the game slowly (' + mine + ' fps): that makes online matches jumpy. A lower graphics setting can help.', 5000, 1); }
     else if (NET.slowThem >= 6 && NET.saidThem !== mk) { NET.saidThem = mk; toast('Your opponent’s device is running the game slowly (' + fr + ' fps): that makes the match jumpy for both of you', 5000, 1); } }
+  // (v192) still on the relay a while into the match: say why, and what gets a direct link. School and work Wi-Fi
+  //  nearly always keeps devices on it from reaching each other, so two players side by side there play through a
+  //  server across the country. Once a page, at a quiet moment between points
+  if (via === 'relay' && NET.live) { NET.relayT = NET.relayT || now; } else NET.relayT = 0;
+  if (NET.relayT && now - NET.relayT > 15000 && !netPingTick.tipped && sim && sim.S && (sim.S.phase === 'serveReady' || sim.S.phase === 'dead')) {
+    netPingTick.tipped = true;
+    toast('Your devices couldn’t link directly, so this match goes through a relay server: that’s the lag. School and work Wi-Fi usually blocks direct links. Join both devices to a phone’s hotspot, or play on home Wi-Fi, for a smooth match.', 9000, 1, true);
+  }
   if (via && via !== 'none' && via !== NET.viaShown) {
     const was = NET.viaShown; NET.viaShown = via;
     if (via === 'relay') toast(was === 'direct' ? 'Direct connection lost: using a relay server (more lag) and trying to reconnect' : 'Couldn’t connect directly yet: using a relay server, which can lag. Still trying to connect directly…', 4500, 1);
@@ -10909,17 +10918,17 @@ function netCxLines() {
       : !mine && !theirs ? 'No direct link was tried.'
       : !mine ? 'No direct link: this device didn’t offer one (a browser setting, an extension or a school or work device can block it).'
       : !theirs ? 'No direct link: your friend’s device didn’t offer one (a browser setting, an extension or a school or work device can block it).'
-      : I.lip && I.lip === I.rip ? 'No direct link: you’re on the same network, but your devices couldn’t reach each other. Put both on the main Wi-Fi (not a guest network), with no VPN on.'
-      : 'No direct link: your two networks block one.');
+      : I.lip && I.lip === I.rip ? 'No direct link: you’re on the same network, but it doesn’t let devices reach each other (school and work Wi-Fi usually doesn’t). Both on a phone’s hotspot, or on home Wi-Fi with no VPN, gets you a direct link.'
+      : 'No direct link: your networks block one (school and work Wi-Fi usually does). A phone’s hotspot or home Wi-Fi gets you one.');
   }
   const S = (NET.R && NET.R.rs) || {}, tw = Object.keys(S).reduce((a, k) => a + S[k].w, 0), T = NET.R && NET.R.link && NET.R.link.turn ? NET.R.link.turn() : {};
-  const nm = k => k[0] === 'r' ? (netHostName(NET_RELAYS[+k.slice(1)] || '') || 'relay') : k === 'd' ? (T.d ? 'TURN' : 'direct') : k === 'p' ? (T.p ? 'TURN (PeerJS)' : 'PeerJS') : k;
+  const nm = k => k[0] === 'r' ? (netHostName(NET_RELAYS[parseInt(k.slice(1), 10)] || '') || 'relay') + (k.endsWith('b') ? ' (2nd connection)' : '') : k === 'd' ? (T.d ? 'TURN' : 'direct') : k === 'p' ? (T.p ? 'TURN (PeerJS)' : 'PeerJS') : k;
   const parts = Object.keys(S).filter(k => S[k].n >= 20).map(k => { const s = S[k], L = s.lag.slice().sort((a, b) => a - b), ml = L.length ? Math.round(L[L.length >> 1]) : 0; return `${nm(k)} ${Math.round(100 * s.w / Math.max(1, tw))}%` + (ml ? ` (otherwise ${ml} ms behind)` : ''); });
   if (parts.length > 1) out.push('First to arrive: ' + parts.join(' · '));
   return out;
 }
 window.__nightNet = () => ({ role: NET.role, mix: NET.R ? !!NET.R.mix : null, resets: NET.rtResets || 0, cx: netCxLines(), ice: NET.ice || null, live: NET.live, mid: NET.mid, started: NET.startedMid, ok: NET.R && NET.R.ok, err: NET.R && NET.R.err, remote: NET.R && NET.R.remote ? Object.keys(NET.R.remote).join(',') + '|go=' + NET.R.remote.go : null, rn: NET.R && NET.R.rn, sn: NET.R && NET.R.sn, buf: NET.buf.length, delay: Math.round(NET.delay), rtt: Math.round(NET.rtt), hold: window.__nightSession && window.__nightSession.S.netHold, via: NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : null,
-  relay: { sel: NET.relaySel, cs: MQ.cs ? MQ.cs.map(c => [c.up ? 1 : 0, c.dead ? 1 : 0, c.rttMed() === null ? null : Math.round(c.rttMed())]) : null }, ping: Math.round(NET.ping || 0), peerPing: Math.round(NET.peerPing || 0), peerRtt: Math.round(NET.peerRtt || 0), snapLen: NET.snapLen, snapMax: NET.snapMax }); // (for testing)
+  relay: { sel: NET.relaySel, cs: MQ.cs ? MQ.cs.map(c => [c.up ? 1 : 0, c.dead ? 1 : 0, c.rttMed() === null ? null : Math.round(c.rttMed())]) : null, c2: MQ.c2 ? MQ.c2.map(c => c ? (c.up ? 1 : 0) : null) : null }, ping: Math.round(NET.ping || 0), peerPing: Math.round(NET.peerPing || 0), peerRtt: Math.round(NET.peerRtt || 0), snapLen: NET.snapLen, snapMax: NET.snapMax }); // (for testing)
 const NET_PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 const NET_TEST = (() => { try { const m = /[?&]nettest(?:=(\d+))?/.exec(location.search); const j = /[?&]netjit=(\d+)/.exec(location.search); return m ? { lat: +(m[1] || 0), jit: j ? +j[1] : 0 } : null; } catch (e) { return null; } })();
 const NET = { oppBg: false, mode: 'code', slot: 0, qGen: 0, qTries: 0, lib: null, libP: null, R: null, role: null, code: '', live: false, mid: null, timer: null, keep: null,
@@ -10995,42 +11004,54 @@ const NET_NOP2P = (() => { try { return /[?&]nop2p\b/.test(location.search); } c
 const NET_BUF = 4000;
 // (v190) one connection to each server, shared by every room on the page (a host with three friends has three rooms -
 // it used to be two connections per room), opened as the online menu opens so a room is up at once
-const MQ = { cs: null, subs: new Map(), ls: new Set(), closeT: null };
+const MQ = { cs: null, c2: [], subs: new Map(), ls: new Set(), closeT: null };
 function mqStart() {
   clearTimeout(MQ.closeT); MQ.closeT = null;
-  if (!MQ.cs) MQ.cs = NET_RELAYS.map((u, i) => mqConn(u, i));
+  if (!MQ.cs) { MQ.cs = NET_RELAYS.map((u, i) => mqConn(u, i)); MQ.c2 = []; }
   return MQ;
 }
 // (no room left: closed a while later - unless a new one comes along)
 function mqIdle() {
   clearTimeout(MQ.closeT);
-  MQ.closeT = setTimeout(() => { MQ.closeT = null; if (MQ.subs.size || !MQ.cs) return; const om = document.getElementById('online'); if (om && !om.hidden) { mqIdle(); return; } for (const c of MQ.cs) c.close(); MQ.cs = null; }, 60000);
+  MQ.closeT = setTimeout(() => { MQ.closeT = null; if (MQ.subs.size || !MQ.cs) return; const om = document.getElementById('online'); if (om && !om.hidden) { mqIdle(); return; } for (const c of MQ.cs) c.close(); for (const c of MQ.c2) if (c) c.close(); MQ.cs = null; MQ.c2 = []; }, 60000);
 }
 function mqSub(topic, fn) {
-  mqStart(); MQ.subs.set(topic, fn); for (const c of MQ.cs) c.sub(topic);
-  return () => { if (MQ.subs.get(topic) !== fn) return; MQ.subs.delete(topic); if (MQ.cs) for (const c of MQ.cs) c.unsub(topic); if (!MQ.subs.size) mqIdle(); };
+  mqStart(); MQ.subs.set(topic, fn); for (const c of MQ.cs) c.sub(topic); for (const c of MQ.c2) if (c) c.sub(topic);
+  return () => { if (MQ.subs.get(topic) !== fn) return; MQ.subs.delete(topic); if (MQ.cs) for (const c of MQ.cs) c.unsub(topic); for (const c of MQ.c2) if (c) c.unsub(topic); if (!MQ.subs.size) mqIdle(); };
 }
 const mqUp = () => !!MQ.cs && MQ.cs.some(c => c.up);
 const mqDead = () => !!MQ.cs && MQ.cs.every(c => c.dead && !c.up);
-function mqPub(topic, obj, drop, sel) { if (MQ.cs) for (const c of MQ.cs) if (c.up && (!sel || sel.includes(c.bi))) c.pub(topic, obj, drop); }
+// (v192: `lanes` - the servers whose second connection carries a copy too, below)
+function mqPub(topic, obj, drop, sel, lanes) {
+  if (!MQ.cs) return;
+  for (const c of MQ.cs) if (c.up && (!sel || sel.includes(c.bi))) c.pub(topic, obj, drop);
+  if (lanes) for (const bi of lanes) { const c = MQ.c2[bi]; if (c && c.up) c.pub(topic, obj, drop); }
+}
 const mqRtt = bi => { const c = MQ.cs && MQ.cs[bi]; return c && c.up ? c.rttMed() : null; };
-function mqConn(url, bi) {
+// (v192) A second connection to a server, for when it is the only one both games can reach - on school Wi-Fi, often
+// only the one on port 443. A connection is one TCP stream: an update lost on the way holds up every update behind it
+// until it is sent again (a round trip or more - on a busy school network, many times a minute), and the picture
+// freezes, then jumps. A second connection carries its own copy of each update, on topics of its own (so neither
+// gets both copies): a hold-up on one is covered by the other, as two servers already cover each other's
+function mqLane(bi) { if (!MQ.cs || !MQ.cs[bi]) return null; return MQ.c2[bi] || (MQ.c2[bi] = mqConn(NET_RELAYS[bi], bi, 1)); }
+function mqConn(url, bi, lane) {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const cid = 'nst' + Math.random().toString(36).slice(2, 14), pgT = 'night-session-tennis/pg/' + cid;
   let ws = null, buf = new Uint8Array(0), ka = null, pgIv = null, pid = 1, fails = 0;
   const str = t => { const b = enc.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (h, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n); const o = new Uint8Array(1 + len.length + body.length); o[0] = h; o.set(len, 1); o.set(body, 1 + len.length); return o; };
-  const C = { bi, url, up: false, dead: false, closed: false, rtt: [],
+  const sfx = lane ? '~2' : ''; // (v192: a second connection's topics are its own)
+  const C = { bi, url, lane: lane ? 1 : 0, up: false, dead: false, closed: false, rtt: [],
     raw(b) { try { if (ws && ws.readyState === 1) ws.send(b); } catch (e) {} },
-    sub(t) { if (!C.up) return; C.raw(pkt(0x82, new Uint8Array([pid >> 8, pid & 255, ...str(t), 0]))); pid = pid % 60000 + 1; },
-    unsub(t) { if (!C.up) return; C.raw(pkt(0xa2, new Uint8Array([pid >> 8, pid & 255, ...str(t)]))); pid = pid % 60000 + 1; },
+    sub(t) { if (!C.up) return; C.raw(pkt(0x82, new Uint8Array([pid >> 8, pid & 255, ...str(t + sfx), 0]))); pid = pid % 60000 + 1; },
+    unsub(t) { if (!C.up) return; C.raw(pkt(0xa2, new Uint8Array([pid >> 8, pid & 255, ...str(t + sfx)]))); pid = pid % 60000 + 1; },
     // (one connection carries every room's updates now: a host with three friends sends three each time - the way out
     //  is only backed up beyond about two updates for each of them)
-    pub(t, obj, drop) { if (!C.up || !ws) return; if (drop && ws.bufferedAmount > NET_BUF * Math.max(1, MQ.subs.size)) { NET.held = (NET.held || 0) + 1; return; } try { const tb = str(t), pb = enc.encode(JSON.stringify(obj)), body = new Uint8Array(tb.length + pb.length); body.set(tb); body.set(pb, tb.length); ws.send(pkt(0x30, body)); } catch (e) {} },
+    pub(t, obj, drop) { if (!C.up || !ws) return; if (drop && ws.bufferedAmount > NET_BUF * Math.max(1, MQ.subs.size)) { NET.held = (NET.held || 0) + 1; return; } try { const tb = str(t + sfx), pb = enc.encode(JSON.stringify(obj)), body = new Uint8Array(tb.length + pb.length); body.set(tb); body.set(pb, tb.length); ws.send(pkt(0x30, body)); } catch (e) {} },
     // (how long this server takes to send a message back to us: the middle of the last few)
     rttMed() { const r = C.rtt; if (!r.length) return null; const v = r.slice().sort((a, b) => a - b); return v[v.length >> 1]; },
     close() { C.closed = true; C.up = false; clearInterval(ka); clearInterval(pgIv); try { if (ws) ws.send(new Uint8Array([0xe0, 0])); } catch (e) {} try { if (ws) ws.close(); } catch (e) {} } };
-  const state = st => { for (const fn of [...MQ.ls]) { try { fn(bi, st); } catch (e) {} } };
+  const state = st => { if (lane) return; for (const fn of [...MQ.ls]) { try { fn(bi, st); } catch (e) {} } }; // (a second connection is nobody's business but its own)
   const ping = () => C.pub(pgT, { t: Math.round(performance.now() * 10) / 10 });
   const feed = b => {
     const a = new Uint8Array(buf.length + b.length); a.set(buf); a.set(b, buf.length); buf = a;
@@ -11044,16 +11065,17 @@ function mqConn(url, bi) {
       if (ty === 2) { // CONNACK: listen for our own pings and every room's messages, then say we're up
         if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
         C.up = true; C.dead = false; fails = 0; C.rtt = [];
-        C.sub(pgT); for (const tp of MQ.subs.keys()) C.sub(tp);
+        if (!lane) C.sub(pgT); for (const tp of MQ.subs.keys()) C.sub(tp);
         clearInterval(ka); ka = setInterval(() => C.raw(new Uint8Array([0xc0, 0])), 20000);
-        clearInterval(pgIv); pgIv = setInterval(ping, 2000); setTimeout(ping, 150); setTimeout(ping, 600);
+        clearInterval(pgIv); if (!lane) { pgIv = setInterval(ping, 2000); setTimeout(ping, 150); setTimeout(ping, 600); }
         state('up');
       } else if (ty === 3) {
-        const tl = (body[0] << 8) | body[1], q = (t >> 1) & 3, tp = dec.decode(body.subarray(2, 2 + tl));
+        const tl = (body[0] << 8) | body[1], q = (t >> 1) & 3; let tp = dec.decode(body.subarray(2, 2 + tl));
         let m = null; try { m = JSON.parse(dec.decode(body.subarray(2 + tl + (q ? 2 : 0)))); } catch (e) {}
         if (!m) continue;
+        if (sfx) { if (!tp.endsWith(sfx)) continue; tp = tp.slice(0, -sfx.length); }
         if (tp === pgT) { const r = performance.now() - m.t; if (r >= 0 && r < 5000) { C.rtt.push(r); if (C.rtt.length > 7) C.rtt.shift(); } continue; }
-        const fn = MQ.subs.get(tp); if (fn) { try { fn(m, bi); } catch (e) {} }
+        const fn = MQ.subs.get(tp); if (fn) { try { fn(m, bi, C.lane); } catch (e) {} }
       }
     }
   };
@@ -11080,11 +11102,12 @@ function mqConn(url, bi) {
 function netRelayLink(key, role, R, H) {
   const me = Math.random().toString(36).slice(2, 10), base = 'night-session-tennis/' + NET_V + '/' + key + '/';
   const inT = base + (role === 'host' ? 'h' : 'g'), outT = base + (role === 'host' ? 'g' : 'h');
-  let other = null, tries = 0, helloT = null, theirs = null, sel = null, selT = 0;
-  const out = (k, x, drop, only) => mqPub(outT, Object.assign({ k, f: me }, x), drop, only);
+  let other = null, tries = 0, helloT = null, theirs = null, sel = null, selT = 0, lanes = null;
+  const out = (k, x, drop, only, ln) => mqPub(outT, Object.assign({ k, f: me }, x), drop, only, ln);
   const hello = () => { if (R.closed || other || L.closed) return; if (++tries > 16) { H.relayNo(); return; } out('hello', { tok: H.tok }); helloT = setTimeout(hello, 700); };
-  const unsub = mqSub(inT, (m, bi) => {
+  const unsub = mqSub(inT, (m, bi, ln) => {
     if (!m || m.f === me || R.closed || L.closed) return;
+    if (ln) { if (m.k === 'd' && m.to === me && other && m.f === other) { H.inRelay(); H.rx(m.d, bi, ln); } return; } // (v192: a second connection carries match updates only)
     if (role === 'host') {
       if (m.k === 'hello') {
         if (other === m.f) { out('welcome', { to: other }); return; }
@@ -11112,7 +11135,11 @@ function netRelayLink(key, role, R, H) {
     const now = performance.now(); if (now - selT < 1000) return sel; selT = now;
     const sc = NET_RELAYS.map((u, i) => { const a = mqRtt(i), b = theirs ? theirs[i] : null; return a === null || !theirs || b === null ? Infinity : a + b; });
     const order = sc.map((v, i) => i).filter(i => isFinite(sc[i])).sort((a, b) => sc[a] - sc[b]);
-    if (!order.length) { sel = null; return sel; }
+    if (!order.length) { sel = null; lanes = null; return sel; }
+    // (v192) only one server that both games can reach (school Wi-Fi often lets only the one on port 443 through): its
+    //  second connection carries a copy of each update as well, so one held-up update doesn't freeze the match (mqLane)
+    //  (not hosting two or more friends: as for a second server, below, that many copies is a lot to send)
+    lanes = order.length === 1 && MQ.subs.size < 2 ? [order[0]] : null; if (lanes) mqLane(order[0]);
     // (hosting doubles with friends on the relay, each update goes to each of them: only the quickest server then, unless
     //  the next is about as quick - two copies of three friends' updates is a lot to send)
     const two = MQ.subs.size < 2 || (order.length > 1 && sc[order[1]] - sc[order[0]] < 25);
@@ -11122,7 +11149,7 @@ function netRelayLink(key, role, R, H) {
     return sel;
   };
   const L = { closed: false, dead: false, up: () => !!other && mqUp(),
-    send: d => { if (other) out('d', { to: other, d }, true, pick()); }, // (match updates may be skipped while the connection is busy - never set-up messages)
+    send: d => { if (other) { const s = pick(); out('d', { to: other, d }, true, s, lanes); } }, // (match updates may be skipped while the connection is busy - never set-up messages)
     sig: s => { if (other) out('sig', { to: other, s }); },
     close: () => { L.closed = true; clearTimeout(helloT); clearInterval(bkIv); MQ.ls.delete(onState); try { if (other) out('bye', { to: other }); } catch (e) {} unsub(); } };
   return L;
@@ -11169,7 +11196,7 @@ function netDualLink(code, role, R) {
     claim: t => { t = t || 'x'; if (!friendTok || friendTok === t || !R.remote) { friendTok = t; return true; } return false; },
     up: via => { if (R.closed) return; if (!R.ok) { R.ok = true; R.lastIn = performance.now(); } R.flush(); matched(); if (via === 'relay') { relayUpAt = performance.now(); if (role === 'guest') rtcSoon(60); } },
     down: () => { if (!p2pOpen && !rtcLive() && !(relay && relay.up())) R.gone(); },
-    rx: (d, bi) => R.rx(d, 'r', 'r' + (bi | 0)), inRelay: () => { relayIn = performance.now(); },
+    rx: (d, bi, ln) => R.rx(d, 'r', 'r' + (bi | 0) + (ln ? 'b' : '')), inRelay: () => { relayIn = performance.now(); },
     sig: s => rtcSig(s),
     relayNo: () => { rNo = true; decide(); }, relayDead: () => { rDead = true; decide(); } };
   // (v171) a direct link of our own, set up through the relay. The direct link through PeerJS needs PeerJS's free server
@@ -13166,14 +13193,25 @@ function frameBody(now) {
   ballRoot.position.set(b.x, Math.max(ballR * (1 - sq) * grow, b.y - 0.034 + ballR * grow * (1 - sq)), b.z);
   // online host: a friend's strike lands in our game a moment after they made it, so the ball catches up a little; it
   // is drawn easing onto its new flight instead of jumping (the game itself uses the true position)
-  if (NET.live && NET.role === 'host') {
-    const R0 = HBS.prev, d = Math.max(0, vdt), shD = HD.td !== null && HD.lag > 0 ? HD.sh : S.rally.shots;
+  // (v192: on the friend's screen too, for a strike that comes in late - below)
+  if (NET.live) {
+    const host = NET.role === 'host', R0 = HBS.prev, d = Math.max(0, vdt), shD = host && HD.td !== null && HD.lag > 0 ? HD.sh : S.rally.shots;
     if (R0) {
       const ex = R0.x + R0.vx * d, ey = R0.y + R0.vy * d, ez = R0.z + R0.vz * d, gap = Math.hypot(b.x - ex, b.y - ey, b.z - ez);
       // (v169: a strike between two frames turns the ball round - that isn't a jump to smooth over. It was, on every
       //  hit on this screen, yours and theirs: the ball ran on into the racket and was pulled back out of it)
-      const turn = R0.sh !== shD ? Math.hypot(b.vx - R0.vx, b.vy - R0.vy, b.vz - R0.vz) * d + 0.2 : 0;
-      if (gap > 0.25 + spd3 * d * 0.5 + turn && gap < 14 && S.phase === 'rally') { HBS.x += ex - b.x; HBS.y += ey - b.y; HBS.z += ez - b.z; } else if (gap >= 8) HBS.x = HBS.y = HBS.z = 0;
+      const hit = R0.sh !== shD, turn = hit ? Math.hypot(b.vx - R0.vx, b.vy - R0.vy, b.vz - R0.vz) * d + 0.2 : 0;
+      let done = false;
+      if (host && gap > 0.25 + spd3 * d * 0.5 + turn && gap < 14 && S.phase === 'rally') { HBS.x += ex - b.x; HBS.y += ey - b.y; HBS.z += ez - b.z; done = true; } else if (host && gap >= 8) HBS.x = HBS.y = HBS.z = 0;
+      // (v192) the other side's strike came in late - a hiccup on the way: the ball, waiting at their racket, would
+      //  appear a metre or so out of it in one frame (1-1.4 m, several times a minute on a slow relay - "freezes, then
+      //  jumps"). It is drawn leaving the racket instead - one frame's flight out along its new path from where it was
+      //  - and catching up with its true flight over about a tenth of a second. Only forward along the new flight, so
+      //  it can't be drawn running into the racket and pulled back out (v167, v169); the game uses the true position
+      if (hit && !done && S.phase === 'rally') {
+        const nx = R0.x + b.vx * d, ny = R0.y + b.vy * d, nz = R0.z + b.vz * d, late = Math.hypot(b.x - nx, b.y - ny, b.z - nz);
+        if (late > 0.3 && late < 4 && (b.x - R0.x) * b.vx + (b.y - R0.y) * b.vy + (b.z - R0.z) * b.vz > 0) { HBS.x += nx - b.x; HBS.y += ny - b.y; HBS.z += nz - b.z; }
+      }
     }
     HBS.prev = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, n: b.bounces, sh: shD };
     const kk = Math.exp(-rdt / 0.12); HBS.x *= kk; HBS.y *= kk; HBS.z *= kk;
