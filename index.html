@@ -859,8 +859,8 @@ function createSim(H, cfg) {
     // Medvedev: 1.98 m and rake-thin; the flattest two-hander in the game, skimmed low over the net off a long,
     // closed-stance swing; a big, flat first serve; an odd but sound forehand off a huge high-elbow takeback, also
     // struck flat; returns from about four metres behind the baseline (retDeep: first / second serve) and plays his
-    // rallies deep, running everything down with that reach; the net is the weak spot
-    med:  { key: 'med',  name: 'Medvedev', short: 'MED', hand: 1,  serve: 106, fh: 98, bh: 118, net: 76, speed: 102, slice: 80, drop: 82, flatBh: true, flatFh: true, retDeep: [3.6, 2.2], rallyDeep: 1.2 },
+    // rallies deep, getting to a lot with that reach though he isn't quick (v197: movement 90, forehand 90, serve 100); the net is the weak spot
+    med:  { key: 'med',  name: 'Medvedev', short: 'MED', hand: 1,  serve: 100, fh: 90, bh: 118, net: 76, speed: 90, slice: 80, drop: 82, flatBh: true, flatFh: true, retDeep: [3.6, 2.2], rallyDeep: 1.2 },
     // your own player: every rating set on the menu (0-250), no special ability
     cus:  { key: 'cus',  name: 'Custom',   short: 'CUS', hand: 1,  serve: 100, fh: 100, bh: 100, net: 100, speed: 100, slice: 100, drop: 100 },
     cpu:  { key: 'cpu',  name: 'CPU',      short: 'CPU', hand: 1,  serve: 86, fh: 86, bh: 86, net: 84, speed: 88, slice: 86, drop: 84 },
@@ -10554,7 +10554,7 @@ const PLAYER_INFO = {
   mur: { tag: 'Right-handed · two-handed backhand', sig: 'The great counter-puncher: elite movement (120), a 110 backhand and a 95 slice; a 90 volley, an 80 forehand and serve.' },
   she: { tag: 'Left-handed · two-handed backhand', sig: 'The biggest serve in the game (120): a lefty bomb off a compact motion, deep knee bend and a huge jump. An explosive forehand (110) and quick feet (85); the loopy two-hander (85) and the volleys are the weak spots.' },
   fri: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (115) from 1.96 m, then a flat, heavy forehand (105) off an extreme grip and a low, tucked takeback. A solid two-hander (95); the legs are the weak spot (75).' },
-  med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (106) from 1.98 m; an odd-looking forehand (98) off a huge, high-elbow takeback. Returns from 4 m behind the baseline and runs everything down (102).' },
+  med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
 };
