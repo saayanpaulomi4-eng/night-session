@@ -241,6 +241,12 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);lin
 .onjoin input:focus{outline:2px solid var(--optic);outline-offset:1px}
 .onwait{display:grid;justify-items:center;gap:12px;text-align:center}
 .onfmt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* (v193) how online matches connect */
+.onpick{display:grid;gap:14px}
+.oncx{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;gap:8px;background:rgba(255,255,255,.03)}
+.oncxh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.oncxh h3{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.06em;text-transform:uppercase}.oncxh span{color:var(--muted);font-size:13px}
+.oncxseg button{min-width:0;padding:8px 8px;font-size:13px;letter-spacing:.03em;white-space:normal;line-height:1.15}
+#onCxTxt{margin:0;color:var(--muted);font-size:13px;line-height:1.45}#onCxTxt b{color:var(--chalk);font-weight:600}
 .onfmt button{min-width:0;padding:7px 6px;font-size:13px;letter-spacing:.03em;white-space:normal;line-height:1.15}
 .onlobby{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(520px,100%)}
 .lteam{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px;text-align:left;background:rgba(255,255,255,.03)}
@@ -699,10 +705,13 @@ kbd.wide{min-width:52px}
   <div class="slate menu">
     <div class="mtop"><h1>Online <em>1v1 · 2v2</em></h1><div class="kicker">Play friends on their own devices</div></div>
     <p class="lede" id="onStatus">Host a match and send your friend the code, type the code your friend sent you, or find a random opponent.</p>
-    <div class="onrow" id="onPick">
-      <div class="oncol"><h3>Host a match</h3><div class="seg onfmt" id="onFmt" role="group" aria-label="Match format"><button data-f="S">1v1</button><button data-f="A">2v2 · each + CPU</button><button data-f="B">2v2 · team up</button><button data-f="C">2v2 · 4 people</button></div><p id="onFmtTxt">You get a 4-letter code to send your friend. Your match length and court are used.</p><button class="cta" id="onCreate">Create match</button></div>
-      <div class="oncol"><h3>Random match</h3><p>Get paired with the next person who taps this. You each get a random player · quick match · random court.</p><button class="cta" id="onRandom">Find match</button></div>
-      <div class="oncol"><h3>Join a match</h3><p>Type the code your friend sent you.</p><div class="onjoin"><input id="onCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Match code"><button class="cta" id="onJoin">Join</button></div></div>
+    <div class="onpick" id="onPick">
+      <div class="oncx"><div class="oncxh"><h3>Connection</h3><span>for every kind of match below</span></div><div class="seg oncxseg" id="onCx" role="group" aria-label="Connection"><button data-c="lan">Direct · same Wi‑Fi</button><button data-c="net">Direct · different Wi‑Fi</button><button data-c="relay">Relay</button></div><p id="onCxTxt"></p></div>
+      <div class="onrow">
+        <div class="oncol"><h3>Host a match</h3><div class="seg onfmt" id="onFmt" role="group" aria-label="Match format"><button data-f="S">1v1</button><button data-f="A">2v2 · each + CPU</button><button data-f="B">2v2 · team up</button><button data-f="C">2v2 · 4 people</button></div><p id="onFmtTxt">You get a 4-letter code to send your friend. Your match length and court are used.</p><button class="cta" id="onCreate">Create match</button></div>
+        <div class="oncol"><h3>Random match</h3><p>Get paired with the next person who taps this. You each get a random player · quick match · random court.</p><button class="cta" id="onRandom">Find match</button></div>
+        <div class="oncol"><h3>Join a match</h3><p>Type the code your friend sent you.</p><div class="onjoin"><input id="onCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Match code"><button class="cta" id="onJoin">Join</button></div></div>
+      </div>
     </div>
     <div class="onwait" id="onWait" hidden><div class="oncode" id="onCodeBig">----</div><p id="onWaitTxt">Waiting for your friend to join…</p><div class="onlobby" id="onLobby" hidden></div><div class="btns"><button class="cta" id="onStart" hidden>Start match</button><button class="ghost" id="onCopy">Copy invite</button><button class="ghost" id="onCancel">Cancel</button></div></div>
     <p class="fine">You play as <b id="onYou"></b> (pick your player on the main menu; a random match picks for you). No account needed: anyone with the game's link and your code can join.</p>
@@ -3015,7 +3024,7 @@ if ($('fade')) $('fade').classList.remove('on');
 { const st = document.getElementById('stage'); if (st) st.querySelectorAll('canvas').forEach(c => c.remove()); }
 
 /* ---------------- settings ---------------- */
-const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo: 1, onFmt: 'S' };
+const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo: 1, onFmt: 'S', onCx: 'net' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('night-session-tennis') || '{}')); } catch (e) {}
 // an in-page copy too, so a restart inside the page (switching graphics) keeps the settings even where storage is blocked
 if (window.__nightSessionSettings) Object.assign(settings, window.__nightSessionSettings);
@@ -3025,6 +3034,7 @@ const CUS_KEYS = ['serve', 'fh', 'bh', 'net', 'slice', 'drop', 'speed'];
 settings.custom = Object.assign({}, settings.custom || {});
 for (const k of CUS_KEYS) { const v = Math.round(+settings.custom[k]); settings.custom[k] = isFinite(v) ? Math.max(0, Math.min(250, v)) : 100; }
 settings.surface = Math.max(0, Math.min(3, +settings.surface || 0));
+if (!['lan', 'net', 'relay'].includes(settings.onCx)) settings.onCx = 'net'; // (v193: how online matches connect)
 settings.ball = isFinite(+settings.ball) && settings.ball !== null && settings.ball !== '' ? Math.max(0, Math.min(1, +settings.ball)) : 1; // ball size (0 = v100 size, 1 = largest)
 settings.hitsnd = [0, 1, 2, 3, 4].includes(settings.hitsnd) ? settings.hitsnd : 1;
 // the sound lab's adjustments to the hit (on top of the chosen take); each is clamped to its slider's range
@@ -10803,6 +10813,7 @@ $('toMenu').addEventListener('click', toMenu, L);
 $('btnPause').addEventListener('click', () => { blurActive(); if (playing()) pauseGame(); }, L);
 $('btnSound').addEventListener('click', () => { blurActive(); toggleSound(); }, L);
 
+
 function showEnd(w) {
   const sc = sim.S.score, st = sim.S.stats;
   const pname = sim.P[0].prof.name;
@@ -10864,6 +10875,54 @@ const NET_V = 5, NET_KEYS = { main: 1, slice: 1, flat: 1, lob: 1, drop: 1 };
 const NET_SITE = 'https://saayanpaulomi4-eng.github.io/night-session/';
 // the connection, on the scoreboard: the round trip to your friend and whether it's direct or through the relay
 let netPingT = 0;
+// (v193) How the two games connect, picked on the Online screen (settings.onCx), for every kind of match:
+//  - 'lan'   Direct · same Wi-Fi. Browsers keep a device's address on the Wi-Fi from web pages: a direct link is
+//            offered under a made-up name (an mDNS ".local" name) that the other device has to look up on the Wi-Fi,
+//            and many Wi-Fi networks block that look-up. A page that may use the microphone is given the real address
+//            (and a TCP route too), so this asks for the mic once, as you host, join or look for a match - and the
+//            host waits longer for the direct link before starting. Chrome only needs the permission (the mic is
+//            switched off at once); Safari and Firefox share the address only while the mic is on, so there it's on
+//            for each of the first few tries at a direct link (13 s at most each), and off as soon as it's linked.
+//            One of the two allowing it is enough. A Wi-Fi that keeps devices from reaching each other at all (school
+//            Wi-Fi usually does) is beyond any of it: a phone's hotspot is the way then.
+//  - 'net'   Direct · different Wi-Fi (the default): a direct link across the internet, tried again every few seconds
+//            if it doesn't come up; the relay carries the match meanwhile.
+//  - 'relay' Relay: no direct link tried at all - straight onto the relay. (A random match still finds its opponent
+//            through PeerJS's server; nothing is sent over that link.)
+// Each game tells the other what it picked (presence `cx`): if either picked Relay, the match uses the relay; if
+// either picked same Wi-Fi, the host waits that bit longer
+const NET_CX = ['lan', 'net', 'relay'];
+const netCxMode = R => { const a = settings.onCx, b = R && R.remote && R.remote.cx; return a === 'relay' || b === 'relay' ? 'relay' : a === 'lan' || b === 'lan' ? 'lan' : 'net'; };
+const NET_CHROMIUM = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(b => /Chromium/.test(b.brand)));
+const NETB = { granted: false, stream: null, stopT: null, no: false, asked: false };
+const netMicCan = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof RTCPeerConnection === 'function');
+function netBoostStop() { clearTimeout(NETB.stopT); NETB.stopT = null; const st = NETB.stream; NETB.stream = null; if (st) { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} } }
+// (asked as you press Host / Join / Find match: the browser's own question about the microphone comes with it)
+function netMicAsk() {
+  if (NETB.granted || NETB.asked || !netMicCan()) return;
+  NETB.asked = true;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(st => {
+    NETB.granted = true; try { st.getTracks().forEach(t => t.stop()); } catch (e) {}
+    for (const R of netRooms()) { try { if (R.link && R.link.retry) R.link.retry(); } catch (e) {} } // (a try at the direct link with the real address)
+  }, () => {
+    NETB.no = true;
+    toast('The microphone isn’t allowed, so this device’s Wi-Fi address can’t be shared. The game still tries a direct link, and it works if your friend allows it on theirs.', 8000, 1, true);
+  });
+}
+// (Safari, Firefox: the mic on while a direct link is being tried, so the real address is shared - off once it's linked)
+function netMicHold(ms) {
+  if (NET_CHROMIUM || !NETB.granted || !netMicCan()) return Promise.resolve();
+  if (NETB.stream) { clearTimeout(NETB.stopT); NETB.stopT = setTimeout(netBoostStop, ms); return Promise.resolve(); }
+  return navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { netBoostStop(); NETB.stream = st; NETB.stopT = setTimeout(netBoostStop, ms); }, () => {});
+}
+// (allowed before - Chrome remembers it for the site: its direct links get the real address from the start)
+try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then(pm => { const f = () => { NETB.granted = pm.state === 'granted'; }; f(); pm.onchange = f; }).catch(() => {}); } catch (e) {}
+// (the Online screen's choice, and what it means)
+const NET_CX_TXT = {
+  lan: '<b>Pick this when you’re both on the same Wi-Fi.</b> Your devices link straight to each other inside the Wi-Fi: the fastest, about 10–20 ms. Your browser asks to use the microphone: that’s only so it can share this device’s address on the Wi-Fi, and nothing is recorded. School Wi-Fi usually blocks this; a phone’s hotspot that you both join works instead.',
+  net: '<b>Pick this when you’re on different Wi-Fi</b> (each at home, say). Your devices link straight to each other over the internet, usually quicker than the relay. If they can’t, the match goes through the relay.',
+  relay: '<b>Pick this if Direct won’t connect</b> (school and work Wi-Fi often blocks it). Everything goes through a server online: it always connects, but it’s laggier (often 100–250 ms). If either of you picks Relay, the match uses it.' };
+function renderOnCx() { const c = NET_CX.includes(settings.onCx) ? settings.onCx : 'net'; for (const b of document.querySelectorAll('#onCx button')) b.classList.toggle('on', b.dataset.c === c); $('onCxTxt').innerHTML = NET_CX_TXT[c]; }
 const netFps = () => (NET.ftAvg ? Math.max(1, Math.min(240, Math.round(1000 / NET.ftAvg))) : 0);
 function netPingTick(now) {
   const el = document.getElementById('netPing'); if (!el) return;
@@ -10877,7 +10936,8 @@ function netPingTick(now) {
   const rl = via === 'relay' || via === 'turn';
   // (v181: "TURN" when the link goes through a TURN relay server - the message relay carries the match alongside it)
   el.innerHTML = '<i></i>' + (via === 'turn' ? 'TURN · ' : rl ? 'Relay · ' : via === 'direct' ? 'Direct · ' : '') + ms + ' ms';
-  el.title = (rl ? 'Your games couldn’t connect directly, so the match goes through a relay server: slower, and it can lag.' + (via === 'relay' ? ' The game keeps trying to connect directly.' : '') : via === 'direct' ? 'Your games are connected directly' : '') + (NET.cx ? '\n' + netCxLines().join('\n') : '');
+  const cxm = NET.R ? netCxMode(NET.R) : 'net'; // (v193: what was picked on the Online screen - by either of you)
+  el.title = (cxm === 'relay' && via === 'relay' ? 'Playing through a relay server, as picked on the Online screen.' : rl ? 'Your games couldn’t connect directly, so the match goes through a relay server: slower, and it can lag.' + (via === 'relay' ? ' The game keeps trying to connect directly.' : '') : via === 'direct' ? 'Your games are connected directly' : '') + (NET.cx ? '\n' + netCxLines().join('\n') : '');
   if (NET.cx && ms > 0) { const C = NET.cx; C.ping.push(ms); if (C.ping.length > 4000) C.ping.shift(); C.via[via || '-'] = (C.via[via || '-'] || 0) + 1; }
   // (v171: say when the route changes - a relay is the usual reason a match lags badly, and it was easy to miss: the
   //  scoreboard was meant to say "relay" and never did)
@@ -10890,13 +10950,14 @@ function netPingTick(now) {
   //  nearly always keeps devices on it from reaching each other, so two players side by side there play through a
   //  server across the country. Once a page, at a quiet moment between points
   if (via === 'relay' && NET.live) { NET.relayT = NET.relayT || now; } else NET.relayT = 0;
-  if (NET.relayT && now - NET.relayT > 15000 && !netPingTick.tipped && sim && sim.S && (sim.S.phase === 'serveReady' || sim.S.phase === 'dead')) {
+  if (NET.relayT && now - NET.relayT > 15000 && !netPingTick.tipped && cxm !== 'relay' && sim && sim.S && (sim.S.phase === 'serveReady' || sim.S.phase === 'dead')) {
     netPingTick.tipped = true;
-    toast('Your devices couldn’t link directly, so this match goes through a relay server: that’s the lag. School and work Wi-Fi usually blocks direct links. Join both devices to a phone’s hotspot, or play on home Wi-Fi, for a smooth match.', 9000, 1, true);
+    toast(cxm === 'lan' ? 'Your devices couldn’t link directly, so this match goes through a relay server: that’s the lag. This Wi-Fi keeps devices from reaching each other (school Wi-Fi usually does). A phone’s hotspot that both of you join gets you a direct link.'
+      : 'Your devices couldn’t link directly, so this match goes through a relay server: that’s the lag. On the same Wi-Fi? Next time pick “Direct · same Wi-Fi” on the Online screen. School Wi-Fi often blocks direct links; a phone’s hotspot that both of you join gets around that.', 9000, 1, true);
   }
   if (via && via !== 'none' && via !== NET.viaShown) {
     const was = NET.viaShown; NET.viaShown = via;
-    if (via === 'relay') toast(was === 'direct' ? 'Direct connection lost: using a relay server (more lag) and trying to reconnect' : 'Couldn’t connect directly yet: using a relay server, which can lag. Still trying to connect directly…', 4500, 1);
+    if (via === 'relay') toast(cxm === 'relay' ? (settings.onCx === 'relay' ? 'Playing through the relay, as you picked' : 'Your ' + (NET.mode === 'random' ? 'opponent' : 'friend') + ' picked Relay: playing through the relay') : was === 'direct' ? 'Direct connection lost: using a relay server (more lag) and trying to reconnect' : 'Couldn’t connect directly yet: using a relay server, which can lag. Still trying to connect directly…', cxm === 'relay' ? 3000 : 4500, 1);
     else if (via === 'turn') toast('Connected through a relay server: your networks block a direct connection, so this match may lag', 4500, 1);
     else if (was === 'relay' || was === 'turn') toast('Connected directly: smoother now', 2500, 1);
   }
@@ -10912,12 +10973,16 @@ function netCxLines() {
   const P = C.ping.slice().sort((a, b) => a - b), med = P.length ? P[P.length >> 1] : 0, hi = P.length ? P[Math.floor(P.length * 0.9)] : 0;
   const how = main === 'direct' ? 'direct' : main === 'turn' ? 'through a TURN relay server, and the message relay alongside' : 'through a relay server';
   const out = [`Connection: ${how} · round trip ${med} ms${hi > med + 40 ? ` (up to ${hi})` : ''} · held up ${C.gaps} time${C.gaps === 1 ? '' : 's'}`];
-  if (main !== 'direct') {
+  // (v193: what each of you picked on the Online screen)
+  { const nm = { lan: 'Direct · same Wi-Fi', net: 'Direct · different Wi-Fi', relay: 'Relay' }, th = NET.R && NET.R.remote && NET.R.remote.cx; out.push('Picked: ' + nm[settings.onCx] + ' (you)' + (nm[th] ? ', ' + nm[th] + ' (' + (NET.mode === 'random' ? 'opponent' : 'friend') + ')' : '')); }
+  if (main !== 'direct' && NET.R && netCxMode(NET.R) === 'relay') out.push('No direct link tried: ' + (settings.onCx === 'relay' ? 'you' : 'your ' + (NET.mode === 'random' ? 'opponent' : 'friend')) + ' picked Relay.');
+  else if (main !== 'direct') {
     const I = NET.ice || {}, mine = (I.lh || 0) + (I.lm || 0) + (I.ls || 0), theirs = (I.rh || 0) + (I.rm || 0) + (I.rs || 0);
     out.push(typeof RTCPeerConnection !== 'function' ? 'No direct link: this browser can’t make one.'
       : !mine && !theirs ? 'No direct link was tried.'
       : !mine ? 'No direct link: this device didn’t offer one (a browser setting, an extension or a school or work device can block it).'
       : !theirs ? 'No direct link: your friend’s device didn’t offer one (a browser setting, an extension or a school or work device can block it).'
+      : NETB.granted && NET.R && netCxMode(NET.R) === 'lan' ? 'No direct link, even with this device’s address on the Wi-Fi shared: the network keeps devices from reaching each other (school Wi-Fi usually does). A phone’s hotspot that both of you join gets you one.'
       : I.lip && I.lip === I.rip ? 'No direct link: you’re on the same network, but it doesn’t let devices reach each other (school and work Wi-Fi usually doesn’t). Both on a phone’s hotspot, or on home Wi-Fi with no VPN, gets you a direct link.'
       : 'No direct link: your networks block one (school and work Wi-Fi usually does). A phone’s hotspot or home Wi-Fi gets you one.');
   }
@@ -10927,7 +10992,7 @@ function netCxLines() {
   if (parts.length > 1) out.push('First to arrive: ' + parts.join(' · '));
   return out;
 }
-window.__nightNet = () => ({ role: NET.role, mix: NET.R ? !!NET.R.mix : null, resets: NET.rtResets || 0, cx: netCxLines(), ice: NET.ice || null, live: NET.live, mid: NET.mid, started: NET.startedMid, ok: NET.R && NET.R.ok, err: NET.R && NET.R.err, remote: NET.R && NET.R.remote ? Object.keys(NET.R.remote).join(',') + '|go=' + NET.R.remote.go : null, rn: NET.R && NET.R.rn, sn: NET.R && NET.R.sn, buf: NET.buf.length, delay: Math.round(NET.delay), rtt: Math.round(NET.rtt), hold: window.__nightSession && window.__nightSession.S.netHold, via: NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : null,
+window.__nightNet = () => ({ cxPick: settings.onCx, cxMode: NET.R ? netCxMode(NET.R) : null, boost: { granted: NETB.granted, no: NETB.no, mic: !!NETB.stream }, role: NET.role, mix: NET.R ? !!NET.R.mix : null, resets: NET.rtResets || 0, cx: netCxLines(), ice: NET.ice || null, live: NET.live, mid: NET.mid, started: NET.startedMid, ok: NET.R && NET.R.ok, err: NET.R && NET.R.err, remote: NET.R && NET.R.remote ? Object.keys(NET.R.remote).join(',') + '|go=' + NET.R.remote.go : null, rn: NET.R && NET.R.rn, sn: NET.R && NET.R.sn, buf: NET.buf.length, delay: Math.round(NET.delay), rtt: Math.round(NET.rtt), hold: window.__nightSession && window.__nightSession.S.netHold, via: NET.R && NET.R.link && NET.R.link.via ? NET.R.link.via() : null,
   relay: { sel: NET.relaySel, cs: MQ.cs ? MQ.cs.map(c => [c.up ? 1 : 0, c.dead ? 1 : 0, c.rttMed() === null ? null : Math.round(c.rttMed())]) : null, c2: MQ.c2 ? MQ.c2.map(c => c ? (c.up ? 1 : 0) : null) : null }, ping: Math.round(NET.ping || 0), peerPing: Math.round(NET.peerPing || 0), peerRtt: Math.round(NET.peerRtt || 0), snapLen: NET.snapLen, snapMax: NET.snapMax }); // (for testing)
 const NET_PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 const NET_TEST = (() => { try { const m = /[?&]nettest(?:=(\d+))?/.exec(location.search); const j = /[?&]netjit=(\d+)/.exec(location.search); return m ? { lat: +(m[1] || 0), jit: j ? +j[1] : 0 } : null; } catch (e) { return null; } })();
@@ -10996,6 +11061,8 @@ function netRoom(code, role, rnd) {
 // and more, with a nearer one unused)
 const NET_RELAYS = (() => { try { const m = /[?&]netrelay=([^&]+)/.exec(location.search); if (m) return decodeURIComponent(m[1]).split(','); } catch (e) {} return ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker-cn.emqx.io:8084/mqtt']; })();
 const NET_NOP2P = (() => { try { return /[?&]nop2p\b/.test(location.search); } catch (e) { return false; } })();
+// (v193, for testing: a Wi-Fi that blocks the look-up of devices' made-up ".local" names - those routes are dropped as they come in)
+const NET_NOMDNS = (() => { try { return /[?&]nomdns\b/.test(location.search); } catch (e) { return false; } })();
 // a minimal MQTT 3.1.1 client (connect, subscribe, publish, keep-alive): JSON messages, QoS 0
 // (v179) Every update carries the whole match as it is now, and presses and strikes are repeated in the ones after, so
 // a missed update costs nothing but the next one supersedes it. When a connection can't keep up, the browser queues
@@ -11207,7 +11274,11 @@ function netDualLink(code, role, R) {
   // reached by. Its channel drops a late message rather than waiting for it - every message carries the whole state.
   // Not up within 12 s, it is tried again, less often each time; if it drops during a match the relay carries on and it
   // is tried again.
-  const RTC = !NET_NOP2P && typeof RTCPeerConnection === 'function' ? RTCPeerConnection : null;
+  // (v193: none at all if this game picked Relay - and none tried if the other one did, see cx)
+  const RTC = !NET_NOP2P && settings.onCx !== 'relay' && typeof RTCPeerConnection === 'function' ? RTCPeerConnection : null;
+  const cx = () => netCxMode(R);
+  let micTries = 0; // (Safari, Firefox: the mic on for the first few tries on the same Wi-Fi - netMicHold)
+  const micFirst = go => { if (cx() === 'lan' && !NET_CHROMIUM && NETB.granted && micTries < 3) { micTries++; netMicHold(14000).then(go); } else go(); };
   let pc = null, dc = null, dcOpen = false, dcIn = 0, rtcN = 0, rtcPend = [], rtcEarly = [], rtcRemote = false, rtcT = null, rtcTry = 0, sigQ = 0, relayUpAt = 0;
   const rtcSeen = new Set();
   const rtcLive = () => !!(dcOpen && dc && dc.readyState === 'open');
@@ -11225,7 +11296,7 @@ function netDualLink(code, role, R) {
   const turnWatch = () => { clearInterval(turnIv); turnIv = setInterval(() => { if (R.closed) { clearInterval(turnIv); return; } if (rtcLive()) pairTurn(pc, v => { turnD = v; }); if (p2pOpen && conn) pairTurn(conn.peerConnection, v => { turnP = v; }); }, 4000); };
   const rtcAttach = ch => {
     dc = ch;
-    ch.onopen = () => { if (R.closed || dc !== ch) return; dcOpen = true; dcIn = performance.now(); clearTimeout(rtcT); netIceNote('open'); H.up('direct'); const c = pc; setTimeout(() => pairTurn(c, v => { turnD = v; }), 600); turnWatch(); };
+    ch.onopen = () => { if (R.closed || dc !== ch) return; dcOpen = true; dcIn = performance.now(); clearTimeout(rtcT); netIceNote('open'); netBoostStop(); H.up('direct'); const c = pc; setTimeout(() => pairTurn(c, v => { turnD = v; }), 600); turnWatch(); };
     ch.onmessage = ev => { if (dc !== ch) return; dcIn = performance.now(); let d = null; try { d = JSON.parse(ev.data); } catch (e) {} if (d) R.rx(d, 'd', 'd'); };
     ch.onclose = () => { if (dc !== ch) return; dcOpen = false; turnD = null; rtcSoon(3000); };
   };
@@ -11233,31 +11304,43 @@ function netDualLink(code, role, R) {
     const c = new RTC(NET_ICE); pc = c; rtcN = n; rtcRemote = false;
     rtcPend = rtcEarly.filter(x => x.n === n).map(x => x.c); rtcEarly = rtcEarly.filter(x => x.n > n);
     c.onicecandidate = e => { if (pc === c && e.candidate) { netIceNote('l', e.candidate.candidate); rtcSend({ t: 'c', n, c: e.candidate.toJSON ? e.candidate.toJSON() : { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } }); } };
-    c.onconnectionstatechange = () => { if (pc === c && c.connectionState === 'failed') { dcOpen = false; turnD = null; netIceNote('failed'); rtcSoon(5000); } };
+    c.onconnectionstatechange = () => { if (pc === c && c.connectionState === 'failed') { dcOpen = false; turnD = null; netIceNote('failed'); rtcSoon(2500); } };
     return c;
   };
   const rtcFlush = c => { const q = rtcPend; rtcPend = []; for (const x of q) c.addIceCandidate(x).catch(() => {}); };
   const rtcGo = () => {
     clearTimeout(rtcT);
-    if (R.closed || !RTC || !relay || !relay.up() || rtcLive()) return;
+    if (R.closed || !RTC || !relay || !relay.up() || rtcLive() || cx() === 'relay') return;
+    micFirst(rtcGo1);
+  };
+  const rtcGo1 = () => {
+    if (R.closed || !RTC || !relay || !relay.up() || rtcLive() || cx() === 'relay') return;
     rtcDrop(); const n = rtcN + 1, c = rtcNew(n); rtcTry++;
     try {
       rtcAttach(c.createDataChannel('ns', { ordered: false, maxRetransmits: 0 }));
       c.createOffer().then(o => c.setLocalDescription(o)).then(() => { if (pc === c) rtcSend({ t: 'o', n, d: rtcDesc(c.localDescription) }); }).catch(() => {});
     } catch (e) {}
-    rtcT = setTimeout(() => { if (!rtcLive()) { netIceNote('timeout'); rtcDrop(); rtcSoon(Math.min(30000, 4000 * rtcTry)); } }, 12000);
+    // (v193: tried again a few seconds later each time - at most 10 s apart, not 30: a match on the relay keeps looking)
+    rtcT = setTimeout(() => { if (!rtcLive()) { netIceNote('timeout'); rtcDrop(); rtcSoon(Math.min(10000, 1500 + 2000 * rtcTry)); } }, 12000);
   };
   const rtcSig = s => {
     if (!s || typeof s !== 'object' || R.closed || !RTC) return;
     const k = s.t + ':' + s.n + ':' + s.q; if (rtcSeen.has(k)) return; rtcSeen.add(k); if (rtcSeen.size > 400) rtcSeen.clear(); // (each comes through both relays)
     try {
       if (role === 'host' && s.t === 'o' && s.d && s.n > rtcN) {
-        rtcDrop(); const c = rtcNew(s.n);
-        c.ondatachannel = e => { if (pc === c) rtcAttach(e.channel); };
-        c.setRemoteDescription(s.d).then(() => { rtcRemote = true; rtcFlush(c); return c.createAnswer(); }).then(a => c.setLocalDescription(a)).then(() => { if (pc === c) rtcSend({ t: 'a', n: s.n, d: rtcDesc(c.localDescription) }); }).catch(() => {});
+        if (cx() === 'relay') return; // (v193: either of you picked Relay)
+        micFirst(() => { try { // (the mic may be switched on first: its routes wait in rtcEarly meanwhile)
+          if (R.closed || s.n <= rtcN) return;
+          rtcDrop(); const c = rtcNew(s.n);
+          c.ondatachannel = e => { if (pc === c) rtcAttach(e.channel); };
+          c.setRemoteDescription(s.d).then(() => { rtcRemote = true; rtcFlush(c); return c.createAnswer(); }).then(a => c.setLocalDescription(a)).then(() => { if (pc === c) rtcSend({ t: 'a', n: s.n, d: rtcDesc(c.localDescription) }); }).catch(() => {});
+        } catch (e) {} });
       } else if (role === 'guest' && s.t === 'a' && s.d && pc && s.n === rtcN && !rtcRemote) {
         const c = pc; rtcRemote = true; c.setRemoteDescription(s.d).then(() => rtcFlush(c)).catch(() => {});
+      } else if (s.t === 'r' && role === 'guest') {
+        if (!rtcLive()) { rtcTry = 0; rtcSoon(30); } // (v193: the host allowed its address to be shared - a new try at once)
       } else if (s.t === 'c' && s.c) {
+        if (NET_NOMDNS && /\.local\b/.test(s.c.candidate || '')) return;
         netIceNote('r', s.c.candidate);
         if (pc && s.n === rtcN) { if (rtcRemote) pc.addIceCandidate(s.c).catch(() => {}); else rtcPend.push(s.c); }
         else if (s.n > rtcN) { rtcEarly.push({ n: s.n, c: s.c }); if (rtcEarly.length > 60) rtcEarly.shift(); }
@@ -11283,7 +11366,7 @@ function netDualLink(code, role, R) {
   };
   // a friend joining by code can always be found on the relay, even if the direct route's server can't be reached
   if (!rnd) startRelay(id);
-  const Peer = !NET_NOP2P && (window.Peer || (window.peerjs && window.peerjs.Peer));
+  const Peer = !NET_NOP2P && (rnd || settings.onCx !== 'relay') && (window.Peer || (window.peerjs && window.peerjs.Peer)); // (v193: none for Relay, but to find a random opponent)
   if (!Peer) { pErr = rnd ? 'net' : 'nomatch'; if (rnd) setTimeout(() => R.fail('net'), 0); }
   else try {
     if (role === 'host') {
@@ -11310,7 +11393,7 @@ function netDualLink(code, role, R) {
   } catch (e) { pErr = 'net'; setTimeout(decide, 0); }
   return {
     send: d => {
-      const now = performance.now(), dOk = rtcLive(), pOk = p2pOpen && conn && conn.open;
+      const now = performance.now(), dir = cx() !== 'relay', dOk = dir && rtcLive(), pOk = dir && p2pOpen && conn && conn.open; // (v193: nothing direct when either of you picked Relay)
       // (our own direct link if it's up, else PeerJS's - v179: not while it is still sending earlier updates)
       if (dOk) { if (dc.bufferedAmount > NET_BUF) NET.held = (NET.held || 0) + 1; else try { dc.send(JSON.stringify(d)); } catch (e) {} }
       else if (pOk) { const ch = conn.dataChannel; if ((ch && ch.bufferedAmount > NET_BUF) || conn.bufferSize > 0) NET.held = (NET.held || 0) + 1; else try { conn.send(d); } catch (e) {} }
@@ -11324,10 +11407,12 @@ function netDualLink(code, role, R) {
       if (relay && relay.up() && (!(dOk || pOk) || now - dIn > 1200 || viaTurn)) relay.send(d);
     },
     close: () => { clearTimeout(rtcT); clearInterval(turnIv); rtcDrop(); try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} try { if (relay) relay.close(); } catch (e) {} },
-    via: () => { const now = performance.now(), d = rtcLive() && now - dcIn < 1500, p = p2pOpen && now - p2pIn < 1500; return d ? (turnD ? 'turn' : 'direct') : p ? (turnP ? 'turn' : 'direct') : relay && relay.up() ? 'relay' : 'none'; },
+    via: () => { const now = performance.now(), dir = cx() !== 'relay', d = dir && rtcLive() && now - dcIn < 1500, p = dir && p2pOpen && now - p2pIn < 1500; return d ? (turnD ? 'turn' : 'direct') : p ? (turnP ? 'turn' : 'direct') : relay && relay.up() ? 'relay' : 'none'; },
     turn: () => ({ d: turnD, p: turnP }),
+    // (v193) a new try at a direct link at once - "Get a direct link": the friend's game starts it, the host asks for it
+    retry: () => { if (R.closed || !RTC || rtcLive() || cx() === 'relay') return; if (role === 'guest') { rtcTry = 0; rtcSoon(30); } else rtcSend({ t: 'r', n: rtcN }); },
     // (v171: still on the relay, with a direct link being set up: worth a moment's wait before starting the match)
-    trying: () => { const now = performance.now(); return !!(RTC && relay && relay.up() && !rtcLive() && !(p2pOpen && now - p2pIn < 1500) && rtcTry <= 1 && (pc || now - relayUpAt < 2500)); },
+    trying: () => { const now = performance.now(); return !!(RTC && cx() !== 'relay' && relay && relay.up() && !rtcLive() && !(p2pOpen && now - p2pIn < 1500) && rtcTry <= (cx() === 'lan' ? 2 : 1) && (pc || now - relayUpAt < 2500)); },
   };
 }
 // a local stand-in for testing (two tabs of the same browser): BroadcastChannel, with optional one-way delay ?nettest=ms
@@ -11365,7 +11450,7 @@ function showOnline() {
   ['menu', 'end', 'pause', 'epics', 'doubles', 'rallies'].forEach(id => $(id).hidden = true);
   $('online').hidden = false; $('onPick').hidden = false; $('onWait').hidden = true; netStatus();
   if (netHere()) { mqStart(); mqIdle(); } // (v190: the relay servers connected and measured while you choose)
-  renderOnFmt();
+  renderOnFmt(); renderOnCx();
   $('onYou').textContent = (sim.PROFILES[settings.player] || sim.PROFILES.fed).name;
   setTimeout(() => (netHere() ? $('onCreate') : $('onBack')).focus({ preventScroll: true }), 0);
 }
@@ -11409,7 +11494,7 @@ async function netOpen(code, role, mode = 'code', slot = 0) {
       net: 'Couldn’t reach the online service. Check your internet connection and try again.' }[why] || 'Something went wrong connecting. Try again.';
     netBack(msg);
   };
-  const base = role === 'host' ? netHostBase(R) : { role, v: NET_V, rnd: rnd ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, g: null };
+  const base = role === 'host' ? netHostBase(R) : { role, v: NET_V, cx: settings.onCx, rnd: rnd ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, g: null };
   R.presence(base);
   R.onPeers(ch => netPeers(ch, R));
   // (v190: doubles for four - a room for each friend; they find theirs through the code: see netFull)
@@ -11447,7 +11532,7 @@ function netBack(msg) { netLeave(); if ($('online').hidden) return; $('onPick').
 // first; CPU players take any spot left open. Which player each friend's spot is (in the host's game):
 const NET_FIX = { S: { 1: 1 }, A: { 1: 1 }, B: { 1: 2 }, C: { 1: 1, 2: 2, 3: 3 } };
 const netFix = k => (NET_FIX[NET.fmt] || NET_FIX.S)[k] || 1;
-function netHostBase(R) { return { role: 'host', v: NET_V, rnd: NET.mode === 'random' ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, len: settings.len, sf: settings.surface, go: null, s: null, fm: NET.fmt || 'S', ix: R.ix }; }
+function netHostBase(R) { return { role: 'host', v: NET_V, cx: settings.onCx, rnd: NET.mode === 'random' ? 1 : 0, pk: settings.player, cus: settings.player === 'cus' ? settings.custom : null, len: settings.len, sf: settings.surface, go: null, s: null, fm: NET.fmt || 'S', ix: R.ix }; }
 function netOpenX(code, k) {
   const R = netRoom(code + '-' + k, 'host', false); R.slot = k; R.ix = netFix(k);
   (NET.RX || (NET.RX = {}))[k] = R;
@@ -11506,7 +11591,7 @@ function netPeers(ch, R = NET.R) {
     $('onWaitTxt').textContent = NET.mode === 'random' ? 'Opponent found! Starting…' : `${sim.PROFILES[NET.gpk].name} joined! Starting…`;
     // (v171: if a direct link is being set up, wait for it a moment - up to 3 s more - rather than start on the relay
     //  and change over during the first point)
-    const t0 = performance.now(), go = () => { NET.timer = null; if (NET.role !== 'host' || !netPeerOf() || NET.live) return; const L = NET.R && NET.R.link; if (L && L.trying && L.trying() && performance.now() - t0 < 4200) { NET.timer = setTimeout(go, 200); return; } startNetMatch(); };
+    const t0 = performance.now(), go = () => { NET.timer = null; if (NET.role !== 'host' || !netPeerOf() || NET.live) return; const L = NET.R && NET.R.link; if (L && L.trying && L.trying() && performance.now() - t0 < (netCxMode(NET.R) === 'lan' ? 9000 : 4200)) { NET.timer = setTimeout(go, 200); return; } startNetMatch(); }; // (v193: longer on the same Wi-Fi)
     NET.timer = setTimeout(go, 1200);
   }
   if (NET.role === 'guest' && pr.role === 'host') {
@@ -12629,7 +12714,7 @@ function netGuestUp(key) {
 }
 $('toOnline').addEventListener('click', () => { AU.ui(); showOnline(); }, L);
 $('onBack').addEventListener('click', () => { AU.ui(); NET.qGen++; netLeave(); $('online').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
-$('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
+$('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
 // (v190) the match you host: 1v1, or one of the three kinds of doubles
 const NET_FMT_TXT = { S: 'You get a 4-letter code to send your friend. Your match length and court are used.',
   A: 'Doubles: you and a CPU partner against your friend and theirs. Send your friend the code.',
@@ -12637,9 +12722,10 @@ const NET_FMT_TXT = { S: 'You get a 4-letter code to send your friend. Your matc
   C: 'Doubles for up to four people: friends join with your code, CPU players take any spot left open, and you start the match.' };
 function renderOnFmt() { const f = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; for (const b of document.querySelectorAll('#onFmt button')) b.classList.toggle('on', b.dataset.f === f); $('onFmtTxt').textContent = NET_FMT_TXT[f]; }
 $('onFmt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_FIX[b.dataset.f]) return; settings.onFmt = b.dataset.f; saveSettings(); AU.ui(); renderOnFmt(); }, L);
+$('onCx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_CX.includes(b.dataset.c)) return; settings.onCx = b.dataset.c; saveSettings(); AU.ui(); renderOnCx(); }, L);
 $('onStart').addEventListener('click', () => { AU.ui(); if (NET.role === 'host' && NET.fmt === 'C' && !NET.live && !NET.mid && netRooms().some(R => R.remote)) startNetMatch(); }, L);
-$('onRandom').addEventListener('click', () => { AU.ui(); if (netHere()) netFindRandom(); }, L);
-const netJoinNow = () => { const c = $('onCode').value.trim().toUpperCase(); if (!netCodeOk(c)) { netStatus('Codes are 4 letters or numbers, like K7QF.'); return; } AU.ui(); if (netHere()) netOpen(c, 'guest'); };
+$('onRandom').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); netFindRandom(); } }, L);
+const netJoinNow = () => { const c = $('onCode').value.trim().toUpperCase(); if (!netCodeOk(c)) { netStatus('Codes are 4 letters or numbers, like K7QF.'); return; } AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); netOpen(c, 'guest'); } };
 $('onJoin').addEventListener('click', netJoinNow, L);
 $('onCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') netJoinNow(); }, L);
 $('onCode').addEventListener('keyup', e => e.stopPropagation(), L);
