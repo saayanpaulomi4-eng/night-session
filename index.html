@@ -6446,6 +6446,109 @@ function twistLimit(rt, rn, mem, w, dt) {
   rn[0] = ax * nl; rn[1] = ay * nl; rn[2] = az * nl;
   mem.y = [yx, yy, yz]; mem.f = [ax, ay, az]; mem.ok = true;
 }
+// (v196) The racket stands off the forearm as a player holds it. The handle runs across the palm, so with the wrist
+//  straight the racket is ~43 degrees off the forearm's line; players hold it cocked - the head up, the wrist laid back -
+//  through the take-back, the drop and into the ball (~70-95 degrees: the "L" between forearm and racket), and let it
+//  go only after the strike. Measured, the racket sat at 15-35 degrees off the forearm for most of Federer's take-back
+//  and drop and most players' backhand loops - in line with the arm like a sword, the head hanging low. Now, after the
+//  arm is solved, where the racket is closer to the forearm's line than that (cockMin: 70 degrees from the take-back to
+//  the forward swing, let go by contact; 50 at the ready stance) it is turned off it, eased (a soft max), the strings
+//  turned with it. Not from contact through the finish, and not in the serve, the smash or the tweener.
+function cockMin(a, swinging, mood, postT) {
+  const D = Math.PI / 180;
+  if (mood) return 0;
+  if (!swinging) return 50 * smooth(Math.max(0, Math.min(1, ((postT || 0) - 0.15) / 0.45))) * D; // (eased in after the stroke, from its finish)
+  if (a.kind === 'srv' || a.kind === 'oh' || a.kind === 'tw') return 0;
+  return 70 * (a.prep ? 1 : cockHold(a.s)) * D; // (from contact on, the finish is the follow-through's own: over the shoulder, the racket carrying on the forearm's line)
+}
+// (held through the take-back, the drop and the start of the forward swing, let go over 0.28-0.40 of the swing - contact is at 0.42)
+function cockHold(s) { return s < 0.28 ? 1 : s < 0.4 ? 1 - smooth((s - 0.28) / 0.12) : 0; }
+//  The strings' facing is then turned about the racket's handle, as far as it takes, to where the hand is bent no more than
+//  ~35 degrees off the forearm (gripFace): the face asked for often needed the hand bent 60-80 degrees, the wrist's stop
+//  held it back, and the racket fell back toward the forearm's line - 35-38 degrees off it through Federer's drop however
+//  far it was turned off it. A forearm turns a racket's face over; a wrist bent that far doesn't hold one.
+//  Which way round the forearm it stands off it is the way the stroke has it - but where the stroke's racket passes along
+//  the forearm's line (most forehands' drops: from cocked up on one side to laid back on the other), that way swaps sides in
+//  a frame or two. Held off the line, the racket has to go round the forearm instead, as a forearm turns it: the way round
+//  follows the stroke's own (its turn about the forearm, frame by frame, the short way), at most ~20 degrees a frame
+//  (to ~40 as it is let go, so none of it is left by contact). Taken afresh each frame, or kept and let go at once, it
+//  swung round the arm 60-146 degrees in a frame.
+const _ck = { e: new THREE.Vector3(), f: new THREE.Vector3(), r: new THREE.Vector3(), ax: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0),
+  m: new THREE.Matrix4(), d: new THREE.Vector3(), u: new THREE.Vector3(), z: new THREE.Vector3(), zs: new THREE.Vector3(), t: new THREE.Vector3(), h: new THREE.Vector3() };
+function cockRacket(Mo, rtW, rnW, tmin, dt, fw) {
+  if (!Mo.armR) return;
+  const el = Mo.armR.elbow.getWorldPosition(_ck.e), wr = Mo.armR.hand.getWorldPosition(_ck.r);
+  const fa = _ck.f.copy(wr).sub(el); if (fa.lengthSq() < 1e-8) return; fa.normalize();
+  const rl = rtW.length(); if (rl < 1e-6) return;
+  const st = Mo.ck || (Mo.ck = { M: new THREE.Vector3(), Pp: new THREE.Vector3(), fa: new THREE.Vector3(), off: 0, on: false, tm: 0 });
+  const f60 = Math.min(3, Math.max(0, (dt === undefined ? 1 / 60 : dt) * 60)), D = Math.PI / 180;
+  // (the least angle itself eases in - ~4 degrees a frame - and out - ~12: a stroke starting just after the last one, or a
+  //  serve, a smash or a celebration taking over from the ready stance, would otherwise jump it)
+  st.tm = tmin > st.tm ? Math.min(tmin, st.tm + 4 * D * f60) : Math.max(tmin, st.tm - 12 * D * f60);
+  const tm = st.tm;
+  if (tm > 0.01) {
+    const c = Math.max(-1, Math.min(1, fa.dot(rtW) / rl)), th = Math.acos(c);
+    const P = _ck.ax.copy(rtW).addScaledVector(fa, -fa.dot(rtW)), pl = P.length(), okP = pl > 1e-4 * rl;
+    if (okP) P.multiplyScalar(1 / pl);
+    if (!st.on) {
+      if (okP) { st.M.copy(P); st.Pp.copy(P); st.fa.copy(fa); st.off = 0; st.on = true; }
+    } else {
+      // (carried with the forearm's own turn since last frame)
+      _ck.q.setFromUnitVectors(st.fa, fa); st.M.applyQuaternion(_ck.q); st.Pp.applyQuaternion(_ck.q);
+      st.M.addScaledVector(fa, -fa.dot(st.M)); st.Pp.addScaledVector(fa, -fa.dot(st.Pp));
+      if (st.M.lengthSq() > 1e-8 && st.Pp.lengthSq() > 1e-8) {
+        st.M.normalize(); st.Pp.normalize();
+        // (the stroke's own turn about the forearm this frame, the short way, added to what is still to go - counted less the
+        //  nearer its racket is to the forearm's line, where which way round it is means little: with the racket all but
+        //  along the forearm through Federer's wait, it wandered round a full turn, and followed, the racket spun round the
+        //  arm; once it is clear of the line, the gap is taken as it is, the way round it went)
+        if (okP) {
+          const w = smooth(Math.max(0, Math.min(1, (th - 5 * D) / (20 * D))));
+          st.off += w * Math.atan2(_ck.t.crossVectors(st.Pp, P).dot(fa), st.Pp.dot(P)); st.Pp.copy(P);
+          if (w > 0) { let dr = Math.atan2(_ck.t.crossVectors(st.M, P).dot(fa), st.M.dot(P)); dr += 2 * Math.PI * Math.round((st.off - dr) / (2 * Math.PI)); st.off += (dr - st.off) * w; }
+        }
+        const rr = 20 * D * f60 * (2 - Math.min(1, tm / (70 * D)));
+        const stp = Math.max(-rr, Math.min(rr, st.off)); st.M.applyAxisAngle(fa, stp).addScaledVector(fa, -fa.dot(st.M)).normalize(); st.off -= stp;
+        st.fa.copy(fa);
+      } else if (okP) { st.M.copy(P); st.Pp.copy(P); st.fa.copy(fa); st.off = 0; }
+      else st.on = false;
+    }
+    if (st.on) {
+      // (and no further off it than ~100 degrees while it is held: the strokes' drops ask for the racket laid back as far
+      //  as 110-130 degrees in places - Kyrgios's and Sinner's forehands - and with the strings turned for the hand, the
+      //  wrist then folded back near its stop, the hand at right angles to the forearm; let go with the rest)
+      const k = 0.09, th1 = tm + k * Math.log(1 + Math.exp((th - tm) / k)); // (k: the soft max's width, ~5 degrees)
+      const tx = 100 * D + 80 * D * (1 - Math.min(1, tm / (70 * D))), th2 = tx - k * Math.log(1 + Math.exp((tx - th1) / k));
+      const nd = _ck.zs.copy(fa).multiplyScalar(Math.cos(th2)).addScaledVector(st.M, Math.sin(th2));
+      _ck.q.setFromUnitVectors(_ck.t.copy(rtW).multiplyScalar(1 / rl), nd); rtW.applyQuaternion(_ck.q); rnW.applyQuaternion(_ck.q);
+    }
+  } else st.on = false;
+  if (fw > 0.001 && Mo.grip) gripFace(Mo, rtW, rnW, fw);
+}
+// the face about the racket's handle that bends the hand least off the forearm, and the hand's bend for a face: worked in
+//  the elbow's own frame (unmirrored for a left-hander), where the forearm runs along -y and the racket hand is posed
+function gripFace(Mo, rtW, rnW, fw) {
+  const G = Mo.grip, hk = G.hky || (G.hky = new THREE.Vector3(0, 1, 0).applyQuaternion(G.qInv));
+  const inv = _ck.m.copy(Mo.armR.elbow.matrixWorld).invert();
+  const d = _ck.d.copy(rtW).transformDirection(inv), z = _ck.z.copy(rnW).transformDirection(inv); // (transformDirection normalises)
+  z.addScaledVector(d, -z.dot(d)); if (z.lengthSq() < 1e-8) return; z.normalize();
+  // the hand's y (its own line back toward the forearm) for a face z: hk in the racket's frame (x = y cross z, y = -d, z)
+  const handY = (zz, out) => out.crossVectors(d, zz).multiplyScalar(-hk.x).addScaledVector(d, -hk.y).addScaledVector(zz, hk.z);
+  const bendOf = zz => Math.acos(Math.max(-1, Math.min(1, handY(zz, _ck.h).y)));
+  const bA = bendOf(z), B = 0.61; // (~35 degrees)
+  if (!(bA > B)) return;
+  // the least bend: the hand's line swung round the racket to lie toward the forearm's (y), the face then at -beta from it
+  const u = _ck.u.set(0, 1, 0).addScaledVector(d, -d.y); if (u.lengthSq() < 1e-8) return; u.normalize();
+  const beta = Math.atan2(-hk.x, hk.z), zs = _ck.zs.copy(u).multiplyScalar(Math.cos(-beta)).add(_ck.t.crossVectors(d, u).multiplyScalar(Math.sin(-beta)));
+  const bS = bendOf(zs);
+  const psi = Math.atan2(_ck.t.crossVectors(z, zs).dot(d), z.dot(zs)); // (from the face asked for to that one, about the racket)
+  // (as far round as brings the bend down to ~35 degrees - by bisection along the turn - or all the way if it can't)
+  let lo = 0, hi = 1;
+  if (bS < B) for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; const zm = _ck.t.copy(z).applyAxisAngle(d, psi * mid); if (bendOf(zm) > B) lo = mid; else hi = mid; }
+  const f = hi * fw; if (!(f > 1e-4)) return;
+  z.applyAxisAngle(d, psi * f);
+  rnW.copy(z).transformDirection(Mo.armR.elbow.matrixWorld);
+}
 function orientRacketHand(Mo, rtW, rnW, dt, fast) {
   const y = _fq.y.copy(rtW).normalize(), z = _fq.z.copy(rnW).addScaledVector(y, -rnW.dot(y)), zl = z.length();
   const mem = Mo.faceW || (Mo.faceW = new THREE.Vector3());
@@ -7733,6 +7836,13 @@ function syncAthlete0(h, Mo, dt) {
   (Mo.poleR || (Mo.poleR = new THREE.Vector3())).copy(_sv.pole); // (the closure below solves this arm again with it)
   twoBone(Mo.chest, Mo.armR.sh, Mo.armR.elbow, Mo.uL || UPPER, Mo.fL || FORE, wristL, _sv.pole, 1, 1, Mo.ikR || (Mo.ikR = {}), dt);
   Mo.armR.sh.updateMatrixWorld(true);
+  { const tm = cockMin(a, swinging, mood, Mo.postT), sk = a.kind === 'srv' || a.kind === 'oh' || a.kind === 'tw';
+    // (the face's turn for the hand's sake: not through contact, nor in a serve, smash or tweener in flight)
+    // (and not a two-hander's: the face the top hand holds it by is the stroke's own, and turned in the take-back it was
+    //  still off at contact, and the follow-through's turn of the hand on the forearm - held within ~110 degrees of how it
+    //  was turned at contact (v186) - couldn't then take the racket over the shoulder: it stayed out in front, pointing down)
+    const fw = mood ? 0 : !swinging ? smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.15) / 0.45))) : sk || retKind(a.kind, st) ? 0 : a.prep ? 1 : cockHold(a.s); // (from contact on, the finish's own - see wrapFin)
+    cockRacket(Mo, rtW, rnW, tm, dt, fw); }
   const fastC = swinging && !a.prep ? Math.exp(-Math.pow((a.s - (a.kind === 'srv' ? 0.6 : CONTACT_S)) / 0.035, 2)) : 0;
   // (the push that keeps the racket out of the body - see below - carries on from frame to frame, easing off)
   const Qp = Mo.rcQ || (Mo.rcQ = new THREE.Quaternion());
