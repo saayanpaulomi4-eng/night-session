@@ -5287,7 +5287,7 @@ const STYLE_DEFS = {
   // head stays on the contact point. One-handed backhand: left hand on the throat until late, chest sideways,
   // arms spread at the finish. Serve: platform stance, toss across toward the sideline, deep knee bend, shallow
   // racket drop, land on the front foot with the back leg kicking up.
-  fed: { hand: 1, oneHand: true, headLock: 0.5, waitUp: { fh: 0.3 }, hiLag: 1.4, hiFin: true, choke: 0.03, keepTiming: ['vfh', 'vbh'], reach: { fh: { tb: 0.9, tbFh: 0.62, ct: 0.96, ex: 0.97 }, bh: { tb: 0.86, ct: 0.97, ex: 0.97 } }, split: 1.0, bounce: 0.026, drive: 0.02,
+  fed: { hand: 1, oneHand: true, headLock: 0.5, waitUp: { fh: 0.3 }, hiLag: 1.4, hiFin: true, choke: 0.06, keepTiming: ['vfh', 'vbh'], reach: { fh: { tb: 0.9, tbFh: 0.62, ct: 0.96, ex: 0.97 }, bh: { tb: 0.86, ct: 0.97, ex: 0.97 } }, split: 1.0, bounce: 0.026, drive: 0.02,
     ready: { cr: 0.15, sp: 0.14, rh: [0.12, 0.98, 0.37], fL: [-0.26, 0.04], fR: [0.26, 0] },
     keys: {
       // Federer forehand (slow-motion breakdowns): a quiet unit turn, the left arm straight across pointing at the ball
@@ -9738,6 +9738,8 @@ function makeModel(look, style) {
   if (look.height) { root.scale.setScalar(look.height); if (racket) racket.scale.setScalar(1.12 / look.height); }
   // (v166) a player who holds the racket a little further up the handle (style choke, metres): the racket slides back
   //  through the fist toward its butt, so less handle shows above the hand and the head sits that much closer to it
+  //  (v198: Federer's 3 cm -> 6 cm - "federers grip is to low on the racket for his forehand": through the forward
+  //  swing the heel of his hand still sat on the butt cap; at 6 cm the index finger reaches the top of the grip)
   if (racket && st.choke) racket.position.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(racket.quaternion), st.choke / (look.height || 1));
   if (st.hand < 0) root.scale.x = -root.scale.x; // left-handed: mirror the whole player
   const Mo = { root, body, torso, chest, neck, headG, legL, legR, armR, armL, racket, skinned, style: st, look, grip: MHB_ && racket ? MH_GRIPQ : null,
