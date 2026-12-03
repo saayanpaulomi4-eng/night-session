@@ -5973,7 +5973,10 @@ const REV_FIN = [
 const revFin = () => REV_FIN.map(([t, k]) => { const c = Math.cos(k.sy), sn = Math.sin(k.sy), W = k.W, o = Object.assign({}, k, { rp: [W[0] * c + W[2] * sn, W[1], -W[0] * sn + W[2] * c] }); delete o.W; return [t, o]; });
 for (const p of ['nole', 'mur', 'sin', 'alc', 'zve']) {
   const d = STYLE_DEFS[p]; d.alt = Object.assign({}, d.alt, { fh: revFin() });
-  d.altW = (kind, by, flat, run) => kind === 'fh' ? (run - 2.8) / 1.6 : 0;
+  // (v194: only flat out on the run - from 3.4 m/s, all of it by 4.6 - and either one or the other, hardly ever half of
+  //  each: half way between a finish over the left shoulder and one over the right, the racket pointed straight at the
+  //  net and then hung down by the knee)
+  d.altW = (kind, by, flat, run) => kind === 'fh' ? smooth(Math.max(0, Math.min(1, (run - 3.4) / 1.2))) : 0;
   d.altCross = 'alt'; // (v183: only when pulling the ball across - down the line they follow through)
 }
 // (v161) Sampras volleyed like Federer - the racket set early beside the head with the wrist laid back and the head up,
@@ -6479,9 +6482,13 @@ const _rr = { y: new THREE.Vector3(), z: new THREE.Vector3(), zc: new THREE.Vect
 // (the wrist's stop: the bend eases off from ~60 degrees into a hard stop at ~79. v189 tried 52 and 68: the racket then
 //  missed its line by more through the forward swing and caught up at contact - a kink in the head's speed there half
 //  as big again, and jerkier swings)
-const WR_S0 = 1.05, WR_S1 = 1.38;
+const WR_S0 = 1.05, WR_S1 = 1.38, WR0 = WR_S0, WR1 = WR_S1;
 function wristLimit(q, mem, dt, fast) {
   const soft = (a, a0, a1) => a <= a0 ? a : a0 + (a1 - a0) * (1 - Math.exp(-(a - a0) / (a1 - a0)));
+  // (v194: a two-hander's bottom hand bends back further in the finish - the top hand pushes the racket on over the
+  //  shoulder, and a real player's bottom wrist is cocked right back there; held to the one-handed stop, the racket stood
+  //  straight up above the head)
+  const ex = mem && mem.ex > 0 ? mem.ex : 0, WR_S0 = WR0 + 0.12 * ex, WR_S1 = WR1 + 0.34 * ex;
   {
     const hy = _wq.y.set(0, -1, 0).applyQuaternion(q), sa = Math.acos(Math.max(-1, Math.min(1, -hy.y))), hpl = Math.hypot(hy.x, hy.z);
     let bx = hpl > 1e-6 ? hy.x / hpl : (mem && mem.b ? mem.bx : 1), bz = hpl > 1e-6 ? hy.z / hpl : (mem && mem.b ? mem.bz : 0);
@@ -6795,11 +6802,44 @@ function strideSwing(Mo, h, spd, dt) {
 // beside the head for a quarter of a second), with the elbow coming round over most of the way (it led by itself,
 // and the racket turned in two pushes)
 const RET_D = 0.38, RET_LP = 0.7, RET_VIA = [0.5, 0.85, 0.15], RET_W = 34; // (v182: the springs follow the path closer - at 20 they trailed it by a tenth of a second and held the racket still at its start)
-const RET_S0 = 0.78; // (v182: the way back starts as the follow-through reaches its finish - from 0.83 it sat there first)
+const RET_S0 = 0.8; // (v182: the way back starts as the follow-through reaches its finish - from 0.83 it sat there first) (v194: 0.78 -> 0.8, with the finish now over the shoulder)
 const retEase = u => { const v = 1 - u; return 1 - v * v * v * (1 + 3 * u); };
 const FIN2H_RP = [0.25, -1, 0.35]; // (v175: a two-hander's elbow pole in the finish - under the hands, a little forward)
 const retKind = (k, st) => k === 'bh' && !st.oneHand && st.bhRet !== false;
 const _rp = { a: [0, 0, 0], b: [0, 0, 0] };
+// (v194) Over the shoulder. The forehands' and two-handers' finishes were drawn in the court's frame - the racket "back"
+//  toward the fence - but by then the shoulders have turned 55-80 degrees round to the side, and in their frame that put
+//  the hand in front of the racket shoulder and the racket lying along the shoulder line, below it, out past the far side
+//  (measured on all eight players tried): a finish across the front of the chest that then sank to the hip. Now, from
+//  half way through the swing to its finish, the hand comes round to the far shoulder at about ear height and the racket
+//  goes back over that shoulder and down behind it (a two-hander's over the racket shoulder), in the chest's own frame as
+//  it is turned, so it is over the shoulder however far round the body has gone. WRAP: the hand (h) and the racket's aim
+//  (d) in the chest's frame - x toward the far shoulder, y up, z out in front; a player's own in st.wrap.
+const WRAP = { fh: { h: [0.11, 0.13, 0.16], d: [0.28, -0.38, -0.88] }, bh: { h: [-0.17, 0.14, 0.15], d: [-0.45, 0.05, -0.89], rp: [0.25, -1, 0.35] } };
+const _wf = { m: new THREE.Matrix4(), a: new THREE.Vector3(), b: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), d: [0, 0, 0] };
+function wrapFin(Mo, st, kind, T, w, hiA, loA, fA) {
+  const P = (st.wrap && st.wrap[kind]) || WRAP[kind];
+  if (!P || !(w > 0.001) || !Mo.chest || !Mo.armR || !Mo.armL) return;
+  // (last frame's chest and shoulders, in the root's frame - as the strokes are drawn, x toward the racket side)
+  const inv = _wf.m.copy(Mo.root.matrixWorld).invert(), e = Mo.chest.matrixWorld.elements;
+  const sR = Mo.armR.sh.getWorldPosition(_wf.a).applyMatrix4(inv), sL = Mo.armL.sh.getWorldPosition(_wf.b).applyMatrix4(inv);
+  const X = _wf.x.set(e[0], e[1], e[2]).transformDirection(inv), Y = _wf.y.set(e[4], e[5], e[6]).transformDirection(inv), F = _wf.z.set(e[8], e[9], e[10]).transformDirection(inv);
+  if (!isFinite(X.x + Y.y + F.z + sR.x + sL.x)) return;
+  X.x = -X.x; Y.x = -Y.x; F.x = -F.x;
+  const ox = -(sR.x + sL.x) / 2, oy = (sR.y + sL.y) / 2, oz = (sR.z + sL.z) / 2;
+  // (a low ball's brush up finishes a little higher, a flat drive's a little lower and more level, a high ball's level)
+  const hx = P.h[0], hy = P.h[1] + 0.06 * loA - 0.08 * fA, hz = P.h[2];
+  const dx = P.d[0], dy = P.d[1] + 0.22 * fA + 0.15 * hiA * (1 - fA), dz = P.d[2];
+  const H = [ox + hx * X.x + hy * Y.x + hz * F.x, oy + hx * X.y + hy * Y.y + hz * F.y, oz + hx * X.z + hy * Y.z + hz * F.z];
+  const D = _wf.d; D[0] = dx * X.x + dy * Y.x + dz * F.x; D[1] = dx * X.y + dy * Y.y + dz * F.y; D[2] = dx * X.z + dy * Y.z + dz * F.z;
+  for (let j = 0; j < 3; j++) T.rh[j] += (H[j] - T.rh[j]) * w;
+  slerpDir(T.rt, D, w, T.rt);
+  if (P.rp) slerpDir(T.rp, P.rp, w, T.rp); // (a two-hander's elbow under the hands as they come round - held out to the side, the racket stood straight up)
+  // (the strings keep the way they were facing round the racket's handle, square to its new aim)
+  const tl = Math.hypot(T.rt[0], T.rt[1], T.rt[2]) || 1, d = (T.rn[0] * T.rt[0] + T.rn[1] * T.rt[1] + T.rn[2] * T.rt[2]) / tl;
+  const nx = T.rn[0] - d * T.rt[0] / tl, ny = T.rn[1] - d * T.rt[1] / tl, nz = T.rn[2] - d * T.rt[2] / tl, nl = Math.hypot(nx, ny, nz);
+  if (nl > 0.2) { T.rn[0] = nx / nl; T.rn[1] = ny / nl; T.rn[2] = nz / nl; }
+}
 function retPath(R, F, Rdy, out) {
   const u = Math.min(1, R.t / (R.D || RET_D)), us = retEase(u), up = retEase(Math.min(1, u / RET_LP));
   if (R.V === null) {
@@ -6815,7 +6855,7 @@ function retPath(R, F, Rdy, out) {
   for (const key of V2K) for (let j = 0; j < 2; j++) out[key][j] = F[key][j] + (Rdy[key][j] - F[key][j]) * us;
 }
 // ---------- the per-frame solve ----------
-const _cc = new THREE.Vector3(), _cw = new THREE.Vector3(), _cv = new THREE.Vector3();
+const _cc = new THREE.Vector3(), _cw = new THREE.Vector3(), _cv = new THREE.Vector3(), _wsq = new THREE.Quaternion(), _wst = new THREE.Quaternion(), _wsn = new THREE.Quaternion(), _wsb = new THREE.Quaternion(), _wsi = new THREE.Quaternion();
 const _ew = { m: new THREE.Matrix4(), M: new THREE.Matrix4(), q: new THREE.Quaternion(), t: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), n: new THREE.Vector3(), n1: new THREE.Vector3(), m0: new THREE.Vector3(), u: new THREE.Vector3(), f: new THREE.Vector3(), w: new THREE.Vector3(), hx: new THREE.Vector3(), hy: new THREE.Vector3(), hz: new THREE.Vector3(), xf: new THREE.Vector3(), yf: new THREE.Vector3(), zf: new THREE.Vector3() };
 const _tc = { a: new THREE.Vector3(), b: new THREE.Vector3(), w: new THREE.Vector3(), o: new THREE.Vector3(), pole: new THREE.Vector3(), m: new THREE.Matrix4(), r: new THREE.Matrix4(), q0: new THREE.Quaternion(), q1: new THREE.Quaternion() };
 const _sv = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), pole: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler() };
@@ -7146,10 +7186,13 @@ function syncAthlete0(h, Mo, dt) {
     // low ball: sit down into the legs, racket drops under the ball, finish climbs higher (low to high)
     if (loA > 0) { T.cr += 0.06 * loA; T.sp += 0.1 * loA; T.rh[1] += (-0.16 * pre + 0.14 * post) * loA; }
     // Sampras's running forehand: on the run the finish comes up by the RIGHT ear instead of across the body
+    Mo.rfA = 0;
     if (st.runFin && a.kind === 'fh' && !a.prep && a.s > 0.46) {
       const rA = Math.max(0, Math.min(1, ((a.runSide !== undefined ? a.runSide : a.runIn || 0) - 2.2) / 2.2)) * smooth(Math.min(1, (a.s - 0.46) / 0.2)) * (a.cross !== undefined ? a.cross : 1); // (v183: not down the line)
       if (rA > 0) { const RH = [0.3, 1.7, 0.32], RT = [0.12, 0.92, -0.36]; for (let j = 0; j < 3; j++) { T.rh[j] += (RH[j] - T.rh[j]) * rA; T.rt[j] += (RT[j] - T.rt[j]) * rA; } T.sy += (0.45 - T.sy) * rA * 0.6; }
+      Mo.rfA = rA;
     }
+    Mo.hiA = hiA; Mo.loA = loA;
     // on the run: open stance, and the momentum carries into a hop-step through the finish
     const runIn = a.prep ? Math.max(0, h.vel.x * h.right * h.hand * (wingK(a.kind) || 1)) : (a.runSide !== undefined ? a.runSide : a.runIn || 0), runA = Math.max(0, Math.min(1, (runIn - 2.6) / 2.4));
     if (runA > 0) {
@@ -7278,6 +7321,14 @@ function syncAthlete0(h, Mo, dt) {
   else if (T.lift > 0.004) { const toes = Math.min(1, T.lift * 14); T.hlL = Math.max(T.hlL, toes); T.hlR = Math.max(T.hlR, toes); }
   // split step: feet widen as they come off the court
   if (hopArc > 0) { T.fL[0] -= 0.07 * hopArc; T.fR[0] += 0.07 * hopArc; }
+  // (v194) the finish over the shoulder (wrapFin) - not on a one-hander's high finish, the reverse forehand on the run,
+  //  Nadal's lasso or Sampras's running forehand (the alternate finishes have their own)
+  if (swinging && !a.prep && !mood && (a.kind === 'fh' || (a.kind === 'bh' && !st.oneHand)) && a.s > 0.48) {
+    let w = a.kind === 'bh' ? smooth(Math.min(1, Math.max(0, a.s - 0.48) / 0.21)) : smooth(Math.min(1, (a.s - 0.5) / 0.24)); // (a two-hander's comes round sooner: its way back starts at RET_S0)
+    if (st.alt && st.alt[a.kind]) { const al = Math.max(0, Math.min(1, Mo.altS || 0)); w *= st.altCross === 'main' ? al : 1 - al; }
+    w *= 1 - (Mo.rfA || 0);
+    wrapFin(Mo, st, a.kind, T, w, Mo.hiA || 0, Mo.loA || 0, Mo.flatS || 0);
+  }
   // ---- 2b. crossfade the target across state changes ----
   // When the target switches source in one frame (the takeback hands over to the forward swing, the stroke type
   // changes at contact, a late swing catches up, the finish hands back to the ready stance, a celebration starts)
@@ -7652,6 +7703,7 @@ function syncAthlete0(h, Mo, dt) {
   //  below, and the wrist's give in wristLimit
   const calmR = (swinging && !a.prep && a.s > 0.5) || (!swinging && Mo.postT !== undefined && Mo.postT < 0.6);
   (Mo.wristM || (Mo.wristM = {})).calm = calmR;
+  { const WM = Mo.wristM, ex = swinging && !a.prep && !mood && retKind(a.kind, st) ? smooth(Math.max(0, Math.min(1, (a.s - 0.5) / 0.2))) : 0; WM.ex = ex > 0 ? ex : Math.max(0, (WM.ex || 0) - dt * 2.5); } // (v194: see wristLimit)
   orientRacketHand(Mo, rtW, rnW, dt, fastC);
   // (v168) the racket never goes through its own player. Between strokes its aim is blended straight from one pose to
   //  the next - the ready position's racket up in front to a forehand takeback's racket back, a backhand finish back
@@ -7707,6 +7759,22 @@ function syncAthlete0(h, Mo, dt) {
       twoBone(Mo.chest, Mo.armR.sh, Mo.armR.elbow, Mo.uL || UPPER, Mo.fL || FORE, wristL, _sv.pole, 1, 1, Mo.ikR, 0);
       Mo.armR.sh.updateMatrixWorld(true);
       orientRacketHand(Mo, rtW, rnW, 0);
+    }
+  }
+  // (v194) No flicks of the wrist after the strike: from just after contact until the racket is back in front of the
+  //  player, the hand turns on the forearm at most ~9 degrees a frame (540 a second). Measured, the racket was flicked
+  //  round on the forearm 30-43 degrees a frame just after contact, and up to 20-30 through the finish and on the way
+  //  back - the floppy wrist.
+  if (Mo.racket) {
+    const WS = Mo.wsm || (Mo.wsm = { q: new THREE.Quaternion(), ok: false }), hq = Mo.armR.hand.quaternion;
+    const gs = !mood && a.kind !== 'srv' && a.kind !== 'oh' && a.kind !== 'tw' && (!swinging || !a.prep);
+    const s0 = swinging && retKind(a.kind, st) ? 0.47 : 0.425; // (a two-hander's racket has the top hand on it, and has to come up and over sooner: from 0.47)
+    const on = !gs ? 0 : swinging ? smooth(Math.max(0, Math.min(1, (a.s - s0) / 0.03))) : 1 - smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.3) / 0.3)));
+    if (WS.ok && on > 0 && dt > 0) {
+      // (twice that just after the strike, where the forearm really is rolling the racket over fast - but not the 30-43
+      //  degrees a frame for three frames the wiper took from the wrist alone, on most forehands)
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(WS.q.dot(hq)))), mx = (9.4 + (swinging ? 10 * (1 - smooth(Math.max(0, Math.min(1, (a.s - 0.44) / 0.08)))) : 0)) * dt;
+      if (ang > mx) { const f = 1 - on * (1 - mx / ang); _wsq.copy(hq); hq.copy(WS.q).slerp(_wsq, f); Mo.armR.hand.updateMatrixWorld(true); }
     }
   }
   // (v185) ...and the racket as drawn never spins in the hand after the strike. Where a stroke asks the wrist to fold
@@ -7844,6 +7912,7 @@ function syncAthlete0(h, Mo, dt) {
     if (g > 0 && Mo.gripLm) { Mo.armL.sh.updateMatrixWorld(true); _gm.extractRotation(Mo.armL.elbow.matrixWorld).invert().multiply(Mo.gripLm); _gq.setFromRotationMatrix(_gm); Mo.armL.hand.quaternion.slerp(_gq, g); }
     if (Mo.skinned.morphTargetInfluences) Mo.skinned.morphTargetInfluences[0] = 1 - smooth(Math.min(1, g * 1.4)); // (open when it lets go)
   }
+  if (Mo.wsm) { Mo.wsm.q.copy(Mo.armR.hand.quaternion); Mo.wsm.ok = true; } // (v194: the wrist as drawn this frame - see above)
   // ---- 9. head: track the ball, hold still on the contact point after hitting ----
   if (a.lock > 0) a.lock -= dt;
   let wantYaw = 0, wantPitch = 0;
