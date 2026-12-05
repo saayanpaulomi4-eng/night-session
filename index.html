@@ -5416,7 +5416,7 @@ const STYLE_DEFS = {
     // conventional one round the far shoulder on the flat drives and the low balls he lifts
     altW: (kind, by) => kind === 'fh' ? (0.75 - by) / 0.2 : 0, // (v200: the lasso is his usual finish, flat drives too, as in the clip; round the far shoulder on the low balls he lifts)
     altCross: 'main', // (v183: down the line the lasso gives way to the finish round the far shoulder)
-    cock: 18, twCap: 1.6, ride: true, rideMax: 85, rideRet: false, altCrossK: 0, slotLow: 0.4, // (v203 rideRet: from the lasso over his head the racket was held on the forearm's line into the way back, then let go in one frame - a 40-degree flick)
+    cock: 18, twCap: 1.6, ride: true, rideMax: 85, rideRet: false, altCrossK: 0, slotLow: 0.4, clrLasso: 1, // (v203 rideRet: from the lasso over his head the racket was held on the forearm's line into the way back, then let go in one frame - a 40-degree flick)
     // (v201 cock: in the clip his racket runs on nearly in line with the forearm through the take-back, the butt in his palm; held 35 degrees off it, the wrist was bent back and the racket stood out of his fist at an angle)
     // (v200: in the clip he lassoes down the line too)
     alt: { fh: [
@@ -5433,9 +5433,9 @@ const STYLE_DEFS = {
       // (v200: rebuilt from the user's clip of him at the Australian Open, from behind, frame by frame - see the changelog)
       // (v202: in the drop his elbow is up and the forearm hangs, the racket head down behind the hand, as in the clip; with
       //  the elbow pointed down the hand sat above it and the wrist folded right over the racket - a hook from close up)
-      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.2, rh: [0.36, 1.4, -0.2], rt: [0.252, 0.855, -0.453], rn: [0.523, 0.274, 0.807], rp: [0.6, -1, 0.1], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.36, 0.04], fR: [0.44, -0.02], aL: 0.3, aR: 0.6 }],
-           [0.12, { sy: -1.65, px: 0.2, rh: [0.4, 1.46, -0.32], rt: [0.252, 0.756, -0.605], rn: [0.848, 0.129, 0.514], rp: [0.7, -1, 0.0], lh: [-0.32, 1.02, 0.5] }],
-           [0.2, { sy: -1.55, hy: -0.8, px: 0.2, rh: [0.36, 1.4, -0.4], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.9, 0.1, -0.5], lh: [-0.34, 1.0, 0.48] }],
+      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.2, rh: [0.3, 1.22, 0.0], rt: [0.252, 0.855, -0.453], rn: [0.523, 0.274, 0.807], rp: [0.3, -1, 0.4], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.31, 0.04], fR: [0.37, -0.02], aL: 0.3, aR: 0.6 }],
+           [0.12, { sy: -1.65, px: 0.2, rh: [0.34, 1.26, -0.12], rt: [0.252, 0.756, -0.605], rn: [0.848, 0.129, 0.514], rp: [0.4, -1, 0.3], lh: [-0.32, 1.02, 0.5] }],
+           [0.2, { sy: -1.55, hy: -0.8, px: 0.2, rh: [0.34, 1.2, -0.3], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.5, -0.6, -0.3], lh: [-0.34, 1.0, 0.48] }],
            [0.27, { sy: -1.3, hy: -0.62, cr: 0.23, px: 0.16, rh: [0.42, 1.1, -0.36], rt: [0.252, -0.855, -0.453], rn: [0.171, -0.421, 0.891], rp: [0.7, 0.7, -0.3], lh: [-0.26, 1.02, 0.44] }],
            [0.35, { sy: -0.65, hy: -0.1, px: 0.08, rh: [0.44, 0.92, -0.12], rt: [0.35, -0.6, -0.72], rn: [0.339, -0.636, 0.693], rp: [0.4, -0.5, 0.4], lh: [-0.1, 1.15, 0.36] }],
            [0.42, { sy: 0.05, hy: 0.3, cr: 0.15, px: 0.0, airR: 0.02, rh: [0.5, 0.95, 0.38], rt: [0.966, -0.051, 0.254], rn: [-0.243, 0.157, 0.957], rp: [1, -1, -0.5], lh: [-0.2, 1.15, 0.3] }],
@@ -5448,9 +5448,9 @@ const STYLE_DEFS = {
            // (v205: the lasso as one loop, as in the clip: up over his head and across behind it to the far shoulder (frames 71-76), then
            //  round behind his head to his hitting side at head height, the racket out level (77-81), and up beside his head (82-84).
            //  v203 held the hand straight up over his head with the racket on top for the whole second half of the swing)
-           [0.67, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.12, 1.9, 0.02], rt: [-0.45, 0.601, -0.661], rn: [-0.777, -0.629, -0.0421], rp: [0.5, 0.4, 1] }],
-           [0.74, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [0.04, 1.95, -0.02], rt: [-0.72, 0.48, -0.5], rn: [-0.6, -0.794, 0.101], rp: [0.6, 0.5, 1], lh: [-0.35, 1.18, 0.3] }],
-           [0.82, { sy: 0.34, hy: 0.48, cr: 0.11, rh: [0.2, 1.84, -0.06], rt: [0.1, 0.662, -0.743], rn: [-0.711, -0.475, -0.519], rp: [0.8, 0.2, 0.7], lh: [-0.35, 1.16, 0.3] }],
+           [0.67, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.04, 1.82, -0.02], rt: [-0.721, 0.421, -0.551], rn: [-0.489, -0.872, -0.0259], rp: [1, 0.35, 0.3] }],
+           [0.74, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [-0.04, 1.84, -0.04], rt: [-0.823, 0.301, -0.482], rn: [-0.368, -0.929, 0.0483], rp: [1, 0.4, 0.2], lh: [-0.35, 1.18, 0.3] }],
+           [0.82, { sy: 0.34, hy: 0.48, cr: 0.11, rh: [0.2, 1.78, -0.06], rt: [0.1, 0.662, -0.743], rn: [-0.711, -0.475, -0.519], rp: [0.8, 0.2, 0.7], lh: [-0.35, 1.16, 0.3] }],
            [0.9, { sy: 0.3, hy: 0.46, cr: 0.11, rh: [0.32, 1.68, 0.02], rt: [0.78, 0.48, -0.4], rn: [-0.32, -0.243, -0.916], rp: [0.8, -0.3, 0.6], lh: [-0.34, 1.14, 0.3] }],
            [1, { sy: 0.28, hy: 0.44, cr: 0.11, hlR: 0.3, rh: [0.3, 1.56, 0.1], rt: [0.282, 0.956, 0.0805], rn: [-0.221, 0.146, -0.964], rp: [0.7, -0.6, 0.5], lh: [-0.32, 1.12, 0.3] }]],
       bh: [[0, { sy: 1.35, hy: 0.8, cr: 0.16, rh: [-0.3, 1.0, -0.25], rt: [-0.1, 0.75, -0.65], rn: [0.35, 0.1, 0.93], lg: 1, gp: 0.14, fL: [-0.33, -0.08], fR: [0.05, 0.22], aL: -0.5, aR: -0.3 }],
@@ -7594,7 +7594,7 @@ function syncAthlete0(h, Mo, dt) {
   // (only where the stroke comes across to the far shoulder: on the lasso and the reverse finish the hand goes up by its own
   //  shoulder, and brought out in front of it there the arm swung round 64 degrees in a frame)
   { const al = st.alt && st.alt.fh ? Math.max(0, Math.min(1, Mo.altS || 0)) : 0, mf = (st.alt && st.alt.fh ? (st.altCross === 'main' ? al : 1 - al) : 1) * (1 - (Mo.rfA || 0));
-    Mo.clrW = swinging && !a.prep && !mood && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.4) / 0.06))) * mf : 0; }
+    Mo.clrW = swinging && !a.prep && !mood && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.4) / 0.06))) * Math.max(mf, st.clrLasso || 0) : 0; } // (v210 clrLasso: Nadal's lasso too - on a low ball his hand came up right past his own shoulder and the elbow flipped across, the racket 60-100 degrees in a frame)
   clearShoulder(Mo, T, Mo.clrW);
   // ---- 2b. crossfade the target across state changes ----
   // When the target switches source in one frame (the takeback hands over to the forward swing, the stroke type
