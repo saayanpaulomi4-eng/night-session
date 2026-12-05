@@ -5535,30 +5535,30 @@ const STYLE_DEFS = {
   // Forehand: wrist set early, low racket tip "inverted" (face down) for a long path and big lag, steps onto the
   // front foot so the hips turn side-on and the racket travels through the ball. Backhand: two hands, the racket
   // drops deep into a slot along the left leg before it whips up and through, high finish. Slim and fluid.
-  sin: { hand: 1, headLock: 0.24, reach: { fh: { tb: 0.76, ct: 0.9, ex: 0.92 }, bh: { tb: 0.8, ct: 0.84, ex: 0.9 } }, split: 1.2, bounce: 0.026, drive: 0.04,
+  sin: { hand: 1, headLock: 0.24, cock: { bh: 20 }, wrap: { bh: { h: [-0.15, 0.1, 0.12], d: [0.4, 0.15, -0.9], rp: [0.25, -1, 0.35] } }, wrapS: { fh: 0.66 }, postLin: { fh: 0.35 }, reach: { fh: { tb: 0.76, ct: 0.9, ex: 0.92 }, bh: { tb: 0.8, ct: 0.84, ex: 0.9 } }, split: 1.2, bounce: 0.026, drive: 0.04,
     ready: { cr: 0.16, sp: 0.14, rh: [0.12, 0.97, 0.37], lg: 1, gp: 0.14, fL: [-0.27, 0.04], fR: [0.27, 0] },
     keys: {
-      fh: [[0, { sy: -1.4, hy: -0.75, cr: 0.14, px: 0.06, rh: [0.4, 1.14, -0.28], rt: [0.3, 0.2, -0.93], rn: [0.1, -0.95, 0.25], lg: 0, lh: [0.62, 1.24, 0.58], fL: [-0.18, 0.2], fR: [0.3, -0.1], aL: 0.4, aR: 0.85 }],
-           [0.12, { sy: -1.38, rh: [0.44, 1.1, -0.3], rt: [0.88, 0.12, -0.46], rn: [-0.46, 0.0, -0.89], fL: [-0.17, 0.3] }],
-           [0.24, { sy: -1.1, hy: -0.5, cr: 0.16, rh: [0.48, 0.92, -0.2], rt: [0.2, -0.78, -0.6], rn: [0.0, -0.35, 0.94], lh: [0.56, 1.22, 0.6] }],
-           [0.34, { sy: -0.5, hy: 0.0, rh: [0.47, 0.92, 0.14], rt: [0.35, -0.5, -0.79], rn: [-0.1, 0.0, 1], lh: [0.24, 1.2, 0.52] }],
-           [0.42, { sy: 0.15, hy: 0.35, cr: 0.12, px: 0.0, pz: 0.06, rh: [0.44, 1.0, 0.44], rt: [0.97, 0.03, 0.22], rn: [-0.15, 0.05, 1], lh: [-0.18, 1.2, 0.28] }],
-           [0.54, { sy: 0.62, hy: 0.5, pz: 0.08, rh: [0.3, 1.24, 0.8], rt: [0.3, 0.45, 0.84], rn: [-0.85, 0.15, 0.5], lh: [-0.3, 1.16, 0.2], hlR: 0.5 }], // (v159: through the ball, not straight up)
-           // (v174: further across and less up at 0.63, so the racket comes round to the wrap in two even arcs of ~78
-           //  degrees - it stood up here and then tipped 92 degrees over in the next tenth: a stop, then a whip. And the
-           //  hand crosses to the left shoulder before the racket goes back, so the wrap passes beside his head: it went
-           //  back over the top of it, from a hand still in front of his face, and was flicked out of his head)
-           [0.63, { sy: 0.83, rh: [0.16, 1.5, 0.65], rt: [-0.66, 0.38, 0.25], rn: [-0.6, -0.3, -0.74] }], // (v159: across in front of the face on the way to the wrap - not up through the vertical)
-           [0.72, { sy: 1.05, hy: 0.72, rh: [-0.14, 1.48, 0.45], rt: [-0.5, 0.1, -0.86], rn: [0.49, -0.79, -0.37], rp: [0.0, 0.35, 1], hlR: 0.75 }],
-           [1, { sy: 1.3, hy: 0.8, cr: 0.1, rh: [-0.26, 1.42, 0.3], rt: [-0.38, -0.25, -0.89], rn: [0.64, -0.76, -0.06], rp: [0.0, 0.35, 1], lg: 0.4, gp: 0.3, hlR: 0.85 }]],
-      // Sinner two-hander: early turn with the racket up at shoulder height, then a loop that drops the head into a
-      // slot along the left leg (below the ball, not to the court); he takes it early and flat, both arms driving long
-      // through the ball, then a high finish with the hands beside the right shoulder.
-      bh: [[0, { sy: 1.5, hy: 0.82, cr: 0.17, rh: [-0.33, 1.1, -0.26], rt: [-0.05, 0.82, -0.57], rn: [0.9, 0, 0.42], lg: 1, gp: 0.14, fL: [-0.34, -0.04], fR: [0.08, 0.2], aL: -0.6, aR: -0.1 }],
-           [0.14, { sy: 1.54, rh: [-0.37, 1.04, -0.3], rt: [-0.12, 0.25, -0.96], rn: [0.7, -0.2, 0.68] }],
-           [0.24, { sy: 1.36, hy: 0.76, cr: 0.21, rh: [-0.36, 0.86, -0.18], rt: [-0.2, -0.55, -0.81], rn: [0.35, -0.25, 0.9] }],
-           [0.33, { sy: 1.06, hy: 0.58, rh: [-0.3, 0.88, 0.17], rt: [-0.68, -0.28, -0.68], rn: [0.15, -0.12, 0.98] }],
-           [0.42, { sy: 0.76, hy: 0.42, cr: 0.16, rh: [-0.2, 0.96, 0.5], rt: [-0.9, 0.07, 0.29], rn: [0.12, -0.05, 1] }],
+      // (v209, from the user's AO clip: both hands take the racket up beside his right shoulder, the left hand lets go and points
+      //  at the ball, the racket drops behind his hip, a low, wide open-stance base; through the ball low and out in front,
+      //  then across and up over his left shoulder, and down his back)
+      fh: [[0, { sy: -1.45, hy: -0.78, cr: 0.2, px: 0.12, rh: [0.36, 1.12, -0.06], rt: [0.12, 0.952, -0.281], rn: [0.959, -0.038, 0.282], rp: [0.5, -1, -0.2], lg: 1, gp: 0.36, fL: [-0.3, -0.08], fR: [0.4, 0.06], aL: 0.4, aR: 0.85 }],
+           [0.12, { sy: -1.45, cr: 0.21, px: 0.14, rh: [0.42, 1.15, -0.28], rt: [0.3, 0.45, -0.841], rn: [0.949, -0.0532, 0.31], lg: 0, gp: 0.3, lh: [0.62, 1.24, 0.58], fL: [-0.32, -0.12] }],
+           [0.24, { sy: -1.1, hy: -0.5, cr: 0.24, px: 0.12, rh: [0.48, 0.92, -0.2], rt: [0.2, -0.78, -0.6], rn: [0.0, -0.35, 0.94], lh: [0.56, 1.22, 0.6] }],
+           [0.34, { sy: -0.5, hy: 0.0, cr: 0.22, px: 0.06, rh: [0.47, 0.9, 0.14], rt: [0.35, -0.5, -0.79], rn: [-0.1, 0.0, 1], lh: [0.24, 1.2, 0.52] }],
+           [0.42, { sy: 0.15, hy: 0.35, cr: 0.16, px: 0.0, pz: 0.06, rh: [0.44, 0.98, 0.44], rt: [0.97, 0.03, 0.22], rn: [-0.15, 0.05, 1], lh: [-0.18, 1.2, 0.28] }],
+           [0.48, { sy: 0.36, hy: 0.42, pz: 0.08, rh: [0.42, 1, 0.7], rt: [0.702, 0, 0.712], rn: [-0.711, 0.0617, 0.701], lh: [-0.26, 1.18, 0.24] }],
+           [0.55, { sy: 0.56, hy: 0.5, pz: 0.08, rh: [0.25, 1.05, 0.75], rt: [0.0501, 0.12, 0.991], rn: [-0.998, -0.0247, 0.0534], lh: [-0.32, 1.15, 0.18] }],
+           [0.61, { sy: 0.76, hy: 0.6, rh: [0.05, 1.15, 0.6], rt: [-0.703, 0.201, 0.683], rn: [-0.71, -0.253, -0.657], hlR: 0.5 }],
+           [0.69, { sy: 0.98, hy: 0.7, rh: [-0.15, 1.45, 0.4], rt: [-0.609, 0.609, -0.508], rn: [-0.427, -0.791, -0.438], rp: [0.0, 0.35, 1], hlR: 0.75 }],
+           [0.79, { sy: 1.15, hy: 0.76, rh: [-0.2, 1.6, 0.3], rt: [-0.35, 0.35, -0.869], rn: [-0.35, -0.909, -0.225], rp: [0.0, 0.35, 1], hlR: 0.85 }],
+           [1, { sy: 1.3, hy: 0.8, cr: 0.1, rh: [-0.26, 1.42, 0.3], rt: [-0.38, -0.25, -0.89], rn: [-0.165, -0.929, 0.331], rp: [0.0, 0.35, 1], lg: 0.4, gp: 0.3, hlR: 0.85 }]],
+      // (v209, from the AO clip and the practice video: the take-back low, the racket head down by the knee behind him, the
+      //  knees well bent; the finish up behind the right shoulder)
+      bh: [[0, { sy: 1.5, hy: 0.82, cr: 0.24, rh: [-0.38, 0.98, -0.3], rt: [-0.302, 0.302, -0.905], rn: [0.938, 0.262, -0.226], lg: 1, gp: 0.14, fL: [-0.34, -0.04], fR: [0.08, 0.2], aL: -0.6, aR: -0.1 }],
+           [0.14, { sy: 1.54, cr: 0.26, rh: [-0.4, 0.94, -0.32], rt: [-0.251, -0.351, -0.902], rn: [0.911, 0.231, -0.343] }],
+           [0.24, { sy: 1.36, hy: 0.76, cr: 0.28, rh: [-0.36, 0.84, -0.18], rt: [-0.2, -0.55, -0.81], rn: [0.35, -0.25, 0.9] }],
+           [0.33, { sy: 1.06, hy: 0.58, cr: 0.25, rh: [-0.3, 0.88, 0.17], rt: [-0.68, -0.28, -0.68], rn: [0.15, -0.12, 0.98] }],
+           [0.42, { sy: 0.76, hy: 0.42, cr: 0.2, rh: [-0.2, 0.96, 0.5], rt: [-0.9, 0.07, 0.29], rn: [0.12, -0.05, 1] }],
            [0.53, { sy: 0.36, hy: 0.2, rh: [-0.03, 1.1, 0.78], rt: [-0.74, 0.28, 0.61], rn: [0.6, 0.05, 0.8] }],
            [0.62, { sy: 0.12, rh: [0.08, 1.27, 0.72], rt: [-0.38, 0.68, 0.63], rn: [0.85, 0.05, 0.52] }],
            [0.74, { sy: -0.15, hy: -0.08, rh: [0.24, 1.42, 0.56], rt: [0.62, 0.66, 0.42], rn: [0.7, -0.35, -0.6], rp: [0.25, -0.35, 1] }], // (round the right side, not straight up)
@@ -6097,6 +6097,7 @@ function buildWarp(st, kind, arm) {
   let a0 = soft ? 1.4 : 1.8, m = 0;
   for (let it = 0; it < 8; it++) { m = (a0 + 1) * La0 * (1 - c) / ((c - WARP_S0) * Lb) - 1; if (m < 0.8) a0 += 0.25; else if (m > (soft ? 9 : 4.5)) a0 -= 0.25; else break; a0 = Math.max(0.8, Math.min(3.2, a0)); }
   m = Math.max(0.6, Math.min(soft ? 10 : 5, m));
+  if (st.warpM && st.warpM[kind]) m = Math.min(m, st.warpM[kind]); // (v209: a player's own cap - how sharply the swing slows after contact; Sinner's racket goes on out through the ball, low)
   // (v188) a forehand or backhand starts where the loop ends (K0, at clock S0) at the loop's own pace in keys per unit of
   //  clock (K0 / S0 - and the loop ends at 0.36 a second, loopS, the forward swing paced at about 1: so 0.4 of it): a
   //  share b of the way to contact covered at that even pace, the rest speeding up into the ball like u^a, to the same
@@ -6112,6 +6113,11 @@ function buildWarp(st, kind, arm) {
     const f = cum[j + 1] > cum[j] ? Math.max(0, Math.min(1, (D - cum[j]) / (cum[j + 1] - cum[j]))) : 0;
     out[i] = kS + (1 - kS) * (j + f) / M;
   }
+  // (v209) a player's own pace after contact: the keys after the ball played as they are spaced (blended in by postLin),
+  //  not re-timed by distance - Sinner's racket goes on out through the ball, low, before it comes across and up; by
+  //  distance that low part was a small share of the finish, and over within two frames of the ball
+  const pl = st.postLin && st.postLin[kind];
+  if (pl) for (let i = 0; i <= WARP_N; i++) { const sv = s0 + (1 - s0) * i / WARP_N; if (sv > c) out[i] += (sv - out[i]) * pl; }
   out[0] = K0; out[WARP_N] = 1;
   return { s0, k0: K0, t: out };
 }
@@ -7575,10 +7581,11 @@ function syncAthlete0(h, Mo, dt) {
   // (v194) the finish over the shoulder (wrapFin) - not on a one-hander's high finish, the reverse forehand on the run,
   //  Nadal's lasso or Sampras's running forehand (the alternate finishes have their own)
   Mo.wrapW = 0;
-  if (swinging && !a.prep && !mood && (a.kind === 'fh' || (a.kind === 'bh' && !st.oneHand)) && a.s > 0.48) {
+  if (swinging && !a.prep && !mood && (a.kind === 'fh' || (a.kind === 'bh' && !st.oneHand)) && a.s > (st.wrapS && st.wrapS[a.kind] || 0.48)) {
     // (v195: over 0.5-0.8 of the swing, not 0.5-0.74: brought round quicker, the hand was dragged across 50% faster than
     //  the stroke's own and the racket whipped round at up to 40 degrees a frame half way through the follow-through)
-    let w = a.kind === 'bh' ? smooth(Math.min(1, Math.max(0, a.s - 0.48) / 0.24)) : smooth(Math.min(1, (a.s - 0.5) / 0.3)); // (a two-hander's comes round sooner: its way back starts at RET_S0)
+    const wS0 = st.wrapS && st.wrapS[a.kind] || (a.kind === 'bh' ? 0.48 : 0.5); // (v209: a player's own start - Sinner's racket stays low through the ball first)
+    let w = a.kind === 'bh' ? smooth(Math.min(1, Math.max(0, a.s - wS0) / 0.24)) : smooth(Math.min(1, Math.max(0, a.s - wS0) / 0.3)); // (a two-hander's comes round sooner: its way back starts at RET_S0)
     if (st.alt && st.alt[a.kind]) { const al = Math.max(0, Math.min(1, Mo.altS || 0)); w *= st.altCross === 'main' ? al : 1 - al; }
     w *= 1 - (Mo.rfA || 0);
     wrapFin(Mo, st, a.kind, T, w, Mo.hiA || 0, Mo.loA || 0, Mo.flatS || 0);
