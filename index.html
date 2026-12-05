@@ -1582,6 +1582,9 @@ function createSim(H, cfg) {
     const halfV = b.bounces === 1 && b.vy > 0 && b.y < 0.7 && Math.abs(h.pos.z) < 8.5 && b.bz !== undefined && Math.hypot(b.x - b.bx, b.z - b.bz) < 2.2;
     const win = (h.prof.returner && isReturn ? 1.3 : 1) * (volley && type !== 'smash' ? 1.2 : halfV ? 1.1 : 1);
     let q = qualOf(e, [.045 * win, .095 * win, .16 * win]);
+    // (v205, online only) a drop shot's PERFECT window is ±25 ms, not ±45: ULTRA ±5 ms (was ±9), MEGA ±1.25 ms (was
+    //  ±2.25). GOOD and the rest, and every other shot, are as before
+    if (cfg.net && type === 'drop') q = qualOf(e, [.025 * win, .095 * win, .16 * win]);
     // Djokovic / Kyrgios: the armed shot is struck MEGA PERFECT whatever the timing
     if (h.megaArmed && !volley && type !== 'smash' && type !== 'drop' && type !== 'lob' && (h.prof.key === 'nole' ? side < 0 : side > 0)) { q = 'mega'; e = 0; h.megaArmed = false; h.megaSpent = true; }
     // Murray: below half stamina every lob is struck MEGA PERFECT
@@ -1626,6 +1629,10 @@ function createSim(H, cfg) {
       const ins = q === 'mega' || q === 'ultra' ? 0.45 : 1; // insane timing largely overcomes a bad position or a heavy ball
       dQ = clamp(tq * (1 - (1 - pos) * ins) * (1 - (1 - inc) * ins) + 0.05 * k, 0, 1); // the drop-shot rating adds (or costs) touch
       dNet = !sure && Math.random() < Math.pow(1 - dQ, 2) * 0.22; // a poor touch dumps it into the tape
+      // (v205, online only) drop shots were too strong against a person: anything short of MEGA keeps a little over half
+      //  its touch. It lands deeper (a PERFECT one ~3 m over the net, not ~1.9), floats higher, bounces higher and checks
+      //  less, so it can be run down. A MEGA drop is as before. (How likely it is to catch the tape is as before)
+      if (cfg.net && q !== 'mega') dQ *= 0.55;
       // where it lands: a great drop dies ~1.4 m over the net, a so-so one around the service-box middle, a poor one
       // floats to the service line
       tg = { lx: tg.lx * (0.55 + 0.45 * dQ), d: dNet ? 0.5 : 1.4 + Math.pow(1 - dQ, 1.3) * 3.6 + gauss() * 0.2 * (1.2 - dQ) };
@@ -1750,7 +1757,7 @@ function createSim(H, cfg) {
     let v = solve(b, tx, tz, sp, g, 0, margin, mag);
     if (sure) v = sureIn(h, v, b, tx, tz, sp, g, 0, margin, mag, type === 'drop');
     // a great drop checks and dies; a poor one bounces up and forward, ready to be punished
-    const dEv = volF ? (type === 'slice' || vk === 'block' ? 0.5 : 0.58) : type === 'drop' ? 0.42 + 0.36 * Math.pow(1 - dQ, 1.6) : slc ? P0.ev * clamp(1 - 0.035 * k, 0.86, 1.1) : P0.ev + (heavy ? 0.05 : 0), dFh = volF ? 0.78 : type === 'drop' ? 0.2 + 0.46 * Math.pow(1 - dQ, 1.6) : slc ? P0.fh * clamp(1 + 0.012 * k, 0.96, 1.04) : P0.fh;
+    const dEv = volF ? (type === 'slice' || vk === 'block' ? 0.5 : 0.58) : type === 'drop' ? 0.42 + 0.36 * Math.pow(1 - dQ, 1.6) + (cfg.net && q !== 'mega' ? 0.12 : 0) : slc ? P0.ev * clamp(1 - 0.035 * k, 0.86, 1.1) : P0.ev + (heavy ? 0.05 : 0), dFh = volF ? 0.78 : type === 'drop' ? 0.2 + 0.46 * Math.pow(1 - dQ, 1.6) : slc ? P0.fh * clamp(1 + 0.012 * k, 0.96, 1.04) : P0.fh;
     const dSpin = volF ? (type === 'slice' ? -24 : -8) : type === 'drop' ? P0.spin * (0.7 + 0.5 * dQ) : P0.spin * (1 + 0.6 * power) * (heavy ? 1.575 : 1);
     launch(v, g, 0, dEv, dFh, dSpin, mag); kdNow = 1;
     const label = vk === 'block' ? 'Block volley' : vk === 'kill' ? 'Put-away volley' : vk === 'half' ? 'Half volley' : volley && type === 'drop' ? 'Drop volley' : volley && type === 'lob' ? 'Lob volley' : volley && type !== 'smash' ? 'Volley' : aim.pass ? 'Passing shot' : P0.name;
@@ -5424,9 +5431,9 @@ const STYLE_DEFS = {
       // (v200: rebuilt from the user's clip of him at the Australian Open, from behind, frame by frame - see the changelog)
       // (v202: in the drop his elbow is up and the forearm hangs, the racket head down behind the hand, as in the clip; with
       //  the elbow pointed down the hand sat above it and the wrist folded right over the racket - a hook from close up)
-      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.2, rh: [0.4, 1.26, -0.24], rt: [0.252, 0.855, -0.453], rn: [0.523, 0.274, 0.807], rp: [0.6, -1, 0.1], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.36, 0.04], fR: [0.44, -0.02], aL: 0.3, aR: 0.6 }],
-           [0.12, { sy: -1.65, px: 0.2, rh: [0.44, 1.34, -0.34], rt: [0.252, 0.756, -0.605], rn: [0.848, 0.129, 0.514], rp: [0.7, -1, 0.0], lh: [-0.32, 1.02, 0.5] }],
-           [0.2, { sy: -1.55, hy: -0.8, px: 0.2, rh: [0.38, 1.3, -0.4], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.9, 0.1, -0.5], lh: [-0.34, 1.0, 0.48] }],
+      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.2, rh: [0.36, 1.4, -0.2], rt: [0.252, 0.855, -0.453], rn: [0.523, 0.274, 0.807], rp: [0.6, -1, 0.1], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.36, 0.04], fR: [0.44, -0.02], aL: 0.3, aR: 0.6 }],
+           [0.12, { sy: -1.65, px: 0.2, rh: [0.4, 1.46, -0.32], rt: [0.252, 0.756, -0.605], rn: [0.848, 0.129, 0.514], rp: [0.7, -1, 0.0], lh: [-0.32, 1.02, 0.5] }],
+           [0.2, { sy: -1.55, hy: -0.8, px: 0.2, rh: [0.36, 1.4, -0.4], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.9, 0.1, -0.5], lh: [-0.34, 1.0, 0.48] }],
            [0.27, { sy: -1.3, hy: -0.62, cr: 0.23, px: 0.16, rh: [0.42, 1.1, -0.36], rt: [0.252, -0.855, -0.453], rn: [0.171, -0.421, 0.891], rp: [0.7, 0.7, -0.3], lh: [-0.26, 1.02, 0.44] }],
            [0.35, { sy: -0.65, hy: -0.1, px: 0.08, rh: [0.44, 0.92, -0.12], rt: [0.35, -0.6, -0.72], rn: [0.339, -0.636, 0.693], rp: [0.4, -0.5, 0.4], lh: [-0.1, 1.15, 0.36] }],
            [0.42, { sy: 0.05, hy: 0.3, cr: 0.15, px: 0.0, airR: 0.02, rh: [0.5, 0.95, 0.38], rt: [0.966, -0.051, 0.254], rn: [-0.243, 0.157, 0.957], rp: [1, -1, -0.5], lh: [-0.2, 1.15, 0.3] }],
@@ -5436,10 +5443,14 @@ const STYLE_DEFS = {
            // (v203: the lasso goes on up over his head - the hand above it, the racket laid flat across behind his head and
            //  out past the far shoulder, as in the clip a fifth of a second after contact. It used to come back down to his
            //  shoulder with the racket hanging beside him: from the game's camera it never went over the shoulder at all)
-           [0.7, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.12, 1.9, 0.02], rt: [-0.35, 0.6, -0.72], rn: [-0.462, -0.779, -0.425], rp: [0.5, 0.4, 1] }],
-           [0.8, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [0.04, 1.97, -0.02], rt: [-0.858, 0.101, -0.504], rn: [-0.131, -0.991, 0.0238], rp: [0.6, 0.5, 1], lh: [-0.35, 1.18, 0.3] }],
-           [0.9, { sy: 0.32, hy: 0.48, cr: 0.11, rh: [0.02, 1.93, -0.02], rt: [-0.881, -0.0501, -0.471], rn: [0.0345, -0.999, 0.0417], rp: [0.6, 0.45, 1], lh: [-0.35, 1.16, 0.3] }],
-           [1, { sy: 0.3, hy: 0.46, cr: 0.11, hlR: 0.3, rh: [0.04, 1.88, 0], rt: [-0.821, -0.15, -0.551], rn: [0.155, -0.987, 0.0374], rp: [0.6, 0.4, 1], lh: [-0.35, 1.16, 0.3] }]],
+           // (v205: the lasso as one loop, as in the clip: up over his head and across behind it to the far shoulder (frames 71-76), then
+           //  round behind his head to his hitting side at head height, the racket out level (77-81), and up beside his head (82-84).
+           //  v203 held the hand straight up over his head with the racket on top for the whole second half of the swing)
+           [0.67, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.12, 1.9, 0.02], rt: [-0.45, 0.601, -0.661], rn: [-0.777, -0.629, -0.0421], rp: [0.5, 0.4, 1] }],
+           [0.74, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [0.04, 1.95, -0.02], rt: [-0.72, 0.48, -0.5], rn: [-0.6, -0.794, 0.101], rp: [0.6, 0.5, 1], lh: [-0.35, 1.18, 0.3] }],
+           [0.82, { sy: 0.34, hy: 0.48, cr: 0.11, rh: [0.2, 1.84, -0.06], rt: [0.1, 0.662, -0.743], rn: [-0.711, -0.475, -0.519], rp: [0.8, 0.2, 0.7], lh: [-0.35, 1.16, 0.3] }],
+           [0.9, { sy: 0.3, hy: 0.46, cr: 0.11, rh: [0.32, 1.68, 0.02], rt: [0.78, 0.48, -0.4], rn: [-0.32, -0.243, -0.916], rp: [0.8, -0.3, 0.6], lh: [-0.34, 1.14, 0.3] }],
+           [1, { sy: 0.28, hy: 0.44, cr: 0.11, hlR: 0.3, rh: [0.3, 1.56, 0.1], rt: [0.282, 0.956, 0.0805], rn: [-0.221, 0.146, -0.964], rp: [0.7, -0.6, 0.5], lh: [-0.32, 1.12, 0.3] }]],
       bh: [[0, { sy: 1.35, hy: 0.8, cr: 0.16, rh: [-0.3, 1.0, -0.25], rt: [-0.1, 0.75, -0.65], rn: [0.35, 0.1, 0.93], lg: 1, gp: 0.14, fL: [-0.33, -0.08], fR: [0.05, 0.22], aL: -0.5, aR: -0.3 }],
            [0.22, { sy: 1.2, hy: 0.7, cr: 0.18, rh: [-0.42, 0.85, -0.15], rt: [-0.3, -0.5, -0.8], rn: [0.3, -0.2, 0.93] }],
            [0.42, { sy: 0.62, hy: 0.4, cr: 0.15, rh: [-0.25, 0.95, 0.45], rt: [-0.88, 0.1, 0.3], rn: [0.15, 0.1, 1] }],
@@ -7967,7 +7978,7 @@ function syncAthlete0(h, Mo, dt) {
     //  the wiper Federer's asked to point back over his left shoulder while his forearm still pointed at the net (111-139
     //  degrees off it), the wrist hit its stop, and the hand's limits after the strike held it - the racket stood up in
     //  front of his face, then pointed up into the air beside his head. Eased in over 0.43-0.50, out over the way back
-    const D_ = Math.PI / 180, pw = !st.ride || mood ? 0 : swinging ? (!a.prep && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.43) / 0.07))) : 0) : (Mo.retKind === 'fh' && st.rideRet !== false ? 1 - smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.1) / 0.35))) : 0);
+    const D_ = Math.PI / 180, pw = !st.ride || mood ? 0 : swinging ? (!a.prep && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.43) / 0.07))) : 0) : (Mo.retKind === 'fh' && st.rideRet === false ? 1 - smooth(Math.max(0, Math.min(1, (Mo.postT || 0) / 0.25))) : Mo.retKind === 'fh' ? 1 - smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.1) / 0.35))) : 0);
     const tmP = Math.max(tm, 25 * D_ * pw), rmx = st.rideMax || 60, txP = pw > 0.001 ? rmx * D_ + (180 - rmx) * D_ * (1 - pw) : undefined; // (v200: a style's own - Nadal's lasso finishes with the racket level out beside his head and the forearm up, ~85 degrees)
     Mo.rideW = pw;
     cockRacket(Mo, rtW, rnW, tmP, dt, pw > 0.001 || st.gripFace === false ? 0 : fw, txP, pw > 0.001);
@@ -10028,6 +10039,7 @@ dropDot.rotation.x = -Math.PI / 2; dropDot.position.y = 0.0135; dropDot.visible 
 const dropRip = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.6, 56), new THREE.MeshBasicMaterial({ color: DROP_COL, transparent: true, opacity: 0, depthWrite: false }));
 dropRip.rotation.x = -Math.PI / 2; dropRip.position.y = 0.013; dropRip.visible = false; scene.add(dropRip);
 function dropAlert() {
+  return; // (v205: the user asked for the drop-shot marker, toast and hint to go in online play - drop shots are nerfed online instead)
   DROPMK.on = true; DROPMK.sh = sim.S.rally.shots; DROPMK.t = performance.now(); DROPMK.has = false; DROPMK.pT = 0; DROPMK.pf = null; DROPMK.ov = -1;
   toast('Drop shot!');
   if (DROPMK.hints < 2) { DROPMK.hints++; hint('Drop shot! Sprint to the <b>pink ring</b> before it bounces twice'); }
