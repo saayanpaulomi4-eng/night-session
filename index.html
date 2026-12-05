@@ -5403,7 +5403,8 @@ const STYLE_DEFS = {
     // conventional one round the far shoulder on the flat drives and the low balls he lifts
     altW: (kind, by) => kind === 'fh' ? (0.75 - by) / 0.2 : 0, // (v200: the lasso is his usual finish, flat drives too, as in the clip; round the far shoulder on the low balls he lifts)
     altCross: 'main', // (v183: down the line the lasso gives way to the finish round the far shoulder)
-    cock: 18, twCap: 1.6, ride: true, rideMax: 85, altCrossK: 0, // (v201 cock: in the clip his racket runs on nearly in line with the forearm through the take-back, the butt in his palm; held 35 degrees off it, the wrist was bent back and the racket stood out of his fist at an angle)
+    cock: 18, twCap: 1.6, ride: true, rideMax: 85, rideRet: false, altCrossK: 0, // (v203 rideRet: from the lasso over his head the racket was held on the forearm's line into the way back, then let go in one frame - a 40-degree flick)
+    // (v201 cock: in the clip his racket runs on nearly in line with the forearm through the take-back, the butt in his palm; held 35 degrees off it, the wrist was bent back and the racket stood out of his fist at an angle)
     // (v200: in the clip he lassoes down the line too)
     alt: { fh: [
       [0.52, { sy: 0.45, hy: 0.5, airR: 0.08, airL: 0.02, rh: [0.3, 1.26, 0.72], rt: [0.3, 0.5, 0.81], rn: [-0.88, 0.15, 0.45], lh: [-0.3, 1.15, 0.25], rp: [0.6, -0.45, 0.7] }],
@@ -5428,10 +5429,13 @@ const STYLE_DEFS = {
            [0.47, { sy: 0.17, hy: 0.38, airR: 0.05, airL: 0.01, rh: [0.55, 1.06, 0.42], rt: [0.799, 0.449, 0.4], rn: [-0.552, 0.283, 0.785], rp: [0.9, -0.7, 0.3], lh: [-0.26, 1.15, 0.28] }],
            [0.53, { sy: 0.27, hy: 0.44, airR: 0.06, airL: 0.02, rh: [0.48, 1.36, 0.34], rt: [0.351, 0.902, 0.251], rn: [-0.864, 0.208, 0.459], rp: [0.8, -0.5, 0.6], lh: [-0.3, 1.15, 0.25] }],
            [0.6, { sy: 0.35, hy: 0.48, cr: 0.12, airR: 0.05, airL: 0, rh: [0.32, 1.68, 0.18], rt: [0.151, 0.956, -0.252], rn: [-0.862, 0.002, -0.508], rp: [0.6, -0.1, 1] }],
-           [0.7, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.14, 1.88, 0.04], rt: [-0.3, 0.55, -0.78], rn: [-0.453, -0.801, -0.391], rp: [0.3, 0.4, 1] }],
-           [0.8, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [0.22, 1.74, 0], rt: [0.45, 0.5, -0.74], rn: [-0.135, -0.781, -0.61], rp: [0.6, -0.3, 1], lh: [-0.35, 1.18, 0.3] }],
-           [0.9, { sy: 0.32, hy: 0.48, cr: 0.11, rh: [0.28, 1.62, 0], rt: [0.877, 0.05, -0.478], rn: [0.173, -0.961, 0.217], rp: [0.8, -0.6, 0.6], lh: [-0.35, 1.16, 0.3] }],
-           [1, { sy: 0.3, hy: 0.46, cr: 0.11, hlR: 0.3, rh: [0.3, 1.5, 0.06], rt: [0.55, 0.7, -0.455], rn: [0.45, -0.7, 0.55], rp: [0.8, -0.6, 0.6], lh: [-0.35, 1.16, 0.3] }]],
+           // (v203: the lasso goes on up over his head - the hand above it, the racket laid flat across behind his head and
+           //  out past the far shoulder, as in the clip a fifth of a second after contact. It used to come back down to his
+           //  shoulder with the racket hanging beside him: from the game's camera it never went over the shoulder at all)
+           [0.7, { sy: 0.4, hy: 0.5, cr: 0.11, airR: 0, rh: [0.12, 1.9, 0.02], rt: [-0.35, 0.6, -0.72], rn: [-0.462, -0.779, -0.425], rp: [0.5, 0.4, 1] }],
+           [0.8, { sy: 0.38, hy: 0.5, cr: 0.11, rh: [0.04, 1.97, -0.02], rt: [-0.858, 0.101, -0.504], rn: [-0.131, -0.991, 0.0238], rp: [0.6, 0.5, 1], lh: [-0.35, 1.18, 0.3] }],
+           [0.9, { sy: 0.32, hy: 0.48, cr: 0.11, rh: [0.02, 1.93, -0.02], rt: [-0.881, -0.0501, -0.471], rn: [0.0345, -0.999, 0.0417], rp: [0.6, 0.45, 1], lh: [-0.35, 1.16, 0.3] }],
+           [1, { sy: 0.3, hy: 0.46, cr: 0.11, hlR: 0.3, rh: [0.04, 1.88, 0], rt: [-0.821, -0.15, -0.551], rn: [0.155, -0.987, 0.0374], rp: [0.6, 0.4, 1], lh: [-0.35, 1.16, 0.3] }]],
       bh: [[0, { sy: 1.35, hy: 0.8, cr: 0.16, rh: [-0.3, 1.0, -0.25], rt: [-0.1, 0.75, -0.65], rn: [0.35, 0.1, 0.93], lg: 1, gp: 0.14, fL: [-0.33, -0.08], fR: [0.05, 0.22], aL: -0.5, aR: -0.3 }],
            [0.22, { sy: 1.2, hy: 0.7, cr: 0.18, rh: [-0.42, 0.85, -0.15], rt: [-0.3, -0.5, -0.8], rn: [0.3, -0.2, 0.93] }],
            [0.42, { sy: 0.62, hy: 0.4, cr: 0.15, rh: [-0.25, 0.95, 0.45], rt: [-0.88, 0.1, 0.3], rn: [0.15, 0.1, 1] }],
@@ -7950,7 +7954,7 @@ function syncAthlete0(h, Mo, dt) {
     //  the wiper Federer's asked to point back over his left shoulder while his forearm still pointed at the net (111-139
     //  degrees off it), the wrist hit its stop, and the hand's limits after the strike held it - the racket stood up in
     //  front of his face, then pointed up into the air beside his head. Eased in over 0.43-0.50, out over the way back
-    const D_ = Math.PI / 180, pw = !st.ride || mood ? 0 : swinging ? (!a.prep && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.43) / 0.07))) : 0) : (Mo.retKind === 'fh' ? 1 - smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.1) / 0.35))) : 0);
+    const D_ = Math.PI / 180, pw = !st.ride || mood ? 0 : swinging ? (!a.prep && a.kind === 'fh' ? smooth(Math.max(0, Math.min(1, (a.s - 0.43) / 0.07))) : 0) : (Mo.retKind === 'fh' && st.rideRet !== false ? 1 - smooth(Math.max(0, Math.min(1, ((Mo.postT || 0) - 0.1) / 0.35))) : 0);
     const tmP = Math.max(tm, 25 * D_ * pw), rmx = st.rideMax || 60, txP = pw > 0.001 ? rmx * D_ + (180 - rmx) * D_ * (1 - pw) : undefined; // (v200: a style's own - Nadal's lasso finishes with the racket level out beside his head and the forearm up, ~85 degrees)
     Mo.rideW = pw;
     cockRacket(Mo, rtW, rnW, tmP, dt, pw > 0.001 || st.gripFace === false ? 0 : fw, txP, pw > 0.001);
