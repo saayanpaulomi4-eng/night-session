@@ -2544,6 +2544,10 @@ function createSim(H, cfg) {
   // which wing a stroke is played on (1 forehand side, -1 backhand side, 0 neither)
   const wingOf = k => k === 'fh' || k === 'sfh' || k === 'dfh' || k === 'vfh' ? 1 : k === 'bh' || k === 'sbh' || k === 'dbh' || k === 'vbh' ? -1 : 0;
   const tcH0 = h => { const t = timeToCrossExact(h); return isFinite(t) ? t : Infinity; };
+  // (v204) Nadal's and Alcaraz's forward swings set off earlier: in the clips it is about 0.4 s from the top of the take-back
+  //  to contact, the racket dropping well below the ball for a third of a second; started 0.26 s out, the drop flashed by
+  //  in five frames and read as a level sweep at the shoulder
+  const FWD_T = { rafa: 0.38, alc: 0.36 }, fwdT = h => FWD_T[h.prof && h.prof.key] || 0.26;
   function startPrep(a, k) { a.cp = undefined; a.fwd = false; a.boostTo = 0; a.active = true; a.prep = true; a.kind = k; a.s = 0; a.cap = k === 'oh' ? 0.25 : 0; a.rate = k === 'oh' ? 1.4 : 0; a.lat = undefined; a.cross = undefined; }
   function updateAnims(dt) { for (const h of P) animOne(h, dt); }
   function animOne(h, dt) {
@@ -2556,7 +2560,7 @@ function createSim(H, cfg) {
         // the forward swing starts from the ball's timing (about 0.3 s out), not from the button release, so the
         // racket drop, lag and swing get their real duration; the release still decides the timing quality
         const tcH = inc && (h.charging || h.pending) ? tcFor(h) : Infinity;
-        if ((h.charging || h.pending) && inc && a.prep && a.kind !== 'oh' && tcH < 0.26) { a.prep = false; a.fwd = true; a.fwdRate = 0; a.cap = 0.455; a.rate = 2.1; }
+        if ((h.charging || h.pending) && inc && a.prep && a.kind !== 'oh' && tcH < (a.kind === 'fh' ? fwdT(h) : 0.26)) { a.prep = false; a.fwd = true; a.fwdRate = 0; a.cap = 0.455; a.rate = 2.1; }
         else if ((h.charging || h.pending) && inc && a.prep && a.kind === 'oh' && tcH < 0.22) { a.prep = false; a.fwd = true; a.fwdRate = 0; a.cap = 0.455; a.rate = 2.1; }
         else if (h.charging && S.phase !== 'toss' && !a.fwd && !(a.active && !a.prep && a.s > 0.2)) { // (a swing already under way finishes before the next takeback)
           const k = prepKind(h);
@@ -2568,8 +2572,8 @@ function createSim(H, cfg) {
       } else if (inc && h.plan && !h.plan.leave) {
         const tc = h.plan.spot && h.plan.spot.tweener ? tcFor(h) : timeToCross(h) < 1.2 ? timeToCrossExact(h) : Infinity;
         const k = prepKind(h);
-        if (tc < (k === 'oh' ? 0.9 : 0.55) && (!a.active || (a.prep && a.kind !== k && !(wingOf(a.kind) && wingOf(k) && wingOf(a.kind) !== wingOf(k) && tc < 0.4)))) startPrep(a, k);
-        if (tc < (k === 'oh' ? 0.22 : 0.26) && a.prep) { a.prep = false; a.fwd = true; a.fwdRate = 0; a.cap = 0.455; a.rate = 2.1; }
+        if (tc < (k === 'oh' ? 0.9 : k === 'fh' ? 0.29 + fwdT(h) : 0.55) && (!a.active || (a.prep && a.kind !== k && !(wingOf(a.kind) && wingOf(k) && wingOf(a.kind) !== wingOf(k) && tc < 0.4)))) startPrep(a, k);
+        if (tc < (k === 'oh' ? 0.22 : a.kind === 'fh' ? fwdT(h) : 0.26) && a.prep) { a.prep = false; a.fwd = true; a.fwdRate = 0; a.cap = 0.455; a.rate = 2.1; }
       }
       // takeback keeps moving as the ball comes: in the last half second the racket starts into its loop
       // (instead of a frozen pose until the forward swing)
@@ -2580,7 +2584,7 @@ function createSim(H, cfg) {
       //  leaves the loop at the loop's own speed (see buildWarp). It used to ease in and out, to a stop at the back of the
       //  loop just as the forward swing set off, and then the swing's re-timing took the racket back along its path)
       if (a.prep && a.active && inc && a.kind !== 'oh') { const tc = timeToCrossExact(h); if (isFinite(tc)) {
-        const gs = a.kind === 'fh' || a.kind === 'bh', u = Math.max(0, Math.min(1, gs ? (0.75 - tc) / 0.5 : (0.6 - tc) / 0.4));
+        const gs = a.kind === 'fh' || a.kind === 'bh', fT = a.kind === 'fh' ? fwdT(h) : 0.26, u = Math.max(0, Math.min(1, gs ? (0.49 + fT - tc) / 0.5 : (0.6 - tc) / 0.4));
         const want = gs ? loopS(u) : u * 0.09;
         if (want > a.s) { a.s = Math.min(want, a.s + (gs ? 0.6 : 0.6) * dt); a.cap = Math.max(a.cap, a.s); } } }
       // forward swing: pace it so the racket reaches the contact pose exactly when the ball arrives
@@ -5403,7 +5407,7 @@ const STYLE_DEFS = {
     // conventional one round the far shoulder on the flat drives and the low balls he lifts
     altW: (kind, by) => kind === 'fh' ? (0.75 - by) / 0.2 : 0, // (v200: the lasso is his usual finish, flat drives too, as in the clip; round the far shoulder on the low balls he lifts)
     altCross: 'main', // (v183: down the line the lasso gives way to the finish round the far shoulder)
-    cock: 18, twCap: 1.6, ride: true, rideMax: 85, rideRet: false, altCrossK: 0, // (v203 rideRet: from the lasso over his head the racket was held on the forearm's line into the way back, then let go in one frame - a 40-degree flick)
+    cock: 18, twCap: 1.6, ride: true, rideMax: 85, rideRet: false, altCrossK: 0, slotLow: 0.4, // (v203 rideRet: from the lasso over his head the racket was held on the forearm's line into the way back, then let go in one frame - a 40-degree flick)
     // (v201 cock: in the clip his racket runs on nearly in line with the forearm through the take-back, the butt in his palm; held 35 degrees off it, the wrist was bent back and the racket stood out of his fist at an angle)
     // (v200: in the clip he lassoes down the line too)
     alt: { fh: [
@@ -5420,11 +5424,11 @@ const STYLE_DEFS = {
       // (v200: rebuilt from the user's clip of him at the Australian Open, from behind, frame by frame - see the changelog)
       // (v202: in the drop his elbow is up and the forearm hangs, the racket head down behind the hand, as in the clip; with
       //  the elbow pointed down the hand sat above it and the wrist folded right over the racket - a hook from close up)
-      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.08, rh: [0.4, 1.26, -0.24], rt: [0.101, 0.983, 0.152], rn: [0.334, -0.178, 0.926], rp: [0.6, -1, 0.1], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.36, 0.04], fR: [0.44, -0.02], aL: 0.3, aR: 0.6 }],
-           [0.12, { sy: -1.65, rh: [0.44, 1.34, -0.34], rt: [0.151, 0.956, -0.252], rn: [0.807, 0.028, 0.589], rp: [0.7, -1, 0.0], lh: [-0.32, 1.02, 0.5] }],
-           [0.2, { sy: -1.55, hy: -0.8, rh: [0.48, 1.34, -0.4], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.9, 0.1, -0.5], lh: [-0.34, 1.0, 0.48] }],
-           [0.27, { sy: -1.3, hy: -0.62, cr: 0.23, rh: [0.52, 1.18, -0.32], rt: [0.252, -0.855, -0.453], rn: [0.171, -0.421, 0.891], rp: [0.7, 0.7, -0.3], lh: [-0.26, 1.02, 0.44] }],
-           [0.35, { sy: -0.65, hy: -0.1, rh: [0.58, 0.98, -0.04], rt: [0.35, -0.6, -0.72], rn: [0.339, -0.636, 0.693], rp: [0.8, 0.3, -0.3], lh: [-0.1, 1.15, 0.36] }],
+      fh: [[0, { sy: -1.6, hy: -0.9, cr: 0.18, px: 0.2, rh: [0.4, 1.26, -0.24], rt: [0.252, 0.855, -0.453], rn: [0.523, 0.274, 0.807], rp: [0.6, -1, 0.1], lg: 0, lh: [-0.2, 1.1, 0.45], fL: [-0.36, 0.04], fR: [0.44, -0.02], aL: 0.3, aR: 0.6 }],
+           [0.12, { sy: -1.65, px: 0.2, rh: [0.44, 1.34, -0.34], rt: [0.252, 0.756, -0.605], rn: [0.848, 0.129, 0.514], rp: [0.7, -1, 0.0], lh: [-0.32, 1.02, 0.5] }],
+           [0.2, { sy: -1.55, hy: -0.8, px: 0.2, rh: [0.38, 1.3, -0.4], rt: [0.25, -0.3, -0.921], rn: [0.574, -0.72, 0.39], rp: [0.9, 0.1, -0.5], lh: [-0.34, 1.0, 0.48] }],
+           [0.27, { sy: -1.3, hy: -0.62, cr: 0.23, px: 0.16, rh: [0.42, 1.1, -0.36], rt: [0.252, -0.855, -0.453], rn: [0.171, -0.421, 0.891], rp: [0.7, 0.7, -0.3], lh: [-0.26, 1.02, 0.44] }],
+           [0.35, { sy: -0.65, hy: -0.1, px: 0.08, rh: [0.44, 0.92, -0.12], rt: [0.35, -0.6, -0.72], rn: [0.339, -0.636, 0.693], rp: [0.4, -0.5, 0.4], lh: [-0.1, 1.15, 0.36] }],
            [0.42, { sy: 0.05, hy: 0.3, cr: 0.15, px: 0.0, airR: 0.02, rh: [0.5, 0.95, 0.38], rt: [0.966, -0.051, 0.254], rn: [-0.243, 0.157, 0.957], rp: [1, -1, -0.5], lh: [-0.2, 1.15, 0.3] }],
            [0.47, { sy: 0.17, hy: 0.38, airR: 0.05, airL: 0.01, rh: [0.55, 1.06, 0.42], rt: [0.799, 0.449, 0.4], rn: [-0.552, 0.283, 0.785], rp: [0.9, -0.7, 0.3], lh: [-0.26, 1.15, 0.28] }],
            [0.53, { sy: 0.27, hy: 0.44, airR: 0.06, airL: 0.02, rh: [0.48, 1.36, 0.34], rt: [0.351, 0.902, 0.251], rn: [-0.864, 0.208, 0.459], rp: [0.8, -0.5, 0.6], lh: [-0.3, 1.15, 0.25] }],
@@ -5553,7 +5557,7 @@ const STYLE_DEFS = {
   // Explosive and compact: open stance from a low, springy base, a short high takeback, huge hip-shoulder separation
   // and a violent whip with the racket finishing high over the left shoulder, often leaving the ground. Compact,
   // aggressive two-hander finishing high. Light, bouncy feet.
-  alc: { hand: 1, bhOut: 0.04, dropDisguise: true, headLock: 0.3, cock: { fh: 25 }, twCap: 1.6, // (v201: his forehand take-back's racket runs on from the forearm, a little laid back - held 70 degrees off it, the wrist was bent right back like a torch-bearer's)
+  alc: { hand: 1, bhOut: 0.04, dropDisguise: true, headLock: 0.3, slotLow: 0.4, cock: { fh: 25 }, twCap: 1.6, // (v201: his forehand take-back's racket runs on from the forearm, a little laid back - held 70 degrees off it, the wrist was bent right back like a torch-bearer's)
     wrap: { fh: { h: [0.11, 0.13, 0.16], d: [0.05, 0.15, -0.99], rp: [0.4, 0.3, 0.9] } }, // (v200: his finish wraps round his neck - the racket behind his head, pointing straight back; pointed back over the right shoulder it read as a backhand's finish)
     waitUp: { fh: 0.6 }, reach: { fh: { tb: 0.7, ct: 0.97, ex: 0.97 }, bh: { tb: 0.86, ct: 0.94, ex: 0.94 } }, split: 1.15, bounce: 0.034, drive: 0.09,
     ready: { cr: 0.16, sp: 0.15, rh: [0.12, 0.98, 0.37], lg: 1, gp: 0.14, fL: [-0.28, 0.04], fR: [0.28, 0] },
@@ -5577,12 +5581,12 @@ const STYLE_DEFS = {
       //  head up, the elbow down and close in; it tips back behind his head and drops past the hip; contact out to the
       //  side; then the arm wraps round his neck - the hand by the left ear, the elbow up in front, the racket behind his
       //  head - and the head drops behind his shoulders. He stands taller than he did: a moderate knee bend, not a squat)
-      fh: [[0, { sy: -1.25, hy: -0.68, cr: 0.13, px: 0.06, rh: [0.6, 1.16, -0.2], rt: [0.12, 0.95, -0.2], rn: [0.95, -0.1, 0.3], rp: [0.6, -1, -0.3], lg: 0, gp: 0.36, lh: [0.45, 1.22, 0.45], fL: [-0.26, 0.05], fR: [0.28, -0.05], aL: 0.3, aR: 0.6 }],
-           [0.12, { sy: -1.45, hy: -0.76, cr: 0.14, rh: [0.56, 1.22, -0.3], rt: [0.05, 0.95, -0.3], rn: [0.95, -0.1, 0.3], rp: [0.7, -1, -0.4], lh: [0.42, 1.28, 0.42] }],
-           [0.2, { sy: -1.58, hy: -0.78, cr: 0.15, rh: [0.42, 1.27, -0.32], rt: [0.15, 0.55, -0.82], rn: [0.85, -0.5, 0.18], rp: [0.8, -0.9, -0.5], lh: [0.62, 1.28, 0.55] }],
+      fh: [[0, { sy: -1.25, hy: -0.68, cr: 0.13, px: 0.18, rh: [0.6, 1.16, -0.2], rt: [0.15, 0.852, -0.501], rn: [0.967, -0.021, 0.254], rp: [0.6, -1, -0.3], lg: 0, gp: 0.36, lh: [0.45, 1.22, 0.45], fL: [-0.26, 0.05], fR: [0.28, -0.05], aL: 0.3, aR: 0.6 }],
+           [0.12, { sy: -1.45, hy: -0.76, cr: 0.14, rh: [0.56, 1.22, -0.38], rt: [0.15, 0.699, -0.699], rn: [0.979, -0.00402, 0.206], rp: [0.7, -1, -0.4], lh: [0.42, 1.28, 0.42] }],
+           [0.2, { sy: -1.58, hy: -0.78, cr: 0.15, px: 0.2, rh: [0.42, 1.27, -0.32], rt: [0.15, 0.55, -0.82], rn: [0.85, -0.5, 0.18], rp: [0.8, -0.9, -0.5], lh: [0.62, 1.28, 0.55] }],
            [0.26, { sy: -1.45, hy: -0.66, cr: 0.16, rh: [0.44, 1.14, -0.3], rt: [0.25, -0.3, -0.92], rn: [0.4, -0.88, 0.2], rp: [0.9, 0.2, -0.5], lh: [0.66, 1.26, 0.58] }],
-           [0.31, { sy: -1.1, hy: -0.35, cr: 0.16, rh: [0.45, 0.96, -0.18], rt: [0.2, -0.9, -0.38], rn: [0.1, -0.3, 0.95], rp: [0.7, 0.6, -0.3], lh: [0.5, 1.22, 0.55], gp: 0.3 }],
-           [0.36, { sy: -0.5, hy: 0.15, cr: 0.15, rh: [0.5, 0.93, 0.18], rt: [0.45, -0.45, -0.77], rn: [0.2, -0.2, 0.96], rp: [1, -1, -0.5], lh: [0.1, 1.2, 0.44] }],
+           [0.31, { sy: -1.1, hy: -0.35, cr: 0.16, px: 0.14, rh: [0.4, 0.94, -0.24], rt: [0.2, -0.9, -0.38], rn: [0.1, -0.3, 0.95], rp: [0.7, 0.6, -0.3], lh: [0.5, 1.22, 0.55], gp: 0.3 }],
+           [0.36, { sy: -0.5, hy: 0.15, cr: 0.15, px: 0.06, rh: [0.44, 0.9, 0.1], rt: [0.45, -0.45, -0.77], rn: [0.2, -0.2, 0.96], rp: [1, -1, -0.5], lh: [0.1, 1.2, 0.44] }],
            [0.42, { sy: 0.3, hy: 0.55, cr: 0.12, px: 0.0, lift: 0.04, airR: 0.03, rh: [0.42, 1.0, 0.68], rt: [0.94, 0.05, 0.34], rn: [-0.12, 0.05, 1], lh: [-0.24, 1.18, 0.26] }],
            [0.46, { sy: 0.5, hy: 0.62, cr: 0.11, lift: 0.06, airR: 0.06, airL: 0.02, rh: [0.32, 1.1, 0.74], rt: [0.45, 0.8, 0.4], rn: [-0.75, 0.2, 0.62], lh: [-0.3, 1.16, 0.2] }],
            [0.51, { sy: 0.72, hy: 0.7, cr: 0.1, lift: 0.08, airR: 0.08, airL: 0.04, rh: [0.12, 1.3, 0.68], rt: [-0.3, 0.9, 0.3], rn: [-0.6, -0.4, 0.69], lh: [-0.32, 1.15, 0.15] }],
@@ -7478,6 +7482,15 @@ function syncAthlete0(h, Mo, dt) {
       //  was half a metre on top of the swing's own rise: the arm shot straight up overhead (the wrist two metres up on
       //  Nadal's lasso) and then whipped the racket down behind the head to the finish
       let liftH = (du + (vol ? 0 : knees)) * wu;
+      // (v204) Nadal and Alcaraz drop the racket well below the ball and swing up through it (the clips: the head down
+      //  by the knee, the hand by the hip, then up into contact). Lifted toward a chest-high ball from the take-back on,
+      //  their drop never got below the shoulder and the racket swept round level. Here the drop keeps its own depth -
+      //  only as much of the ball's extra height as would put it more than slotLow below the ball - and the rest comes
+      //  in over the swing up into contact
+      if (st.slotLow && !vol && a.kind === 'fh' && (a.prep || a.s <= CONTACT_S) && du > 0) {
+        const kS = a.prep ? 0 : smooth(Math.max(0, Math.min(1, (a.s - 0.3) / (CONTACT_S - 0.3))));
+        liftH = (Math.max(0, du - st.slotLow) * (1 - kS) + du * kS) * Math.max(wu, kS) + knees * wu;
+      }
       const cRh = st.contactRh && st.contactRh[a.kind];
       if (!vol && !a.prep && a.s > CONTACT_S && du > 0 && cRh !== undefined) liftH = Math.min(liftH, Math.max(0, Math.max(T.rh[1], cRh + du + 0.1) - T.rh[1]));
       // (v182) ...but it does go on across at that height. The lift let go within a tenth of the swing, and on a ball
