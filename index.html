@@ -1586,7 +1586,7 @@ function createSim(H, cfg) {
     let q = qualOf(e, [.045 * win, .095 * win, .16 * win]);
     // (v205, online only) a drop shot's PERFECT window is ±25 ms, not ±45: ULTRA ±5 ms (was ±9), MEGA ±1.25 ms (was
     //  ±2.25). GOOD and the rest, and every other shot, are as before
-    if ((cfg.net || cfg.dropTest) && type === 'drop') q = qualOf(e, [.025 * win, .095 * win, .16 * win]);
+    if ((cfg.net || cfg.dropTest) && type === 'drop') q = qualOf(e, [.018 * win, .095 * win, .16 * win]); // (v207: ±18 ms, ULTRA ±3.6, MEGA ±0.9 - a step harder again)
     // Djokovic / Kyrgios: the armed shot is struck MEGA PERFECT whatever the timing
     if (h.megaArmed && !volley && type !== 'smash' && type !== 'drop' && type !== 'lob' && (h.prof.key === 'nole' ? side < 0 : side > 0)) { q = 'mega'; e = 0; h.megaArmed = false; h.megaSpent = true; }
     // Murray: below half stamina every lob is struck MEGA PERFECT
@@ -11123,7 +11123,7 @@ function startMatch(e) {
   if (TUT.on) { cfg.diff = 0; $('pboard').hidden = true; tutBegin(TUT.i); callout('TUTORIAL', 'Learn the controls on the practice court', 'good', 1300); }
   else if (cfg.dropTest) {
     callout('DROP TEST', `Ball machine · online drop-shot rules · ${sim.P[0].prof.name}`, 'good', 1800);
-    hint(isTouch ? 'Drop shot test: tap <b>DROP</b> and let go on the yellow. PERFECT is ±25 ms here, and only a MEGA drop dies by the net' : 'Drop shot test: hold <kbd>R</kbd> and let go on the yellow. PERFECT is ±25 ms here, and only a MEGA drop dies by the net');
+    hint(isTouch ? 'Drop shot test: tap <b>DROP</b> and let go on the yellow. PERFECT is ±18 ms here, and only a MEGA drop dies by the net' : 'Drop shot test: hold <kbd>R</kbd> and let go on the yellow. PERFECT is ±18 ms here, and only a MEGA drop dies by the net');
   }
   else if (practiceMode) {
     callout('PRACTICE', `${sim.P[0].prof.name} · ball machine · ${sim.DIFFS[cfg.diff].name} pace`, 'good', 1300);
