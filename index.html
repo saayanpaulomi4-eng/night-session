@@ -5535,7 +5535,7 @@ const STYLE_DEFS = {
   // Forehand: wrist set early, low racket tip "inverted" (face down) for a long path and big lag, steps onto the
   // front foot so the hips turn side-on and the racket travels through the ball. Backhand: two hands, the racket
   // drops deep into a slot along the left leg before it whips up and through, high finish. Slim and fluid.
-  sin: { hand: 1, headLock: 0.24, cock: { bh: 20 }, wrap: { bh: { h: [-0.15, 0.1, 0.12], d: [0.4, 0.15, -0.9], rp: [0.25, -1, 0.35] } }, wrapS: { fh: 0.66 }, postLin: { fh: 0.35 }, reach: { fh: { tb: 0.76, ct: 0.9, ex: 0.92 }, bh: { tb: 0.8, ct: 0.84, ex: 0.9 } }, split: 1.2, bounce: 0.026, drive: 0.04,
+  sin: { hand: 1, headLock: 0.24, cock: { bh: 20 }, waitUp: { bh: 0.15 }, wrap: { bh: { h: [-0.15, 0.1, 0.12], d: [0.4, 0.15, -0.9], rp: [0.25, -1, 0.35] } }, wrapS: { fh: 0.66 }, postLin: { fh: 0.35 }, reach: { fh: { tb: 0.76, ct: 0.9, ex: 0.92 }, bh: { tb: 0.8, ct: 0.84, ex: 0.9 } }, split: 1.2, bounce: 0.026, drive: 0.04,
     ready: { cr: 0.16, sp: 0.14, rh: [0.12, 0.97, 0.37], lg: 1, gp: 0.14, fL: [-0.27, 0.04], fR: [0.27, 0] },
     keys: {
       // (v209, from the user's AO clip: both hands take the racket up beside his right shoulder, the left hand lets go and points
@@ -5554,15 +5554,15 @@ const STYLE_DEFS = {
            [1, { sy: 1.3, hy: 0.8, cr: 0.1, rh: [-0.26, 1.42, 0.3], rt: [-0.38, -0.25, -0.89], rn: [-0.165, -0.929, 0.331], rp: [0.0, 0.35, 1], lg: 0.4, gp: 0.3, hlR: 0.85 }]],
       // (v209, from the AO clip and the practice video: the take-back low, the racket head down by the knee behind him, the
       //  knees well bent; the finish up behind the right shoulder)
-      bh: [[0, { sy: 1.5, hy: 0.82, cr: 0.24, rh: [-0.38, 0.98, -0.3], rt: [-0.302, 0.302, -0.905], rn: [0.938, 0.262, -0.226], lg: 1, gp: 0.14, fL: [-0.34, -0.04], fR: [0.08, 0.2], aL: -0.6, aR: -0.1 }],
-           [0.14, { sy: 1.54, cr: 0.26, rh: [-0.4, 0.94, -0.32], rt: [-0.251, -0.351, -0.902], rn: [0.911, 0.231, -0.343] }],
-           [0.24, { sy: 1.36, hy: 0.76, cr: 0.28, rh: [-0.36, 0.84, -0.18], rt: [-0.2, -0.55, -0.81], rn: [0.35, -0.25, 0.9] }],
-           [0.33, { sy: 1.06, hy: 0.58, cr: 0.25, rh: [-0.3, 0.88, 0.17], rt: [-0.68, -0.28, -0.68], rn: [0.15, -0.12, 0.98] }],
+      bh: [[0, { sy: 1.5, hy: 0.82, cr: 0.2, rh: [-0.38, 0.98, -0.3], rt: [-0.301, -0.15, -0.942], rn: [0.911, 0.247, -0.33], lg: 1, gp: 0.14, fL: [-0.42, 0.14], fR: [0.18, -0.12], aL: -0.6, aR: -0.1 }],
+           [0.14, { sy: 1.54, cr: 0.22, rh: [-0.4, 0.94, -0.32], rt: [-0.251, -0.351, -0.902], rn: [0.911, 0.231, -0.343] }],
+           [0.24, { sy: 1.36, hy: 0.76, cr: 0.25, rh: [-0.36, 0.84, -0.18], rt: [-0.2, -0.55, -0.81], rn: [0.35, -0.25, 0.9] }],
+           [0.33, { sy: 1.06, hy: 0.58, cr: 0.22, rh: [-0.3, 0.88, 0.17], rt: [-0.68, -0.28, -0.68], rn: [0.15, -0.12, 0.98] }],
            [0.42, { sy: 0.76, hy: 0.42, cr: 0.2, rh: [-0.2, 0.96, 0.5], rt: [-0.9, 0.07, 0.29], rn: [0.12, -0.05, 1] }],
-           [0.53, { sy: 0.36, hy: 0.2, rh: [-0.03, 1.1, 0.78], rt: [-0.74, 0.28, 0.61], rn: [0.6, 0.05, 0.8] }],
-           [0.62, { sy: 0.12, rh: [0.08, 1.27, 0.72], rt: [-0.38, 0.68, 0.63], rn: [0.85, 0.05, 0.52] }],
-           [0.74, { sy: -0.15, hy: -0.08, rh: [0.24, 1.42, 0.56], rt: [0.62, 0.66, 0.42], rn: [0.7, -0.35, -0.6], rp: [0.25, -0.35, 1] }], // (round the right side, not straight up)
-           [1, { sy: -0.58, hy: -0.3, cr: 0.1, rh: [0.40, 1.46, 0.10], rt: [0.32, 0.22, -0.92], rn: [0.92, 0.3, -0.1], rp: [0.25, -0.35, 1], hlL: 0.5 }]],
+           [0.53, { sy: 0.36, hy: 0.2, rh: [-0.04, 1.12, 0.8], rt: [-0.74, 0.28, 0.61], rn: [0.6, 0.05, 0.8] }],
+           [0.62, { sy: 0.12, rh: [0.08, 1.27, 0.76], rt: [-0.38, 0.68, 0.63], rn: [0.85, 0.05, 0.52], airR: 0.12, hlR: 0.6 }],
+           [0.74, { sy: -0.15, hy: -0.08, rh: [0.24, 1.42, 0.56], rt: [0.62, 0.66, 0.42], rn: [0.7, -0.35, -0.6], rp: [0.25, -0.35, 1], airR: 0.2, hlR: 0.9, fR: [0.12, 0.18] }], // (round the right side, not straight up)
+           [1, { sy: -0.58, hy: -0.3, cr: 0.1, rh: [0.40, 1.46, 0.10], rt: [0.32, 0.22, -0.92], rn: [0.92, 0.3, -0.1], rp: [0.25, -0.35, 1], hlL: 0.5, airR: 0, fR: [0.1, 0.24] }]],
       srv: serveKeys({ stance: 1, knee: 0.29, turn: 1.2, arch: 0.36, toss: 2.1, tipBack: 0.25, compact: 1, drop: 0.85, leap: 0.16, land: 0.8, kick: 0.22 }),
       oh: ohKeysFor({ leap: 1.05, fold: 1.0 }), // (v152: their own overhead)
     } },
