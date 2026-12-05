@@ -432,7 +432,7 @@ kbd.wide{min-width:52px}
 .setup .seg{flex-wrap:nowrap}
 .setup .seg button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:15px;white-space:nowrap}
 .go .cta{font-size:24px;padding:13px 18px}
-.modes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .mode{display:grid;gap:1px;justify-items:center;background:rgba(9,15,28,.66);border:1px solid var(--line);border-radius:7px;padding:6px 4px;color:var(--chalk);cursor:pointer;min-width:0}
 .mode b{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .mode small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -471,7 +471,6 @@ kbd.wide{min-width:52px}
   .go{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:8px;padding:14px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--night) 78%,rgba(6,10,19,0))}
   .setup{grid-template-columns:1fr}
   .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #toDropTest{grid-column:1/-1}
   .mode small{display:none}
   .mode{padding:9px 4px}
   .bar{grid-template-columns:86px minmax(0,1fr) 36px}
@@ -492,7 +491,7 @@ kbd.wide{min-width:52px}
   .selbot{grid-template-columns:1fr;grid-template-areas:"setup";padding-top:8px}
   .go{display:grid;grid-template-columns:minmax(150px,.9fr) 3fr;position:fixed;left:0;right:0;bottom:0;z-index:5;gap:8px;padding:10px max(14px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px));background:linear-gradient(0deg,var(--night) 75%,rgba(6,10,19,0))}
   .setup{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .modes{grid-template-columns:repeat(7,minmax(0,1fr))}.mode small{display:none}.mode b{font-size:12px}
+  .modes{grid-template-columns:repeat(6,minmax(0,1fr))}.mode small{display:none}.mode b{font-size:13px}
   .go .cta{font-size:19px;padding:8px}
 }
 
@@ -624,7 +623,6 @@ kbd.wide{min-width:52px}
           <button class="mode" id="toEpics"><b>Epics</b><small>Classic matches</small></button>
           <button class="mode" id="toTut"><b>Tutorial</b><small>Learn to play</small></button>
           <button class="mode" id="toRallies"><b>Rallies</b><small>Saved replays</small></button>
-          <button class="mode" id="toDropTest"><b>Drop test</b><small>Online drop shots</small></button>
         </div>
       </div>
     </footer>
@@ -1584,9 +1582,9 @@ function createSim(H, cfg) {
     const halfV = b.bounces === 1 && b.vy > 0 && b.y < 0.7 && Math.abs(h.pos.z) < 8.5 && b.bz !== undefined && Math.hypot(b.x - b.bx, b.z - b.bz) < 2.2;
     const win = (h.prof.returner && isReturn ? 1.3 : 1) * (volley && type !== 'smash' ? 1.2 : halfV ? 1.1 : 1);
     let q = qualOf(e, [.045 * win, .095 * win, .16 * win]);
-    // (v205, online only) a drop shot's PERFECT window is ±25 ms, not ±45: ULTRA ±5 ms (was ±9), MEGA ±1.25 ms (was
-    //  ±2.25). GOOD and the rest, and every other shot, are as before
-    if ((cfg.net || cfg.dropTest) && type === 'drop') q = qualOf(e, [.018 * win, .095 * win, .16 * win]); // (v207: ±18 ms, ULTRA ±3.6, MEGA ±0.9 - a step harder again)
+    // (v205, online only) a drop shot's PERFECT window is narrower than ±45 (v207: ±18 ms, ULTRA ±3.6 ms (was ±9), MEGA ±0.9 ms
+    //  (was ±2.25)). GOOD and the rest, and every other shot, are as before
+    if (cfg.net && type === 'drop') q = qualOf(e, [.018 * win, .095 * win, .16 * win]); // (v207: ±18 ms, ULTRA ±3.6, MEGA ±0.9 - a step harder again)
     // Djokovic / Kyrgios: the armed shot is struck MEGA PERFECT whatever the timing
     if (h.megaArmed && !volley && type !== 'smash' && type !== 'drop' && type !== 'lob' && (h.prof.key === 'nole' ? side < 0 : side > 0)) { q = 'mega'; e = 0; h.megaArmed = false; h.megaSpent = true; }
     // Murray: below half stamina every lob is struck MEGA PERFECT
@@ -1634,7 +1632,7 @@ function createSim(H, cfg) {
       // (v205, online only) drop shots were too strong against a person: anything short of MEGA keeps a little over half
       //  its touch. It lands deeper (a PERFECT one ~3 m over the net, not ~1.9), floats higher, bounces higher and checks
       //  less, so it can be run down. A MEGA drop is as before. (How likely it is to catch the tape is as before)
-      if ((cfg.net || cfg.dropTest) && q !== 'mega') dQ *= 0.55;
+      if (cfg.net && q !== 'mega') dQ *= 0.55;
       // where it lands: a great drop dies ~1.4 m over the net, a so-so one around the service-box middle, a poor one
       // floats to the service line
       tg = { lx: tg.lx * (0.55 + 0.45 * dQ), d: dNet ? 0.5 : 1.4 + Math.pow(1 - dQ, 1.3) * 3.6 + gauss() * 0.2 * (1.2 - dQ) };
@@ -1759,7 +1757,7 @@ function createSim(H, cfg) {
     let v = solve(b, tx, tz, sp, g, 0, margin, mag);
     if (sure) v = sureIn(h, v, b, tx, tz, sp, g, 0, margin, mag, type === 'drop');
     // a great drop checks and dies; a poor one bounces up and forward, ready to be punished
-    const dEv = volF ? (type === 'slice' || vk === 'block' ? 0.5 : 0.58) : type === 'drop' ? 0.42 + 0.36 * Math.pow(1 - dQ, 1.6) + ((cfg.net || cfg.dropTest) && q !== 'mega' ? 0.12 : 0) : slc ? P0.ev * clamp(1 - 0.035 * k, 0.86, 1.1) : P0.ev + (heavy ? 0.05 : 0), dFh = volF ? 0.78 : type === 'drop' ? 0.2 + 0.46 * Math.pow(1 - dQ, 1.6) : slc ? P0.fh * clamp(1 + 0.012 * k, 0.96, 1.04) : P0.fh;
+    const dEv = volF ? (type === 'slice' || vk === 'block' ? 0.5 : 0.58) : type === 'drop' ? 0.42 + 0.36 * Math.pow(1 - dQ, 1.6) + (cfg.net && q !== 'mega' ? 0.12 : 0) : slc ? P0.ev * clamp(1 - 0.035 * k, 0.86, 1.1) : P0.ev + (heavy ? 0.05 : 0), dFh = volF ? 0.78 : type === 'drop' ? 0.2 + 0.46 * Math.pow(1 - dQ, 1.6) : slc ? P0.fh * clamp(1 + 0.012 * k, 0.96, 1.04) : P0.fh;
     const dSpin = volF ? (type === 'slice' ? -24 : -8) : type === 'drop' ? P0.spin * (0.7 + 0.5 * dQ) : P0.spin * (1 + 0.6 * power) * (heavy ? 1.575 : 1);
     launch(v, g, 0, dEv, dFh, dSpin, mag); kdNow = 1;
     const label = vk === 'block' ? 'Block volley' : vk === 'kill' ? 'Put-away volley' : vk === 'half' ? 'Half volley' : volley && type === 'drop' ? 'Drop volley' : volley && type === 'lob' ? 'Lob volley' : volley && type !== 'smash' ? 'Volley' : aim.pass ? 'Passing shot' : P0.name;
@@ -1903,9 +1901,11 @@ function createSim(H, cfg) {
   // fatigue: full speed when fresh, about 38% slower when completely out of stamina
   const legs = st => 0.62 + 0.38 * Math.pow(clamp(st, 0, 1), 0.7);
   // everyone runs ~5% faster than before; the movement rating then adds (or takes) 7% per 10 points around 88
-  const RUN_BASE = 5.0 * MOVE_K, runTop = h => RUN_BASE * (1 + 0.07 * rk(statFor(h, 'speed')));
+  // (v208) online, everyone moves 4% faster (the user's request); offline play is unchanged
+  const NET_RUN = () => cfg.net ? 1.04 : 1;
+  const RUN_BASE = 5.0 * MOVE_K, runTop = h => RUN_BASE * NET_RUN() * (1 + 0.07 * rk(statFor(h, 'speed')));
   const TWEEN_SPRINT = 1.18;
-  function moveSpeed(h) { return (!h.ai ? runTop(h) : AID(h).speed * (cfg.opp || P.length === 4 ? 1 + 0.04 * rk(h.prof.speed) : 1)) * legs(h.stamina); }
+  function moveSpeed(h) { return (!h.ai ? runTop(h) : AID(h).speed * NET_RUN() * (cfg.opp || P.length === 4 ? 1 + 0.04 * rk(h.prof.speed) : 1)) * legs(h.stamina); }
   // Overhead: a ball dropping through smash height on our side before it bounces, if we can get under it.
   function overheadSpot(h, pts, wasOH) {
     const side = h.side;
@@ -2465,7 +2465,7 @@ function createSim(H, cfg) {
       return;
     }
     if (S.phase === 'toss' && S.srvAth === i) { p.vel.x = p.vel.z = 0; return; }
-    const max = RUN_BASE * 1.095 * (1 + 0.07 * rk(statFor(p, 'speed'))) * legs(p.stamina);
+    const max = RUN_BASE * NET_RUN() * 1.095 * (1 + 0.07 * rk(statFor(p, 'speed'))) * legs(p.stamina);
     const inc = incomingTo(p);
     const ohLocked = p.plan && p.plan.spot && p.plan.spot.overhead && p.plan.spot.t - (S.t - p.planT) < 0.4;
     if (teamInc(p) && p.plan && !ohLocked && S.t - p.planT > 0.1) { const keep = p.plan.readyAt; p.plan = computePlan(p, predict(ball)); p.plan.readyAt = keep; p.planT = S.t; }
@@ -2516,7 +2516,7 @@ function createSim(H, cfg) {
   function aiMove(a, dt) {
     const D = AID(a), dbl = P.length === 4;
     const oppK = cfg.opp || dbl ? 1 + 0.04 * rk(a.prof.speed) : 1;
-    let tx = a.pos.x, tz = a.pos.z, spd = D.speed * oppK, acc = 11 + D.speed * 1.2;
+    let tx = a.pos.x, tz = a.pos.z, spd = D.speed * oppK * NET_RUN(), acc = 11 + D.speed * 1.2;
     if (S.phase === 'rally') {
       if (incomingTo(a)) { if (a.plan && S.t >= a.plan.readyAt) { tx = a.plan.x; tz = a.plan.z; if (a.plan.spot && a.plan.spot.tweener) spd *= TWEEN_SPRINT; } }
       else if (dbl && teamInc(a)) {
@@ -2525,8 +2525,8 @@ function createSim(H, cfg) {
         if (S.t >= (a.plan ? a.plan.readyAt : 0)) { tx = f.x; tz = f.z; }
       }
       else if (S.rally.lastHitter === a.team) {
-        if (dbl) { const f = formSpot(a, clamp(ball.x + ball.vx * 0.6, -5, 5)); tx = f.x; tz = f.z; spd = D.speed * oppK * (a.role === 'net' ? 1 : 0.85); }
-        else { tx = a.recover.x; tz = a.recover.z; spd = D.speed * oppK * (Math.abs(a.recover.z) < 6 ? 1 : 0.8); }
+        if (dbl) { const f = formSpot(a, clamp(ball.x + ball.vx * 0.6, -5, 5)); tx = f.x; tz = f.z; spd = D.speed * oppK * NET_RUN() * (a.role === 'net' ? 1 : 0.85); }
+        else { tx = a.recover.x; tz = a.recover.z; spd = D.speed * oppK * NET_RUN() * (Math.abs(a.recover.z) < 6 ? 1 : 0.8); }
       }
     } else if (S.phase === 'serveReady' || S.phase === 'toss') { tx = a.home.x; tz = a.home.z; }
     else { acc = 10; }
@@ -3603,9 +3603,7 @@ const H = {
     if (NET.live && NET.role === 'host' && idx > 0 && sim.isRemote(idx) && !bD && HD.td !== null && sim.S.btSk !== undefined && HD.td < sim.S.btSk - 1e-4) { HD.q.push({ bt: sim.S.btSk, k: 's', idx, info }); return; }
     const bF = bD || sim.ball;
     rpEvent('strike', { idx, power: info.power, smash: info.smash, volley: info.volley, type: info.type, kmh: info.kmh, label: info.label, serve: !!info.serve, side: info.side, tw: !!info.tweener, q: info.q });
-    if (idx === 0) { const pr = sim.predict(sim.ball); if (pr.fb) { landFlash.position.x = pr.fb.x; landFlash.position.z = pr.fb.z; landFlashT = Math.min(1.1, pr.fb.t + 0.35); }
-      // (v206, drop test) how your drop shot was timed and where it lands
-      if (cfg.dropTest && info.type === 'drop') { const qn = ({ mega: 'MEGA PERFECT', ultra: 'ULTRA PERFECT', perfect: 'PERFECT', good: 'GOOD', ok: 'OK', bad: 'POOR' })[info.q] || ''; const ql = info.qLabel || qn; toast(pr.netHit || !pr.fb ? `Drop · ${ql} · into the net` : `Drop · ${ql} · lands ${Math.abs(pr.fb.z).toFixed(1)} m past the net`); } }
+    if (idx === 0) { const pr = sim.predict(sim.ball); if (pr.fb) { landFlash.position.x = pr.fb.x; landFlash.position.z = pr.fb.z; landFlashT = Math.min(1.1, pr.fb.t + 0.35); } }
     rallyTag();
     hintCount++; if (idx === 0 || hintCount >= 5) hint(null);
     // (v191) the other side's drop shot, online: marked where it lands (after the line above, so its own tip stays up
@@ -10937,12 +10935,8 @@ $('stage').addEventListener('pointerdown', () => { try { window.focus(); } catch
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (playing()) pauseGame(); }, L);
 function blurActive() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 let practiceMode = false, epicMode = null, doublesMode = false;
-// (v206) the ball machine with online play's drop-shot rules, to try them out (each of your drop shots says how it was
-//  timed and where it lands)
-let dropTestMode = false;
-function startDropTest() { TUT.on = false; practiceMode = true; epicMode = null; doublesMode = false; dropTestMode = true; startMatch(); }
-function startPractice() { dropTestMode = false; TUT.on = false; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
-function startEpic(ep) { dropTestMode = false; TUT.on = false; practiceMode = false; epicMode = ep; doublesMode = false; startMatch(); }
+function startPractice() { TUT.on = false; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
+function startEpic(ep) { TUT.on = false; practiceMode = false; epicMode = ep; doublesMode = false; startMatch(); }
 // ---------------- tutorial: a guided run through the controls on the practice court ----------------
 // Each step sets a ball-machine drill and waits for you to do the thing (land the balls, hit the shot); the card
 // top-left says what to press and ticks off progress. Steps can be skipped; the last one is the serve.
@@ -10964,7 +10958,7 @@ function tutLessons() {
     { id: 'serve', drill: 'srv', title: 'Serve', text: `Hold ${hit} to toss the ball and let go at the top of the toss. ${T ? 'The stick' : K('←') + ' ' + K('→')} aims; ${sl} serves a slice. Land two serves in the service box.`, goal: 2, unit: 'serves in' },
   ];
 }
-function startTutorial() { dropTestMode = false; TUT.on = true; TUT.i = 0; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
+function startTutorial() { TUT.on = true; TUT.i = 0; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
 function tutRing(show, x, z) {
   if (!TUT.ring) {
     TUT.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 48), new THREE.MeshBasicMaterial({ color: 0xd9f23e, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -11093,17 +11087,16 @@ $('doubles').addEventListener('click', e => {
   for (const o of D_SLOTS) if (o !== k && settings[o] === p) settings[o] = old;
   settings[k] = p; saveSettings(); AU.ui(); renderDoubles();
 }, L);
-$('dPlay').addEventListener('click', () => { dropTestMode = false; TUT.on = false; practiceMode = false; epicMode = null; doublesMode = true; startMatch(); }, L);
+$('dPlay').addEventListener('click', () => { TUT.on = false; practiceMode = false; epicMode = null; doublesMode = true; startMatch(); }, L);
 function startMatch(e) {
   if (RP.active) rpStop();
   rpReset();
-  if (e && e.currentTarget && e.currentTarget.id === 'play') { practiceMode = false; epicMode = null; doublesMode = false; dropTestMode = false; }
+  if (e && e.currentTarget && e.currentTarget.id === 'play') { practiceMode = false; epicMode = null; doublesMode = false; }
   if (!practiceMode) TUT.on = false;
   if (!TUT.on) $('tut').hidden = true;
   AU.init();
   const ep = epicMode;
   cfg.practice = practiceMode;
-  cfg.dropTest = dropTestMode && practiceMode && !epicMode && !doublesMode && !TUT.on;
   cfg.diff = settings.diff; cfg.len = ep ? (settings.epicLen ? 1 : ep.len) : settings.len; cfg.assist = 1; cfg.player = ep ? ep.you : settings.player; cfg.surface = ep ? ep.surface : settings.surface; cfg.slowmo = settings.slowmo;
   cfg.opp = ep ? ep.opp : null;
   cfg.doubles = doublesMode && !practiceMode && !ep;
@@ -11121,10 +11114,6 @@ function startMatch(e) {
   $('youName').textContent = sim.NAME[0]; $('cpuName').textContent = sim.NAME[1];
   applyMode();
   if (TUT.on) { cfg.diff = 0; $('pboard').hidden = true; tutBegin(TUT.i); callout('TUTORIAL', 'Learn the controls on the practice court', 'good', 1300); }
-  else if (cfg.dropTest) {
-    callout('DROP TEST', `Ball machine · online drop-shot rules · ${sim.P[0].prof.name}`, 'good', 1800);
-    hint(isTouch ? 'Drop shot test: tap <b>DROP</b> and let go on the yellow. PERFECT is ±18 ms here, and only a MEGA drop dies by the net' : 'Drop shot test: hold <kbd>R</kbd> and let go on the yellow. PERFECT is ±18 ms here, and only a MEGA drop dies by the net');
-  }
   else if (practiceMode) {
     callout('PRACTICE', `${sim.P[0].prof.name} · ball machine · ${sim.DIFFS[cfg.diff].name} pace`, 'good', 1300);
     hint(isTouch ? `Ball machine: run to the ball with the stick, hold ${BTN} as it comes, let go on the yellow · pick a drill top left` : `Ball machine: run to the ball with <kbd>WASD</kbd>, hold ${BTN} as it comes, let go on the yellow · drills: <kbd>1</kbd> mixed <kbd>2</kbd> forehand <kbd>3</kbd> backhand <kbd>4</kbd> net`);
@@ -11170,7 +11159,7 @@ function toMenu() {
   if (epicMode && !$('end').hidden) { showEpics(); return; }
   if (doublesMode && !$('end').hidden) { showDoubles(); return; }
   tutStop();
-  epicMode = null; doublesMode = false; dropTestMode = false; cfg.dropTest = false; cfg.doubles = false; cfg.opp = null; setDoublesView(null); applyVenue('default'); applySurface(settings.surface); setOppModel('cpu'); setPlayerModel(settings.player);
+  epicMode = null; doublesMode = false; cfg.doubles = false; cfg.opp = null; setDoublesView(null); applyVenue('default'); applySurface(settings.surface); setOppModel('cpu'); setPlayerModel(settings.player);
   sim.S.phase = 'menu';
   cfg.practice = false; machine.group.visible = false; models[1].root.visible = true; if (models.ump) models.ump.root.visible = true; if (models.staffMesh) models.staffMesh.visible = true; ['pause', 'end'].forEach(id => $(id).hidden = true);
   $('hud').hidden = true; $('touch').hidden = true; $('menu').hidden = false; $('fade').classList.remove('on');
@@ -11183,7 +11172,6 @@ function toggleSound() {
 if (!settings.sound) { settings.sound = 1; toggleSound(); }
 $('play').addEventListener('click', startMatch, L);
 $('practice').addEventListener('click', startPractice, L);
-$('toDropTest').addEventListener('click', startDropTest, L);
 $('drills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || tutOn()) return; blurActive(); sim.setDrill(b.dataset.d); AU.ui(); }, L);
 $('rematch').addEventListener('click', e => { if (cfg.net) { if (NET.role === 'host') netRematch(); } else startMatch(e); }, L);
 $('restart').addEventListener('click', startMatch, L);
@@ -12017,7 +12005,7 @@ function startNetMatch() {
   practiceMode = false; epicMode = null; doublesMode = false; TUT.on = false; $('tut').hidden = true;
   AU.init();
   const host = NET.role === 'host', hc = host ? null : (netPeerOf() || {}).presence || {};
-  cfg.practice = false; cfg.net = true; cfg.dropTest = false; dropTestMode = false; cfg.doubles = false; cfg.diff = 2; cfg.assist = 1; cfg.slowmo = settings.slowmo;
+  cfg.practice = false; cfg.net = true; cfg.doubles = false; cfg.diff = 2; cfg.assist = 1; cfg.slowmo = settings.slowmo;
   cfg.player = settings.player; cfg.netRem = undefined; cfg.lineup = undefined; cfg.cusN = undefined;
   // (v190) doubles online: the host sets out the four players - each person's own, CPU players (all different, none
   // anyone is playing) for the open spots - and each friend sees it from their own end: their own player at the near
