@@ -2506,11 +2506,13 @@ function createSim(H, cfg) {
     S.longest = Math.max(S.longest, S.rally.shots);
     const res = awardPoint(w);
     S.lastResult = res;
+    const chalLoss = !!cfg.chal && w !== 0; // (v216) a lost Challenges point goes straight to "Try again"
+    if (chalLoss) S.deadT = 0.75;
     const big = reason === 'WINNER' || reason === 'ACE' || reason === 'SERVICE WINNER' || res.kind !== 'pt' || S.rally.shots >= 9;
     for (const a of P) { if (a.team === w) { a.cheer = big ? 1.6 : 1.0; a.cheerKind = big ? 'big' : 'small'; a.slump = 0; } else { a.slump = 1.8; a.cheer = 0; } }
     H.pointEnd(w, reason, sub, res, S.rally.shots);
     const pr = res.kind === 'match' ? null : pressure();
-    later(1.05, () => {
+    if (!chalLoss) later(1.05, () => {
       S.pressure = pr; H.board();
       const sub2 = pr ? `${pr.label} · ${NAME[pr.w]}` : res.sub;
       H.call(res.text, sub2, res.kind === 'pt' ? (pr ? 'big' : '') : 'good', res.kind === 'match' ? 2200 : 1300);
@@ -11454,7 +11456,7 @@ function showEnd(w) {
     AU.applause(w === 0 ? 1.2 : 0.5);
     if (sim.S.phase === 'end' && !RP.active && !cfg.chal && hlStart('end')) return;
     if ($('rematch').disabled) $('toMenu').focus(); else $('rematch').focus();
-  }, 1600);
+  }, cfg.chal && w !== 0 ? 200 : 1600); // (v216) a lost Challenges point: about 1 s to the menu instead of 4.3 s
 }
 
 /* ---------------- online 1v1 ---------------- */
