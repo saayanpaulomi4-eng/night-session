@@ -547,8 +547,9 @@ kbd.wide{min-width:52px}
 .hwho span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 .hplay .cta{width:100%;font-size:26px;padding:14px 18px;margin-top:4px}
 .hsum{font-size:14px;text-align:center;color:var(--chalk);opacity:.85}
-.hlink{background:none;border:0;color:var(--optic);font-weight:600;font-size:14px;cursor:pointer;padding:2px 4px;justify-self:center}
-.hlink:hover{text-decoration:underline}
+.hlink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1.5px solid var(--optic);border-radius:6px;color:var(--optic);font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:11px 14px;transition:background .12s,color .12s}
+.hlink span{font-size:22px;line-height:1}
+.hlink:hover,.hlink:focus-visible{background:var(--optic);color:#0b1322;outline:none} /* (v215: a full-width button, not a small link - the user couldn't find it) */
 .hchal{cursor:pointer;border-color:rgba(217,242,62,.38);background:linear-gradient(135deg,rgba(217,242,62,.12),rgba(9,15,28,.92) 58%);transition:border-color .15s}
 .hchal:hover{border-color:var(--optic)}
 .hchal b{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
