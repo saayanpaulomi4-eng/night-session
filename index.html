@@ -607,14 +607,6 @@ kbd.wide{min-width:52px}
 .chbtns{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
 .chbtns .ghost{color:var(--chalk)}
 .chbtns .cta:disabled{opacity:.45;cursor:not-allowed}
-/* (v217) the one-time online message */
-.nerfslate{width:min(540px,100%)}
-.nerfslate h2{font-size:clamp(34px,7vw,50px)}
-.nerfmsg{margin:0;font-size:18px;line-height:1.5;color:var(--chalk);background:rgba(255,255,255,.04);border-left:3px solid var(--optic);border-radius:6px;padding:12px 14px}
-.nerfck{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;line-height:1.35;cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(9,15,28,.5)}
-.nerfck:has(input:checked){border-color:var(--optic)}
-.nerfck input{width:22px;height:22px;accent-color:#d9f23e;flex:none;margin:0;cursor:pointer}
-.nerfslate .cta:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
 @media (max-width:520px){.chgrid{gap:6px}.chgrid button{min-height:46px;font-size:20px}.chgrid button small{display:none}}
 </style>
 
@@ -835,16 +827,6 @@ kbd.wide{min-width:52px}
     <div class="onwait" id="onWait" hidden><div class="oncode" id="onCodeBig">----</div><p id="onWaitTxt">Waiting for your friend to join…</p><div class="onlobby" id="onLobby" hidden></div><div class="btns"><button class="cta" id="onStart" hidden>Start match</button><button class="ghost" id="onCopy">Copy invite</button><button class="ghost" id="onCancel">Cancel</button></div></div>
     <p class="fine">You play as <b id="onYou"></b> (pick your player on the main menu; a random match picks for you). No account needed: anyone with the game's link and your code can join.</p>
     <div class="btns"><button class="ghost" id="onBack">← Back</button></div>
-  </div>
-</div>
-
-<div class="ov" id="nerf" hidden>
-  <div class="slate nerfslate" role="dialog" aria-labelledby="nerfH">
-    <div class="kicker">Before you play online</div>
-    <h2 id="nerfH">Drop shots nerfed</h2>
-    <p class="nerfmsg">I have nerfed dropshots to the ground, hopefully this will make you use your brain instead of sitting behind the baseline spamming drop shots like a fat butt.</p>
-    <label class="nerfck"><input type="checkbox" id="nerfOk"><span>I agree Saayan is better than Ansh at tennis</span></label>
-    <div class="btns"><button class="ghost" id="nerfBack">← Back</button><button class="cta" id="nerfNext" disabled>Next</button></div>
   </div>
 </div>
 
@@ -3204,7 +3186,6 @@ settings.custom = Object.assign({}, settings.custom || {});
 for (const k of CUS_KEYS) { const v = Math.round(+settings.custom[k]); settings.custom[k] = isFinite(v) ? Math.max(0, Math.min(250, v)) : 100; }
 settings.surface = Math.max(0, Math.min(3, +settings.surface || 0));
 settings.chal = Math.max(0, Math.min(25, Math.round(+settings.chal || 0))); // (v214) Challenges cleared
-settings.nerfOk = settings.nerfOk ? 1 : 0; // (v217) the one-time online message has been agreed to
 if (!['lan', 'net', 'relay'].includes(settings.onCx)) settings.onCx = 'net'; // (v193: how online matches connect)
 settings.ball = isFinite(+settings.ball) && settings.ball !== null && settings.ball !== '' ? Math.max(0, Math.min(1, +settings.ball)) : 1; // ball size (0 = v100 size, 1 = largest)
 settings.hitsnd = [0, 1, 2, 3, 4].includes(settings.hitsnd) ? settings.hitsnd : 1;
@@ -10758,7 +10739,7 @@ const joy = { x: 0, z: 0, id: null };
 let spaceHeld = false, sliceHeld = false, lobHeld = false, flatHeld = false, dropHeld = false;
 const SLICEKEYS = { ShiftLeft: 1, ShiftRight: 1 }, LOBKEYS = { KeyE: 1 }, FLATKEYS = { KeyQ: 1, KeyF: 1 }, DROPKEYS = { KeyR: 1 };
 const playing = () => sim && ['serveReady', 'toss', 'rally', 'dead', 'feedWait'].includes(sim.S.phase);
-const overlayOpen = () => !$('menu').hidden || !$('pause').hidden || !$('end').hidden || !$('epics').hidden || !$('doubles').hidden || !$('rallies').hidden || !$('online').hidden || !$('nerf').hidden;
+const overlayOpen = () => !$('menu').hidden || !$('pause').hidden || !$('end').hidden || !$('epics').hidden || !$('doubles').hidden || !$('rallies').hidden || !$('online').hidden;
 function pressHit(ts, key) { AU.init(); if (RP.active) return; if (playing()) { if (NET.live && NET.role === 'guest') netGuestDown(key); else sim.shotDown(ts, key); } }
 function releaseHit(ts, key) { if (!sim) return; if (NET.live && NET.role === 'guest') netGuestUp(key); else sim.shotUp(ts, key); }
 window.addEventListener('keydown', e => {
@@ -12060,15 +12041,8 @@ function netStatus(msg) {
   else el.textContent = 'Host a match and send your friend the code, type the code your friend sent you, or find a random opponent.';
   const ok = netHere(); $('onCreate').disabled = !ok; $('onJoin').disabled = !ok; $('onRandom').disabled = !ok;
 }
-// (v217) the first time anyone opens Online: a message and a box to tick, then never again
-function showNerf() {
-  ['menu', 'end', 'pause', 'epics', 'doubles', 'rallies', 'online'].forEach(id => $(id).hidden = true);
-  $('nerf').hidden = false; $('nerfOk').checked = false; $('nerfNext').disabled = true;
-  setTimeout(() => $('nerfOk').focus({ preventScroll: true }), 0);
-}
 function showOnline() {
-  if (!settings.nerfOk) { showNerf(); return; }
-  ['menu', 'end', 'pause', 'epics', 'doubles', 'rallies', 'nerf'].forEach(id => $(id).hidden = true);
+  ['menu', 'end', 'pause', 'epics', 'doubles', 'rallies'].forEach(id => $(id).hidden = true);
   $('online').hidden = false; $('onPick').hidden = false; $('onWait').hidden = true; netStatus();
   if (netHere()) { mqStart(); mqIdle(); } // (v190: the relay servers connected and measured while you choose)
   renderOnFmt(); renderOnCx();
@@ -13334,10 +13308,6 @@ function netGuestUp(key) {
   netAct('u', k, t);
 }
 $('toOnline').addEventListener('click', () => { AU.ui(); showOnline(); }, L);
-$('nerfOk').addEventListener('change', () => { $('nerfNext').disabled = !$('nerfOk').checked; }, L);
-$('nerfNext').addEventListener('click', () => { if (!$('nerfOk').checked) return; AU.ui(); settings.nerfOk = 1; saveSettings(); showOnline(); }, L);
-$('nerfBack').addEventListener('click', () => { AU.ui(); $('nerf').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
-window.addEventListener('keydown', e => { if (e.code === 'Escape' && !$('nerf').hidden) { e.preventDefault(); e.stopImmediatePropagation(); $('nerfBack').click(); } }, { capture: true, signal: lifetime.signal });
 $('onBack').addEventListener('click', () => { AU.ui(); NET.qGen++; netLeave(); $('online').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
 $('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
 // (v190) the match you host: 1v1, or one of the three kinds of doubles
