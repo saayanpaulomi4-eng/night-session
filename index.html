@@ -4784,7 +4784,7 @@ const VENUES = {
 // colours and hats, no roof yet (it came in 2009), and the evening light of a final that ended at 9:16 pm.
 VENUES.wim = {
   screen: 'CENTRE COURT', wallH: 2.0, dusk: true,
-  court: { inner: 0x4f8f35, outer: 0x4a8632, wear: 0xb39566, dirt: true },
+  court: { inner: 0x4f8f35, outer: 0x4a8632, wear: 0xb39566, noWear: true }, // (v213: all green - the user asked for the worn patches to go)
   post: 0x1d4a2e, chair: [0x1d4a2e, 0x24583a], bench: [0x1d4a2e, 0x1f4a2c, 0x5b2a86],
   staff: { kidA: 0x1c2a4a, kidB: 0x1c2a4a, kidShorts: 0x1c2a4a, judge: 0x22304e, judgeShorts: 0xe6dfcc },
   crowd: { seat: '#2c5a3a', seatDark: '#1f4229', step: '#8e8a80', riser: '#6d695f', hats: 0.16, shirts: ['#f6f4ee', '#f2efe6', '#e9e2cf', '#dfe8f2', '#c9d9ea', '#f1d9d0', '#2f3b55', '#1c2230', '#9aa8ba', '#6b4b8a', '#3f6450', '#c9a14a', '#b7c2cf', '#e6cfc6', '#5a6b84', '#f4f4f0'] },
@@ -4951,6 +4951,7 @@ function applyVenue(k) {
   if (!def && V.court) { innerCourt.material.color.setHex(V.court.inner); outerCourt.material.color.setHex(V.court.outer); wearMat.color.setHex(V.court.wear); }
   // a second-week grass court: worn through to bare earth behind each baseline
   const dirt = !def && V.court && V.court.dirt; wearMat.map = dirt ? getDirtTex() : wearTex; if (dirt) wearMat.opacity = 1; wearMat.needsUpdate = true;
+  wearMat.visible = !(!def && V.court && V.court.noWear); // (v213) no worn patches at all on a venue that asks for none
   // ball kids and line judges in the venue's uniforms
   if (models.staffMesh) models.staffMesh.visible = false;
   if (def) { if (models.staffMesh0) models.staffMesh0.visible = true; }
