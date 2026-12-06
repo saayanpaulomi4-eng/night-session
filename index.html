@@ -994,6 +994,7 @@ function createSim(H, cfg) {
     // rallies deep, getting to a lot with that reach though he isn't quick (v197: movement 90, forehand 90, serve 100); the net is the weak spot
     med:  { key: 'med',  name: 'Medvedev', short: 'MED', hand: 1,  serve: 100, fh: 90, bh: 118, net: 76, speed: 90, slice: 80, drop: 82, flatBh: true, flatFh: true, retDeep: [3.6, 2.2], rallyDeep: 1.2 },
     // your own player: every rating set on the menu (0-250), no special ability
+    ansh: { key: 'ansh', name: 'Ansh',     short: 'ANS', hand: 1,  serve: 1, fh: 1, bh: 1, net: 1, speed: 1, slice: 1, drop: 1 }, // (v219) 1 at everything, no special ability
     cus:  { key: 'cus',  name: 'Custom',   short: 'CUS', hand: 1,  serve: 100, fh: 100, bh: 100, net: 100, speed: 100, slice: 100, drop: 100 },
     cpu:  { key: 'cpu',  name: 'CPU',      short: 'CPU', hand: 1,  serve: 86, fh: 86, bh: 86, net: 84, speed: 88, slice: 86, drop: 84 },
   };
@@ -3179,7 +3180,7 @@ const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo:
 try { Object.assign(settings, JSON.parse(localStorage.getItem('night-session-tennis') || '{}')); } catch (e) {}
 // an in-page copy too, so a restart inside the page (switching graphics) keeps the settings even where storage is blocked
 if (window.__nightSessionSettings) Object.assign(settings, window.__nightSessionSettings);
-if (!['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'cus'].includes(settings.player)) settings.player = 'fed';
+if (!['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'ansh', 'cus'].includes(settings.player)) settings.player = 'fed';
 // the custom player's ratings, each 0-250
 const CUS_KEYS = ['serve', 'fh', 'bh', 'net', 'slice', 'drop', 'speed'];
 settings.custom = Object.assign({}, settings.custom || {});
@@ -6164,7 +6165,7 @@ for (const p of ['nole', 'mur', 'sin', 'alc', 'zve']) {
 // a short firm punch that moves with the step in, met well in front, and the racket held pointing at the target for a
 // beat - so he shares Federer's volleys instead of the generic ones
 STYLE_DEFS.pete.keys.vfh = STYLE_DEFS.fed.keys.vfh; STYLE_DEFS.pete.keys.vbh = STYLE_DEFS.fed.keys.vbh;
-STYLE_DEFS.cus = STYLE_DEFS.cpu; // the custom player plays the tidy all-court style with a two-handed backhand
+STYLE_DEFS.ansh = STYLE_DEFS.cpu; STYLE_DEFS.cus = STYLE_DEFS.cpu; // the custom player plays the tidy all-court style with a two-handed backhand
 for (const k in STYLE_DEFS) for (const kind in STROKES_COMMON) if (!STYLE_DEFS[k].keys[kind]) STYLE_DEFS[k].keys[kind] = STROKES_COMMON[kind];
 // Alcaraz hides his drop shot behind his forehand: the same big, closed-face takeback, and the face only opens up
 // under the ball in the last moment of the swing
@@ -6306,7 +6307,7 @@ function buildSrvWarp(st) {
 // is eased part of the way toward the contact direction: authored at full lag, the head all but stopped there while the
 // hand and hips moved on, then snapped through the last frames. The amounts were picked per stroke (measured tip speed:
 // the head now keeps speeding up into the ball, the lag still reads).
-const LAG_EASE = { fed: [0.12, 0.25], rafa: [0.35, 0], nole: [0.35, 0.25], kyr: [0.4, 0.2], sin: [0.35, 0.25], alc: [0.4, 0.3], waw: [0.4, 0.4], dpo: [0.4, 0.25], zve: [0.4, 0.3], pete: [0.4, 0.4], mur: [0.35, 0.25], fri: [0.4, 0.3], she: [0.4, 0.3], med: [0.4, 0.3], cpu: [0.35, 0], cus: [0.35, 0] };
+const LAG_EASE = { fed: [0.12, 0.25], rafa: [0.35, 0], nole: [0.35, 0.25], kyr: [0.4, 0.2], sin: [0.35, 0.25], alc: [0.4, 0.3], waw: [0.4, 0.4], dpo: [0.4, 0.25], zve: [0.4, 0.3], pete: [0.4, 0.4], mur: [0.35, 0.25], fri: [0.4, 0.3], she: [0.4, 0.3], med: [0.4, 0.3], cpu: [0.35, 0], cus: [0.35, 0], ansh: [0.35, 0] };
 for (const k in STYLES) {
   const st = STYLES[k], E = LAG_EASE[k] || LAG_EASE.cpu;
   ['fh', 'bh'].forEach((kind, j) => {
@@ -8435,6 +8436,9 @@ const LOOKS = {
           build: { arm: 1.0, fore: 1.0, leg: 1.0, chest: 1.0, waist: 0.98, shorts: 0.42, sleeve: 0.44 } },
   kyr:  { face: { nose: 1.04, noseW: 1.1, jaw: 1.08, brow: 1.1, stubble: 0.45, eye: 0x3a2414 }, skin: 0xc9946b, shirt: 0x17191d, shorts: 0x17191d, collar: 0xd8262f, sock: 0xffffff, shoe: 0x17191d, sole: 0xd8262f, hair: 0x15100c, hairStyle: 'crop', headwear: 'capback', cap: 0xf2f2f2, band: 0xd8262f, racket: 0xd8262f, height: 1.043, sleeves: true,
           build: { arm: 1.0, fore: 1.0, leg: 1.0, chest: 1.04, waist: 1.02, shorts: 0.46, sleeve: 0.44 } },
+  // (v219) Ansh: skinny, darkish brown skin, short black hair, a moustache and no other facial hair; a red shirt, navy shorts
+  ansh: { face: { nose: 1.04, noseW: 1.04, jaw: 0.96, chin: 1.0, brow: 1.1, stubble: 0, mous: 1, eye: 0x2a1a10 }, skin: 0x7a4c30, shirt: 0xc8312b, shorts: 0x1b2340, collar: 0xf3f3f0, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1b2340, hair: 0x120d0a, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
+          build: { arm: 0.8, fore: 0.84, leg: 0.86, chest: 0.82, waist: 0.8, shorts: 0.44, sleeve: 0.46 } },
   // Custom: an athletic build, short dark hair, a purple shirt with optic-yellow trim, black shorts
   cus:  { face: { nose: 1.02, jaw: 1.02, brow: 1.05, stubble: 0.2, eye: 0x4a3220 }, skin: 0xd9a77f, shirt: 0x5b34c9, shorts: 0x15171b, collar: 0xd9f23e, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x5b34c9, hair: 0x2a1d15, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
           build: { arm: 1.02, fore: 1.02, leg: 1.02, chest: 1.02, waist: 0.96, shorts: 0.42, sleeve: 0.42 } },
@@ -9263,7 +9267,7 @@ function headGrid(lod) {
 // the painted skin: tone, eyes, brows, lips, nostrils, stubble and the hair on the scalp
 const headTexCache = {};
 function headTexture(look, F, W) {
-  const key = [look.skin, look.hair, F.eye, F.stubble, F.beard ? 1 : 0, look.hairStyle, look.headwear, F.brow, W].join('|');
+  const key = [look.skin, look.hair, F.eye, F.stubble, F.beard ? 1 : 0, F.mous ? 1 : 0, look.hairStyle, look.headwear, F.brow, W].join('|');
   if (headTexCache[key]) return headTexCache[key];
   // the per-pixel skin pass runs at up to 512 wide (it is soft detail) and is scaled up; the features are drawn sharp
   const H = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', W <= 256 ? { willReadFrequently: true } : undefined);
@@ -9271,7 +9275,7 @@ function headTexture(look, F, W) {
   const pg = pc.getContext('2d'), img = pg.createImageData(PW, PH), d = img.data;
   const sk = new THREE.Color(look.skin).convertLinearToSRGB(), hr = new THREE.Color(look.hair).convertLinearToSRGB(); // (pixels are sRGB)
   const lip = [sk.r * 0.9 + 0.03, sk.g * 0.7, sk.b * 0.68];
-  const stub = Math.min(1, F.beard ? 0.9 : F.stubble);
+  const stub = Math.min(1, F.beard ? 0.9 : F.stubble), mous = !!F.mous; // (v219) a moustache on its own
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // the hairline only depends on the angle round the head: work it out once per column (blurred sideways as in hairInfo)
   const colE = new Float32Array(PW * 3), colA = new Float32Array(PW), colS = new Float32Array(PW), colC = new Float32Array(PW);
@@ -9284,7 +9288,7 @@ function headTexture(look, F, W) {
     // per-row terms
     const yCheek = G1(uy, -0.2, 0.12), yNose = G1(uy, -0.27, 0.08), yEar = G1(uy, -0.08, 0.2), yEye = G1(uy, 0.05, 0.09), yUnder = G1(uy, -0.1, 0.035);
     const yNos = G1(uy, -0.345, 0.018), yMouth = G1(uy, -0.532, 0.008), yLow = sstep(-0.6, -0.95, uy), yChin = 0.06 * sstep(-0.75, -0.98, uy);
-    const mouthRow = uy < -0.4 && uy > -0.66, beardRow = stub > 0 && uy < 0.08, foldRow = uy < -0.3 && uy > -0.6, hairRow = uy > -0.95;
+    const mouthRow = uy < -0.4 && uy > -0.66, beardRow = (stub > 0 || mous) && uy < 0.08, foldRow = uy < -0.3 && uy > -0.6, hairRow = uy > -0.95;
     const sinB13 = Math.sin(be * 13) * 3;
     for (let px = 0; px < PW; px++) {
       const ux = colS[px] * cb, uz = colC[px] * cb, ax = Math.abs(ux), front = uz > 0 ? uz : 0;
@@ -9311,7 +9315,13 @@ function headTexture(look, F, W) {
       } else ao -= 0.06 * (1 - front) * yLow * sstep(0.1, -0.3, uz);
       ao *= 1 + (rnd() - 0.5) * 0.035;
       // stubble / beard: speckled hair colour along the jaw, chin and upper lip
-      if (beardRow && uz > -0.35) { const bm = beardMask(ux, uy, uz) * stub * (F.beard ? 0.72 + 0.2 * rnd() : 0.34 + 0.16 * rnd()); r += (hr.r - r) * bm; gg += (hr.g - gg) * bm; b += (hr.b - b) * bm; }
+      if (mous && uy < -0.36 && uy > -0.6 && uz > 0.15) {
+        // a full moustache: wider than the mouth, the top edge curving down toward the corners, tapering to the tips
+        const am = Math.abs(ux), top = -0.405 - 0.085 * sstep(0.04, 0.33, am), bot = -0.505 - 0.04 * sstep(0.12, 0.33, am);
+        const mm = (1 - sstep(0.27, 0.335, am)) * sstep(top + 0.012, top - 0.012, uy) * sstep(bot - 0.01, bot + 0.012, uy) * (0.78 + 0.2 * rnd());
+        r += (hr.r - r) * mm; gg += (hr.g - gg) * mm; b += (hr.b - b) * mm;
+      }
+      if (beardRow && stub > 0 && uz > -0.35) { const bm = beardMask(ux, uy, uz) * stub * (F.beard ? 0.72 + 0.2 * rnd() : 0.34 + 0.16 * rnd()); r += (hr.r - r) * bm; gg += (hr.g - gg) * bm; b += (hr.b - b) * bm; }
       // hair on the scalp (under the shell), with a streaky strand texture
       if (hairRow) {
         const e0 = colE[px * 3], e1 = colE[px * 3 + 1], e2 = colE[px * 3 + 2];
@@ -9761,7 +9771,7 @@ function mhMaterial(look) {
     uSkin: { value: col(look.skin) }, uShirt: { value: col(look.shirt) }, uShorts: { value: col(look.shorts) }, uSock: { value: col(look.sock) },
     uTrim: { value: col(look.collar || look.shirt) }, uHair: { value: col(look.hair || 0x2a1d15) },
     uPrint: { value: look.print || 0 }, uPrintC: { value: col(look.printC === undefined ? 0x111111 : look.printC) },
-    uFace: { value: new THREE.Vector4(Math.min(1, F.stubble * (F.beard ? 1.6 : 1)), F.brow || 1, F.beard ? 1 : 0, 0) },
+    uFace: { value: new THREE.Vector4(Math.min(1, F.stubble * (F.beard ? 1.6 : 1)), F.brow || 1, F.beard ? 1 : 0, F.mous ? 1 : 0) },
     uEyeL: { value: new THREE.Vector3().fromArray(D.H.eyeL) }, uEyeR: { value: new THREE.Vector3().fromArray(D.H.eyeR) },
     uFold: { value: 0.011 },
   };
@@ -9803,6 +9813,13 @@ function mhMaterial(look) {
             float st = vPaint.y * uFace.x * smoothstep(1.612, 1.648, vBind.y);
             skin = mix(skin, skin * vec3(0.7, 0.66, 0.64) + uHair * 0.06, clamp(st * (0.55 + 0.45 * uFace.z), 0.0, 0.8));
             skin = mix(skin, skin * vec3(0.86, 0.6, 0.58), vPaint.z * 0.65);
+            // (v219) a moustache on its own: over the upper lip, under the nose, drooping a little at the corners
+            if (uFace.w > 0.5) {
+              float mx = abs(vBind.x), yTop = 1.6392 - 0.0115 * smoothstep(0.004, 0.031, mx), yBot = 1.6282 - 0.0095 * smoothstep(0.01, 0.031, mx);
+              float ms = smoothstep(0.0325, 0.0285, mx) * smoothstep(yBot - 0.0014, yBot + 0.0008, vBind.y) * smoothstep(yTop + 0.0014, yTop - 0.0010, vBind.y) * step(0.1, vBind.z);
+              ms *= 0.85 + 0.15 * sin(vBind.x * 2400.0 + vBind.y * 900.0);
+              skin = mix(skin, uHair * 0.6 + skin * 0.08, clamp(ms, 0.0, 1.0) * 0.92);
+            }
           }
           vec3 c = skin; mhRough = 0.5;
           float trimN = mk.w;      // collar band
@@ -10855,11 +10872,12 @@ const PLAYER_INFO = {
   she: { tag: 'Left-handed · two-handed backhand', sig: 'The biggest serve in the game (120): a lefty bomb off a compact motion, deep knee bend and a huge jump. An explosive forehand (110) and quick feet (85); the loopy two-hander (85) and the volleys are the weak spots.' },
   fri: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (115) from 1.96 m, then a flat, heavy forehand (105) off an extreme grip and a low, tucked takeback. A solid two-hander (95); the legs are the weak spot (75).' },
   med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
+  ansh: { tag: 'Right-handed · two-handed backhand', sig: 'Rated 1 at everything. No special ability.' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
 };
 const STAT_ROWS = [['serve', 'Serve'], ['fh', 'Forehand'], ['bh', 'Backhand'], ['net', 'Volley'], ['slice', 'Slice'], ['drop', 'Drop shot'], ['speed', 'Movement']];
-const ROSTER = ['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'cus'];
+const ROSTER = ['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'ansh', 'cus'];
 setTimeout(() => prebuildBodies(ROSTER.map(k => LOOKS[k]).concat([LOOKS.cpu])), 600);
 // player select: one player at a time, the live 3D model on the left (framed by the menu camera), his card on the right
 function renderPlayers() {
