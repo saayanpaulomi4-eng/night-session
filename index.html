@@ -5795,12 +5795,13 @@ const STYLE_DEFS = {
            // ...then up and out to the right with the arm straight and the racket in line with it, the right shoulder
            //  rising (tl), the free arm going down and back
            [0.58, { sy: 0.34, hy: 0.2, cr: 0.16, sp: 0.34, tl: 0.08, lift: 0.06, rh: [0.3, 1.5, 0.6], rt: [0.1, 0.8, 0.6], rn: [0.98, -0.06, -0.08], lh: [-0.6, 0.92, -0.5] }],
-           [0.68, { sy: 0.18, hy: 0.1, sp: 0.26, tl: 0.12, lift: 0.06, airL: 0.06, rh: [0.52, 1.7, 0.36], rt: [0.55, 0.75, 0.3], rn: [0.83, -0.52, -0.21], rp: [1, -0.1, 0.3], lh: [-0.62, 0.95, -0.42] }],
-           // both arms spread wide, the racket tipping back behind the shoulder...
-           [0.82, { sy: 0.02, hy: 0.02, sp: 0.16, tl: 0.1, lift: 0.02, airL: 0.04, rh: [0.74, 1.56, 0.12], rt: [0.45, 0.62, -0.64], rn: [0.89, -0.31, 0.32], rp: [1, -0.1, 0.2], lh: [-0.7, 1.1, -0.2] }],
-           // ...and dropping down by his right side before he goes back to the ready position
-           [0.92, { sy: 0.04, hy: 0.04, sp: 0.1, tl: 0.06, lift: 0, airL: 0, rh: [0.66, 1.28, 0.06], rt: [0.5, -0.7, -0.5], rn: [0.85, 0.35, 0.37], rp: [1, -0.3, 0.1], lh: [-0.44, 0.86, 0.02] }],
-           [1, { sy: 0.05, hy: 0.05, cr: 0.11, sp: 0.08, tl: 0.04, rh: [0.55, 1.12, 0.16], rt: [0.5, -0.6, 0.62], rn: [0.86, 0.36, -0.35], rp: [1, -0.4, 0.1], lh: [-0.38, 0.88, 0.12], hlL: 0.6 }]],
+           [0.68, { sy: 0.18, hy: 0.16, sp: 0.26, tl: 0.12, lift: 0.06, airL: 0.06, rh: [0.52, 1.7, 0.36], rt: [0.55, 0.75, 0.3], rn: [0.83, -0.52, -0.21], rp: [1, -0.1, 0.3], lh: [-0.62, 0.95, -0.42] }],
+           // (v223) ...and he HOLDS it: the arm stays up and out with the racket in line, the hips stay with the closed
+           //  stance, the free arm stays back - then it all folds straight back into the ready stance in front of him.
+           //  (v222 spread both arms wide, dropped the racket down by his side and squared the hips over feet still set
+           //  for the shot - the knees caved in: loose and floppy after a good swing)
+           [0.8, { sy: 0.14, hy: 0.18, sp: 0.2, tl: 0.08, lift: 0.02, airL: 0.02, rh: [0.54, 1.68, 0.32], rt: [0.52, 0.78, 0.2], rn: [0.85, -0.52, -0.1], rp: [1, -0.1, 0.3], lh: [-0.6, 0.92, -0.44] }],
+           [1, { sy: 0.12, hy: 0.16, cr: 0.12, sp: 0.12, tl: 0.04, lift: 0, airL: 0, rh: [0.5, 1.62, 0.3], rt: [0.46, 0.84, 0.2], rn: [0.88, -0.46, -0.1], rp: [1, -0.3, 0.2], lh: [-0.52, 0.94, -0.3], hlL: 0.3 }]],
       srv: serveKeys({ stance: 0, knee: 0.22, turn: 1.6, arch: 0.4, toss: 2.15, tipBack: 0.1, drop: 0.85, leap: 0.1, land: 0.7, kick: 0.24 }),
       oh: ohKeysFor({ leap: 1.0, fold: 1.25 }), // (v152: their own overhead)
     } },
