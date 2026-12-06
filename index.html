@@ -529,6 +529,84 @@ kbd.wide{min-width:52px}
   .card{max-height:calc(100vh - var(--goH,66px) - 64px);overflow-y:auto}
   .go{background:var(--night);padding-top:10px}
 }
+
+/* ===== (v214) two clear screens: HOME (your player, one big Play, Challenges, the other modes, each saying what it
+   is) and PLAYER & MATCH (the roster, the ratings card and the match options, with Back and Play) ===== */
+.vtitle{display:none;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:auto;padding-left:16px;border-left:1px solid var(--line);white-space:nowrap}
+.home{display:none}
+.sel{width:100%;box-sizing:border-box}
+.sel[data-view=setup] .go .cta,.sel[data-view=setup] .go .ghost{grid-area:auto!important}
+.sel[data-view=setup] .vtitle{display:block}
+.sel[data-view=home] .plist,.sel[data-view=home] #pcard,.sel[data-view=home] .selbot{display:none!important}
+.sel[data-view=home]{grid-template-columns:minmax(0,1fr) clamp(340px,31vw,430px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "stage home"}
+.sel[data-view=home] .home{grid-area:home;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;align-self:stretch;scrollbar-width:thin;padding:2px}
+.hcard{background:rgba(9,15,28,.9);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:7px;text-align:left;color:var(--chalk);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:inherit;box-sizing:border-box;width:100%}
+.hk{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.hk em{font-style:normal;color:#0b1322;background:var(--optic);border-radius:4px;padding:1px 6px;margin-left:8px;letter-spacing:.1em;font-size:11px;vertical-align:1px}
+.hwho b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(34px,3.4vw,46px);line-height:.95;text-transform:uppercase}
+.hwho span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.hplay .cta{width:100%;font-size:26px;padding:14px 18px;margin-top:4px}
+.hsum{font-size:14px;text-align:center;color:var(--chalk);opacity:.85}
+.hlink{background:none;border:0;color:var(--optic);font-weight:600;font-size:14px;cursor:pointer;padding:2px 4px;justify-self:center}
+.hlink:hover{text-decoration:underline}
+.hchal{cursor:pointer;border-color:rgba(217,242,62,.38);background:linear-gradient(135deg,rgba(217,242,62,.12),rgba(9,15,28,.92) 58%);transition:border-color .15s}
+.hchal:hover{border-color:var(--optic)}
+.hchal b{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.hchal .hd{color:var(--muted);font-size:14px;line-height:1.45}
+.hprog{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
+.hprog i{display:block;height:100%;width:0;background:var(--optic);border-radius:3px}
+.hlev{font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:15px;text-transform:uppercase}
+.hmore{display:grid;gap:8px}
+.hmore .modes{display:grid!important;grid-area:auto!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+.hmore .mode{justify-items:start;text-align:left;padding:9px 11px;border-radius:9px;background:rgba(9,15,28,.88);gap:2px;min-width:0}
+.hmore .mode b,.hmore .mode small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmore .mode b{font-size:17px!important}
+.hmore .mode small{display:block!important;font-size:12px;color:var(--muted)}
+.mode:hover{border-color:rgba(238,242,234,.45)}
+/* player & match: Back and Play side by side where the modes were */
+.sel[data-view=setup] .selbot{grid-template-areas:"setup play"!important;grid-template-columns:minmax(0,1fr) minmax(260px,360px)!important}
+.sel[data-view=setup] .go{display:grid;grid-area:play;grid-template-columns:auto minmax(0,1fr);gap:8px;align-self:stretch}
+.go .ghost{color:var(--chalk);font-size:16px;padding:10px 16px;white-space:nowrap}
+@media (max-width:1180px),(max-height:500px) and (orientation:landscape){.hmore .modes{grid-template-columns:1fr 1fr!important}}
+@media (max-width:1180px) and (min-width:861px){.sel[data-view=setup] .selbot{grid-template-areas:"setup" "play"!important;grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:860px),(orientation:portrait){
+  .sel[data-view=home]{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"top" "stage" "home"}
+  .sel[data-view=home] .stagezone{height:max(220px,34vh)}
+  .sel[data-view=home] .home{overflow:visible}
+  .hmore .modes{grid-template-columns:1fr 1fr!important}
+  .hwho b{font-size:34px}
+  .sel[data-view=setup] .go{grid-template-columns:auto minmax(0,1fr)}
+  .vtitle{font-size:14px;padding-left:10px;letter-spacing:.1em}
+}
+@media (max-width:600px){
+  .sel[data-view=setup] .vtitle{display:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .sel[data-view=home]{height:100%;grid-template-columns:minmax(0,1fr) minmax(300px,.95fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "stage home"}
+  .sel[data-view=home] .stagezone{height:auto}
+  .sel[data-view=home] .home{overflow-y:auto}
+  .hcard{padding:12px 14px}.hplay .cta{font-size:21px;padding:11px}.hwho b{font-size:30px}
+}
+/* the Challenges screen */
+.chalslate{width:min(760px,100%)}
+.chgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.chgrid button{display:grid;place-items:center;align-content:center;gap:1px;min-height:58px;background:rgba(9,15,28,.7);border:1px solid var(--line);border-radius:9px;color:var(--chalk);font-family:var(--display);font-weight:800;font-size:24px;line-height:1;cursor:pointer;transition:border-color .12s,background .12s}
+.chgrid button small{font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chgrid button:hover{border-color:rgba(238,242,234,.5)}
+.chgrid button.done{border-color:rgba(217,242,62,.5);color:var(--optic)}
+.chgrid button.next{background:rgba(217,242,62,.16);border-color:var(--optic)}
+.chgrid button.next small{color:var(--optic)}
+.chgrid button.lock{opacity:.4;cursor:not-allowed}
+.chgrid button[aria-selected=true]{box-shadow:0 0 0 2px var(--chalk) inset}
+.chinfo{display:grid;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.chinfo h3{margin:0;font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.02em}
+.chinfo p{margin:0;color:var(--muted);font-size:14px}
+.chinfo .st{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.chinfo .st b{color:var(--chalk);font-variant-numeric:tabular-nums}
+.chbtns{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.chbtns .ghost{color:var(--chalk)}
+.chbtns .cta:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:520px){.chgrid{gap:6px}.chgrid button{min-height:46px;font-size:20px}.chgrid button small{display:none}}
 </style>
 
 <div id="stage"></div>
@@ -588,9 +666,10 @@ kbd.wide{min-width:52px}
 </div>
 
 <div class="ov" id="menu">
-  <div class="sel">
+  <div class="sel" id="menuSel" data-view="home">
     <header class="seltop">
       <div class="brand">Night <em>Session</em></div>
+      <div class="vtitle" id="setupTitle">Player &amp; match</div>
       <button class="topbtn" id="setOpen" type="button" aria-haspopup="dialog" aria-controls="setDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>
     </header>
     <nav class="plist" aria-label="Players">
@@ -601,6 +680,34 @@ kbd.wide{min-width:52px}
       <div class="ghost-name" id="ghostName" aria-hidden="true">Federer</div>
       <button class="nav nl" id="pPrev" aria-label="Previous player"><svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4-6-6 6-6z"/></svg></button>
       <button class="nav nr" id="pNext" aria-label="Next player"><svg viewBox="0 0 24 24"><path d="M8.6 19.4 16 12 8.6 4.6 7.2 6l6 6-6 6z"/></svg></button>
+    </section>
+    <!-- (v214) the home screen: who you are, one big Play, Challenges, and the other modes, each saying what it is -->
+    <section class="home" id="homePanel" aria-label="Main menu">
+      <div class="hcard hplay">
+        <div class="hk">Your player</div>
+        <div class="hwho"><b id="hName">Federer</b><span id="hTag"></span></div>
+        <button class="cta" id="play">Play match</button>
+        <div class="hsum" id="hSum"></div>
+        <button class="hlink" id="toSetup" type="button">Change player or match settings <span aria-hidden="true">›</span></button>
+      </div>
+      <button class="hcard hchal" id="toChal" type="button">
+        <span class="hk">Challenges <em>New</em></span>
+        <b>Win one point off the CPU</b>
+        <span class="hd">The CPU serves. Win the point to open the next level. 25 levels, each one harder.</span>
+        <span class="hprog" aria-hidden="true"><i id="chalBar"></i></span>
+        <span class="hlev" id="chalLev">Level 1 of 25</span>
+      </button>
+      <div class="hmore">
+        <div class="hk">More ways to play</div>
+        <div class="modes" role="group" aria-label="Other modes">
+          <button class="mode" id="toOnline"><b>Online</b><small>Play a friend</small></button>
+          <button class="mode" id="practice"><b>Practice</b><small>Ball machine</small></button>
+          <button class="mode" id="toDoubles"><b>Doubles</b><small>2 v 2</small></button>
+          <button class="mode" id="toEpics"><b>Epics</b><small>Classic finals</small></button>
+          <button class="mode" id="toTut"><b>Tutorial</b><small>Learn to play</small></button>
+          <button class="mode" id="toRallies"><b>Rallies</b><small>Saved replays</small></button>
+        </div>
+      </div>
     </section>
     <aside class="card" id="pcard" aria-live="polite">
       <div class="who"><div class="count" id="pCount">1 of 10</div><h2 id="pName">Federer</h2><div class="hand" id="pTag"></div></div>
@@ -615,15 +722,8 @@ kbd.wide{min-width:52px}
         <div class="opt"><span>Court</span><div class="seg" data-k="surface"><button data-v="0">Hard</button><button data-v="1">Indoor</button><button data-v="2">Clay</button><button data-v="3">Grass</button></div></div>
       </div>
       <div class="go">
-        <button class="cta" id="play">Play match</button>
-        <div class="modes" role="group" aria-label="Other modes">
-          <button class="mode" id="practice"><b>Practice</b><small>Ball machine</small></button>
-          <button class="mode" id="toDoubles"><b>Doubles</b><small>2 v 2</small></button>
-          <button class="mode" id="toOnline"><b>Online</b><small>1 v 1</small></button>
-          <button class="mode" id="toEpics"><b>Epics</b><small>Classic matches</small></button>
-          <button class="mode" id="toTut"><b>Tutorial</b><small>Learn to play</small></button>
-          <button class="mode" id="toRallies"><b>Rallies</b><small>Saved replays</small></button>
-        </div>
+        <button class="ghost" id="setupBack" type="button"><span aria-hidden="true">‹</span> Back</button>
+        <button class="cta" id="play2" type="button">Play match</button>
       </div>
     </footer>
     <div class="drawer" id="setDrawer" role="dialog" aria-modal="true" aria-label="Settings" hidden>
@@ -657,6 +757,16 @@ kbd.wide{min-width:52px}
   </div>
 </div>
 
+<!-- (v214) Challenges: 25 levels, one point each, the CPU serving -->
+<div class="ov" id="chal" hidden>
+  <div class="slate menu chalslate">
+    <div class="mtop"><h1>Chal<em>lenges</em></h1><div class="kicker" id="chalKick">0 of 25 cleared</div></div>
+    <p class="lede">One point. The CPU serves, you return. Win the point and the next level opens. Every level the CPU serves bigger, hits harder and plays smarter.</p>
+    <div class="chgrid" id="chalGrid" role="listbox" aria-label="Levels"></div>
+    <div class="chinfo" id="chalInfo" aria-live="polite"></div>
+    <div class="chbtns"><button class="ghost" id="chalBack" type="button"><span aria-hidden="true">‹</span> Back</button><button class="cta" id="chalGo" type="button">Play level 1</button></div>
+  </div>
+</div>
 <div class="ov" id="epics" hidden>
   <div class="slate menu">
     <div class="mtop"><h1>Tennis <em>Epics</em></h1><div class="kicker">Chapter 2 · Rewrite the classics</div></div>
@@ -815,8 +925,29 @@ function createSim(H, cfg) {
     fed: { net: 1.5, attack: 1.25, drop: 1.2, lob: 0.8 },          // all-court: comes forward, takes time away
     rafa: { net: 0.55, attack: 1.1, lob: 1.35, pass: 1.15, drop: 0.8 }, // the great defender: runs everything down, passes and lobs
   };
+  // (v214) Challenges: 25 levels, each one point with the CPU serving. A level's CPU plays somewhere on the Easy ->
+  //  Insane curve and, at the top, a step beyond Insane: quicker to the ball and to react, tighter timing, fewer
+  //  errors, more attacking, better at reading the court and finding the pass and the lob (CHAL_AT: level -> place on
+  //  the curve). Its ratings climb with the level too (chalStats).
+  const CHAL_N = 25, CHAL_AT = [[1, 0], [6, 1], [12, 2], [19, 3], [25, 4]];
+  const CHAL_TOP = { name: 'Beyond', speed: 7.4 * MOVE_K, react: 0.05, tStd: 0.021, errP: 0.007, heat: 190, attack: 0.84, pow: 0.98, sPow: 0.97, sStd: 0.027, judge: 0.995, net: 0.58, drop: 0.15, aim: 1.0, pass: 0.96, lob: 0.33 };
+  const chalCache = {};
+  function chalDiff(L) {
+    L = Math.max(1, Math.min(CHAL_N, Math.round(L)));
+    if (chalCache[L]) return chalCache[L];
+    let x = 0; for (let i = 1; i < CHAL_AT.length; i++) { const [l0, x0] = CHAL_AT[i - 1], [l1, x1] = CHAL_AT[i]; if (L <= l1) { x = x0 + (x1 - x0) * (L - l0) / (l1 - l0); break; } }
+    const A = [...DIFFS, CHAL_TOP], i0 = Math.min(3, Math.floor(x)), f = x - i0, a = A[i0], b = A[i0 + 1], d = { name: 'Level ' + L, chalX: x };
+    for (const k in a) if (typeof a[k] === 'number') d[k] = a[k] + (b[k] - a[k]) * f;
+    return (chalCache[L] = d);
+  }
+  // the level's CPU ratings: from a club player's (level 1: serve 72, forehand 74) to past anyone's (level 25: 140, 138)
+  function chalStats(L) {
+    const t = (Math.max(1, Math.min(CHAL_N, L)) - 1) / (CHAL_N - 1), r = (a, b) => Math.round(a + (b - a) * t);
+    return { serve: r(72, 140), fh: r(74, 138), bh: r(72, 132), net: r(66, 124), slice: r(70, 126), drop: r(66, 120), speed: r(84, 118) };
+  }
   let aiCache = null;
   function AID(h) {
+    if (cfg.chal && h && h.team === 1) return chalDiff(cfg.chal);
     // doubles: your partner plays a level above the CPU difficulty (up to Hard), so they pull their weight
     // (at Insane your partner is Insane too; Hard and below are unchanged)
     if (h && h.ai && h.team === 0) return DIFFS[cfg.diff === 3 ? 3 : Math.min(2, (cfg.diff || 0) + 1)];
@@ -1206,6 +1337,8 @@ function createSim(H, cfg) {
   }
   function awardPoint(w) {
     S.stats[w].pts++;
+    // (v214) a challenge is a single point
+    if (cfg.chal) { S.score.matchOver = true; S.score.winner = w; return { kind: 'match', text: w === 0 ? 'LEVEL CLEARED' : 'POINT LOST', sub: w === 0 ? `Level ${cfg.chal} of ${CHAL_N}` : `Level ${cfg.chal} · try again` }; }
     const r = applyPoint(S.score, w);
     return r.kind === 'pt' ? pointCall() : r;
   }
@@ -2931,6 +3064,8 @@ function createSim(H, cfg) {
     S.hold = null; S.input2.x = S.input2.z = S.aim2.x = S.aim2.z = 0; S.inN = {}; S.aimN = {}; S.remMoves = {}; S.netHoldN = {}; S.lsN = {};
     // the CPU's own ratings scale with difficulty
     { const r = [80, 89, 100, 110][cfg.diff] || 88; P[1].prof = Object.assign({}, PROFILES.cpu, { serve: r, fh: r, bh: r, net: r - 2, speed: 88, slice: r, drop: r - 2 }); }
+    // (v214) a challenge: the level's ratings, and the CPU serves the one point
+    if (cfg.chal) { P[1].prof = Object.assign({}, PROFILES.cpu, chalStats(cfg.chal)); S.score.gameServer = 1; }
     // an epic: the CPU IS the real opponent (their ratings, hand and style); the difficulty still sets how sharp it plays
     if (cfg.opp && PROFILES[cfg.opp]) { const o = PROFILES[cfg.opp], t = [-12, -5, 0, 8][cfg.diff] || 0; P[1].prof = Object.assign({}, o); for (const k of ['serve', 'fh', 'bh', 'net', 'slice', 'drop']) P[1].prof[k] = o[k] + t; }
     // online: the friend's own custom ratings, if they built a custom player
@@ -2962,7 +3097,7 @@ function createSim(H, cfg) {
   }
 
   return {
-    S, P, P4, ball, cfg, DIFFS, LENS, NAME, SHOT, SERVE, R, PROFILES, SURFACES, ABILITY, abilityActive, statFor,
+    S, P, P4, ball, cfg, DIFFS, LENS, NAME, SHOT, SERVE, R, PROFILES, SURFACES, ABILITY, abilityActive, statFor, CHAL_N, chalDiff, chalStats,
     _dbg: { computePlan, doStrike, doServe, afterStrike, onEvent },
     newMatch, setDrill, MACHINE, DRILLS, update, shotDown, shotUp, chargeInfo, timeToCrossExact, crossPointExact, aimPreview, predict, timeToCross, incomingTo, teamInc,
     setInput(x, z, ax, az) { S.input.x = x; S.input.z = z; S.aim.x = ax === undefined ? x : ax; S.aim.z = az === undefined ? z : az; },
@@ -3047,6 +3182,7 @@ const CUS_KEYS = ['serve', 'fh', 'bh', 'net', 'slice', 'drop', 'speed'];
 settings.custom = Object.assign({}, settings.custom || {});
 for (const k of CUS_KEYS) { const v = Math.round(+settings.custom[k]); settings.custom[k] = isFinite(v) ? Math.max(0, Math.min(250, v)) : 100; }
 settings.surface = Math.max(0, Math.min(3, +settings.surface || 0));
+settings.chal = Math.max(0, Math.min(25, Math.round(+settings.chal || 0))); // (v214) Challenges cleared
 if (!['lan', 'net', 'relay'].includes(settings.onCx)) settings.onCx = 'net'; // (v193: how online matches connect)
 settings.ball = isFinite(+settings.ball) && settings.ball !== null && settings.ball !== '' ? Math.max(0, Math.min(1, +settings.ball)) : 1; // ball size (0 = v100 size, 1 = largest)
 settings.hitsnd = [0, 1, 2, 3, 4].includes(settings.hitsnd) ? settings.hitsnd : 1;
@@ -10724,6 +10860,7 @@ const ROSTER = ['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve',
 setTimeout(() => prebuildBodies(ROSTER.map(k => LOOKS[k]).concat([LOOKS.cpu])), 600);
 // player select: one player at a time, the live 3D model on the left (framed by the menu camera), his card on the right
 function renderPlayers() {
+  setTimeout(homeSync, 0); // (v214: the home screen shows the same player)
   const P = sim.PROFILES, key = settings.player, p = P[key], info = PLAYER_INFO[key], i = ROSTER.indexOf(key), cus = key === 'cus';
   const best = {}; for (const [k] of STAT_ROWS) best[k] = Math.max(...ROSTER.filter(q => q !== 'cus').map(q => P[q][k]));
   $('pName').textContent = p.name; $('ghostName').textContent = p.name;
@@ -10888,6 +11025,69 @@ document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e
   if (seg.dataset.k === 'gfx' && settings.gfx !== GFX) setTimeout(() => nightSessionBoot(), 60);
 }, L));
 syncSegs();
+/* ---------------- (v214) the home screen and the player & match screen ---------------- */
+const LEN_NAMES = ['Quick match', 'One set', 'Best of 3'], SURF_NAMES = ['Hard court', 'Indoor court', 'Clay court', 'Grass court'], TIER_NAMES = ['Easy', 'Medium', 'Hard', 'Insane', 'Beyond Insane'];
+function homeSync() {
+  if (!sim || !sim.PROFILES) return;
+  const p = sim.PROFILES[settings.player]; if (!p) return;
+  $('hName').textContent = p.name; $('hTag').textContent = $('pTag').textContent || (p.hand < 0 ? 'Left-handed' : 'Right-handed');
+  $('hSum').textContent = `vs CPU · ${sim.DIFFS[settings.diff] ? sim.DIFFS[settings.diff].name : 'Medium'} · ${LEN_NAMES[settings.len] || 'Quick match'} · ${SURF_NAMES[settings.surface] || 'Hard court'}`;
+  const N = sim.CHAL_N, c = Math.min(N, settings.chal || 0);
+  $('chalBar').style.width = (100 * c / N).toFixed(1) + '%';
+  $('chalLev').textContent = c >= N ? `All ${N} levels cleared` : c ? `${c} cleared · next: level ${c + 1} of ${N}` : `Start at level 1 of ${N}`;
+}
+function setMenuView(v) {
+  $('menuSel').dataset.view = v; homeSync(); menuRowH(); setTimeout(menuRowH, 30);
+  $('menu').scrollTop = 0;
+  setTimeout(() => { const f = v === 'setup' ? $('roster').querySelector('[aria-selected="true"]') : $('play'); if (f) f.focus({ preventScroll: true }); }, 0);
+}
+$('toSetup').addEventListener('click', () => { AU.ui(); setMenuView('setup'); }, L);
+$('setupBack').addEventListener('click', () => { AU.ui(); setMenuView('home'); }, L);
+$('play2').addEventListener('click', () => $('play').click(), L);
+window.addEventListener('keydown', e => { if (e.code === 'Escape' && !$('menu').hidden && $('setDrawer').hidden && $('menuSel').dataset.view === 'setup') { e.preventDefault(); setMenuView('home'); } }, L);
+homeSync();
+
+/* ---------------- (v214) Challenges ---------------- */
+// 25 levels, one point each: the CPU serves, and winning the point opens the next level (settings.chal = levels
+// cleared). The sim sets each level's CPU (sim.chalDiff, sim.chalStats).
+let chalMode = false, chalLevel = 1, chalSel = 1, chalWon = false;
+const chalOpen = () => Math.min(sim.CHAL_N, (settings.chal || 0) + 1);
+function renderChal() {
+  const N = sim.CHAL_N, c = Math.min(N, settings.chal || 0), open = chalOpen();
+  $('chalKick').textContent = c >= N ? `All ${N} cleared` : `${c} of ${N} cleared`;
+  let h = '';
+  for (let L = 1; L <= N; L++) {
+    const done = L <= c, lock = L > open, nx = L === open && !done;
+    h += `<button type="button" role="option" data-l="${L}" class="${done ? 'done' : ''}${lock ? ' lock' : ''}${nx ? ' next' : ''}" aria-selected="${L === chalSel}"${lock ? ' aria-disabled="true"' : ''} title="Level ${L}${done ? ' · cleared' : lock ? ' · locked' : ''}">${L}<small>${done ? 'Cleared' : lock ? 'Locked' : 'Next'}</small></button>`;
+  }
+  $('chalGrid').innerHTML = h;
+  const d = sim.chalDiff(chalSel), st = sim.chalStats(chalSel), lock = chalSel > open;
+  $('chalInfo').innerHTML = `<h3>Level ${chalSel}${chalSel <= c ? ' · cleared' : ''}</h3>`
+    + `<p>${lock ? `Clear level ${chalSel - 1} to unlock it.` : `The CPU plays like ${TIER_NAMES[Math.round(d.chalX)]}${chalSel === N ? ', the hardest it gets' : ''}. You play as ${sim.PROFILES[settings.player].name} on a ${(SURF_NAMES[settings.surface] || 'hard court').toLowerCase()}.`}</p>`
+    + `<div class="st"><span>CPU serve <b>${st.serve}</b></span><span>Forehand <b>${st.fh}</b></span><span>Backhand <b>${st.bh}</b></span><span>Movement <b>${st.speed}</b></span></div>`;
+  $('chalGo').textContent = lock ? 'Locked' : `Play level ${chalSel}`; $('chalGo').disabled = lock;
+}
+function showChal() {
+  ['menu', 'end', 'pause', 'epics', 'doubles'].forEach(id => $(id).hidden = true);
+  $('hud').hidden = true; $('touch').hidden = true; $('fade').classList.remove('on');
+  sim.S.phase = 'menu'; cfg.practice = false; cfg.doubles = false; cfg.chal = 0; doublesMode = false; setDoublesView(null); machine.group.visible = false; models[1].root.visible = true; if (models.ump) models.ump.root.visible = true;
+  applyVenue('default'); applySurface(settings.surface); setOppModel('cpu'); setPlayerModel(settings.player);
+  chalMode = true; chalSel = Math.max(1, Math.min(chalSel || 1, sim.CHAL_N));
+  $('chal').hidden = false; renderChal();
+  setTimeout(() => $(chalSel <= chalOpen() ? 'chalGo' : 'chalBack').focus(), 0);
+}
+function startChal(Lv) { chalWon = false; chalLevel = Lv; chalSel = Lv; chalMode = true; TUT.on = false; practiceMode = false; epicMode = null; doublesMode = false; $('chal').hidden = true; startMatch(); }
+$('toChal').addEventListener('click', () => { AU.ui(); chalSel = chalOpen(); showChal(); }, L);
+$('chalBack').addEventListener('click', () => { AU.ui(); chalMode = false; $('chal').hidden = true; $('menu').hidden = false; setMenuView('home'); }, L);
+$('chalGo').addEventListener('click', () => { if (chalSel <= chalOpen()) { AU.ui(); startChal(chalSel); } }, L);
+$('chalGrid').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; AU.ui(); chalSel = +b.dataset.l; renderChal(); const nb = $('chalGrid').querySelector(`[data-l="${chalSel}"]`); if (nb) nb.focus(); }, L);
+$('chalGrid').addEventListener('dblclick', e => { const b = e.target.closest('button[data-l]'); if (b && +b.dataset.l <= chalOpen()) startChal(+b.dataset.l); }, L);
+window.addEventListener('keydown', e => {
+  if ($('chal').hidden) return;
+  if (e.code === 'Escape') { e.preventDefault(); $('chalBack').click(); return; }
+  const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.code]; if (!mv) return;
+  e.preventDefault(); chalSel = Math.max(1, Math.min(sim.CHAL_N, chalSel + mv)); AU.ui(); renderChal(); const nb = $('chalGrid').querySelector(`[data-l="${chalSel}"]`); if (nb) nb.focus();
+}, L);
 // ball size: every slider (menu and pause screen) shows and sets the same value, live
 function syncBallSize() { for (const r of document.querySelectorAll('.ballSize')) r.value = Math.round(settings.ball * 100); for (const b of document.querySelectorAll('.ballPct')) b.textContent = Math.round(settings.ball * 100) + '%'; }
 for (const r of document.querySelectorAll('.ballSize')) {
@@ -10943,8 +11143,8 @@ $('stage').addEventListener('pointerdown', () => { try { window.focus(); } catch
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (playing()) pauseGame(); }, L);
 function blurActive() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 let practiceMode = false, epicMode = null, doublesMode = false;
-function startPractice() { TUT.on = false; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
-function startEpic(ep) { TUT.on = false; practiceMode = false; epicMode = ep; doublesMode = false; startMatch(); }
+function startPractice() { chalMode = false; TUT.on = false; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
+function startEpic(ep) { chalMode = false; TUT.on = false; practiceMode = false; epicMode = ep; doublesMode = false; startMatch(); }
 // ---------------- tutorial: a guided run through the controls on the practice court ----------------
 // Each step sets a ball-machine drill and waits for you to do the thing (land the balls, hit the shot); the card
 // top-left says what to press and ticks off progress. Steps can be skipped; the last one is the serve.
@@ -10966,7 +11166,7 @@ function tutLessons() {
     { id: 'serve', drill: 'srv', title: 'Serve', text: `Hold ${hit} to toss the ball and let go at the top of the toss. ${T ? 'The stick' : K('←') + ' ' + K('→')} aims; ${sl} serves a slice. Land two serves in the service box.`, goal: 2, unit: 'serves in' },
   ];
 }
-function startTutorial() { TUT.on = true; TUT.i = 0; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
+function startTutorial() { chalMode = false; TUT.on = true; TUT.i = 0; practiceMode = true; epicMode = null; doublesMode = false; startMatch(); }
 function tutRing(show, x, z) {
   if (!TUT.ring) {
     TUT.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 48), new THREE.MeshBasicMaterial({ color: 0xd9f23e, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -11095,16 +11295,17 @@ $('doubles').addEventListener('click', e => {
   for (const o of D_SLOTS) if (o !== k && settings[o] === p) settings[o] = old;
   settings[k] = p; saveSettings(); AU.ui(); renderDoubles();
 }, L);
-$('dPlay').addEventListener('click', () => { TUT.on = false; practiceMode = false; epicMode = null; doublesMode = true; startMatch(); }, L);
+$('dPlay').addEventListener('click', () => { chalMode = false; TUT.on = false; practiceMode = false; epicMode = null; doublesMode = true; startMatch(); }, L);
 function startMatch(e) {
   if (RP.active) rpStop();
   rpReset();
-  if (e && e.currentTarget && e.currentTarget.id === 'play') { practiceMode = false; epicMode = null; doublesMode = false; }
+  if (e && e.currentTarget && e.currentTarget.id === 'play') { practiceMode = false; epicMode = null; doublesMode = false; chalMode = false; }
   if (!practiceMode) TUT.on = false;
   if (!TUT.on) $('tut').hidden = true;
   AU.init();
   const ep = epicMode;
   cfg.practice = practiceMode;
+  cfg.chal = chalMode && !practiceMode && !epicMode && !doublesMode && !TUT.on ? chalLevel : 0; // (v214)
   cfg.diff = settings.diff; cfg.len = ep ? (settings.epicLen ? 1 : ep.len) : settings.len; cfg.assist = 1; cfg.player = ep ? ep.you : settings.player; cfg.surface = ep ? ep.surface : settings.surface; cfg.slowmo = settings.slowmo;
   cfg.opp = ep ? ep.opp : null;
   cfg.doubles = doublesMode && !practiceMode && !ep;
@@ -11113,7 +11314,7 @@ function startMatch(e) {
   applyVenue(ep ? ep.venue : 'default');
   setPlayerModel(cfg.player); setOppModel(ep ? ep.opp : 'cpu');
   setDoublesView(cfg.doubles ? [cfg.partner, cfg.opp1, cfg.opp2] : null);
-  ['menu', 'pause', 'end', 'epics', 'doubles'].forEach(id => $(id).hidden = true);
+  ['menu', 'pause', 'end', 'epics', 'doubles', 'chal'].forEach(id => $(id).hidden = true);
   $('hud').hidden = false; $('touch').hidden = !isTouch;
   $('fade').classList.remove('on');
   clearInput(); blurActive();
@@ -11126,6 +11327,9 @@ function startMatch(e) {
     callout('PRACTICE', `${sim.P[0].prof.name} · ball machine · ${sim.DIFFS[cfg.diff].name} pace`, 'good', 1300);
     hint(isTouch ? `Ball machine: run to the ball with the stick, hold ${BTN} as it comes, let go on the yellow · pick a drill top left` : `Ball machine: run to the ball with <kbd>WASD</kbd>, hold ${BTN} as it comes, let go on the yellow · drills: <kbd>1</kbd> mixed <kbd>2</kbd> forehand <kbd>3</kbd> backhand <kbd>4</kbd> net`);
     setTimeout(() => { if (practiceMode && hintCount === 0) hint(null); }, 7000);
+  } else if (cfg.chal) {
+    callout(`LEVEL ${cfg.chal}`, `Challenges · win the point · the CPU serves`, 'good', 1800);
+    if (cfg.chal === 1 && !(settings.chal > 0)) hint(isTouch ? 'Win this one point to clear the level. Return the serve: hold the hit button as the ball comes and let go on the yellow' : 'Win this one point to clear the level. Return the serve: hold <kbd>Space</kbd> as the ball comes and let go on the yellow');
   } else if (ep) callout(ep.title.toUpperCase(), `${sim.P[0].prof.name} vs ${sim.P[1].prof.name} · ${settings.epicLen ? 'One set · tiebreak at 6–6' : ep.format}`, 'good', 1800);
   else if (cfg.doubles) callout('DOUBLES', `${sim.P[0].prof.short} & ${sim.P[2].prof.short} vs ${sim.P[1].prof.short} & ${sim.P[3].prof.short} · ${sim.DIFFS[cfg.diff].name}`, 'good', 1600);
   else callout('PLAY', `${sim.P[0].prof.name} vs CPU · ${sim.DIFFS[cfg.diff].name}`, 'good', 1300);
@@ -11167,10 +11371,12 @@ function toMenu() {
   if (epicMode && !$('end').hidden) { showEpics(); return; }
   if (doublesMode && !$('end').hidden) { showDoubles(); return; }
   tutStop();
+  if (chalMode) { cfg.chal = 0; ['pause', 'end'].forEach(id => $(id).hidden = true); chalSel = chalWon ? chalOpen() : chalLevel; chalWon = false; showChal(); return; } // (v214) back to the level list
   epicMode = null; doublesMode = false; cfg.doubles = false; cfg.opp = null; setDoublesView(null); applyVenue('default'); applySurface(settings.surface); setOppModel('cpu'); setPlayerModel(settings.player);
   sim.S.phase = 'menu';
   cfg.practice = false; machine.group.visible = false; models[1].root.visible = true; if (models.ump) models.ump.root.visible = true; if (models.staffMesh) models.staffMesh.visible = true; ['pause', 'end'].forEach(id => $(id).hidden = true);
-  $('hud').hidden = true; $('touch').hidden = true; $('menu').hidden = false; $('fade').classList.remove('on');
+  cfg.chal = 0; $('chal').hidden = true;
+  $('hud').hidden = true; $('touch').hidden = true; $('menu').hidden = false; $('fade').classList.remove('on'); setMenuView('home');
   setTimeout(() => $('play').focus({ preventScroll: true }), 0);
 }
 function toggleSound() {
@@ -11181,10 +11387,10 @@ if (!settings.sound) { settings.sound = 1; toggleSound(); }
 $('play').addEventListener('click', startMatch, L);
 $('practice').addEventListener('click', startPractice, L);
 $('drills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || tutOn()) return; blurActive(); sim.setDrill(b.dataset.d); AU.ui(); }, L);
-$('rematch').addEventListener('click', e => { if (cfg.net) { if (NET.role === 'host') netRematch(); } else startMatch(e); }, L);
+$('rematch').addEventListener('click', e => { if (cfg.net) { if (NET.role === 'host') netRematch(); } else { if (chalMode && chalWon && chalLevel < sim.CHAL_N) chalLevel++; chalWon = false; startMatch(e); } }, L);
 $('restart').addEventListener('click', startMatch, L);
 $('resume').addEventListener('click', resumeGame, L);
-$('quit').addEventListener('click', () => { if (NET.live) { toMenu(); return; } if (!cfg.practice && !TUT.on && sim.S.score && !sim.S.score.matchOver && hlStart('quit')) return; toMenu(); }, L);
+$('quit').addEventListener('click', () => { if (NET.live) { toMenu(); return; } if (!cfg.practice && !cfg.chal && !TUT.on && sim.S.score && !sim.S.score.matchOver && hlStart('quit')) return; toMenu(); }, L);
 $('toMenu').addEventListener('click', toMenu, L);
 $('btnPause').addEventListener('click', () => { blurActive(); if (playing()) pauseGame(); }, L);
 $('btnSound').addEventListener('click', () => { blurActive(); toggleSound(); }, L);
@@ -11221,7 +11427,17 @@ function showEnd(w) {
     }
     if (won) markEpic(epicKey(epicMode), cfg.diff);
     $('rematch').textContent = won ? 'Play again' : 'Try again'; $('toMenu').textContent = 'Tennis Epics';
+  } else if (cfg.chal) {
+    // (v214) a challenge: one point
+    const L = cfg.chal, N = sim.CHAL_N, won = w === 0; chalWon = won;
+    if (won && L > (settings.chal || 0)) { settings.chal = L; saveSettings(); }
+    $('endKicker').textContent = `Challenges · level ${L} of ${N}`;
+    $('endTitle').textContent = won ? (L >= N ? 'All 25 cleared' : `Level ${L} cleared`) : 'Point lost';
+    const nx = Math.min(N, L + 1), ns = sim.chalStats(nx);
+    ee.hidden = false; ee.textContent = won ? (L >= N ? 'You beat the hardest CPU in the game. Every level is open to replay.' : `Level ${nx} is open: the CPU serves at ${ns.serve}, its forehand is ${ns.fh}, and it plays like ${TIER_NAMES[Math.round(sim.chalDiff(nx).chalX)]}.`) : `The CPU won the point. Level ${L} is still waiting: return the serve deep and make it play another ball.`;
+    $('rematch').textContent = won ? (L >= N ? 'Play level 25 again' : `Next level (${nx})`) : 'Try again'; $('toMenu').textContent = 'All levels';
   } else { ee.hidden = true; $('rematch').textContent = 'Rematch'; $('toMenu').textContent = doublesMode ? 'Doubles' : 'Main menu'; }
+  $('statTable').hidden = !!cfg.chal; $('finalSets').hidden = !!cfg.chal; homeSync();
   $('rematch').disabled = false;
   if (cfg.net) {
     $('endKicker').textContent = 'Online match report';
@@ -11235,7 +11451,7 @@ function showEnd(w) {
   setTimeout(() => {
     $('hud').hidden = true; $('touch').hidden = true; $('end').hidden = false; rpButtons();
     AU.applause(w === 0 ? 1.2 : 0.5);
-    if (sim.S.phase === 'end' && !RP.active && hlStart('end')) return;
+    if (sim.S.phase === 'end' && !RP.active && !cfg.chal && hlStart('end')) return;
     if ($('rematch').disabled) $('toMenu').focus(); else $('rematch').focus();
   }, 1600);
 }
@@ -12013,7 +12229,7 @@ function startNetMatch() {
   practiceMode = false; epicMode = null; doublesMode = false; TUT.on = false; $('tut').hidden = true;
   AU.init();
   const host = NET.role === 'host', hc = host ? null : (netPeerOf() || {}).presence || {};
-  cfg.practice = false; cfg.net = true; cfg.doubles = false; cfg.diff = 2; cfg.assist = 1; cfg.slowmo = settings.slowmo;
+  cfg.practice = false; cfg.net = true; cfg.chal = 0; chalMode = false; cfg.doubles = false; cfg.diff = 2; cfg.assist = 1; cfg.slowmo = settings.slowmo;
   cfg.player = settings.player; cfg.netRem = undefined; cfg.lineup = undefined; cfg.cusN = undefined;
   // (v190) doubles online: the host sets out the four players - each person's own, CPU players (all different, none
   // anyone is playing) for the open spots - and each friend sees it from their own end: their own player at the near
