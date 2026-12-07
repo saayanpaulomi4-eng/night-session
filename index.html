@@ -127,10 +127,24 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 #hint.on{opacity:1}
 #hint kbd{font-size:12px}
 @media (min-width:900px){body:not(.touch) #hint{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));max-width:min(760px,calc(100vw - 500px))}} /* (on a wide screen the tips sit up top, clear of your player) */
-/* (v233) Saayan's summon prompt: tap it, or press H */
-.summonBtn{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;pointer-events:auto;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#1a1204;background:linear-gradient(180deg,#ffe27a,#e8b53a);border:0;border-radius:6px;padding:9px 18px 8px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,230,140,.35),0 0 26px rgba(255,200,80,.55);animation:sumPulse 1.1s ease-in-out infinite}
-.summonBtn b{display:inline-block;background:#1a1204;color:#ffe27a;border-radius:3px;padding:0 6px;margin-right:8px}
-@keyframes sumPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,230,140,.35),0 0 18px rgba(255,200,80,.4)}50%{box-shadow:0 0 0 3px rgba(255,230,140,.6),0 0 34px rgba(255,200,80,.8)}}
+/* (v234) Ansh's summoning cutscene: letterbox bars, a dark gold-tinted vignette, a white flash, subtitles, the title */
+.cut{position:absolute;inset:0;z-index:40;pointer-events:auto;overflow:hidden;cursor:pointer}
+.cut .cbar{position:absolute;left:0;right:0;height:13vh;background:#000;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cut .cbar.top{top:0;transform:translateY(-100%)}.cut .cbar.bot{bottom:0;transform:translateY(100%)}
+.cut.bars .cbar.top,.cut.bars .cbar.bot{transform:none}
+.cut .cvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(40,24,0,0) 30%,rgba(18,10,0,.55) 75%,rgba(0,0,0,.85));opacity:0;transition:opacity .8s}
+.cut.dark .cvig{opacity:1}
+.cut .cflash{position:absolute;inset:0;background:#fff8e0;opacity:0;pointer-events:none}
+.cut .csub{position:absolute;left:0;right:0;bottom:calc(13vh + 18px);text-align:center;font-family:var(--display);font-weight:600;font-size:clamp(16px,2.4vw,26px);letter-spacing:.24em;text-transform:uppercase;color:#f6e7b8;text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;transition:opacity .35s}
+.cut .csub.on{opacity:1}
+.cut .ctitle{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) scale(1.15);text-align:center;opacity:0;transition:opacity .45s,transform .9s cubic-bezier(.2,.8,.2,1);color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cut .ctitle.on{opacity:1;transform:translateY(-50%) scale(1)}
+.cut .ctitle small{display:block;font-family:var(--body);font-weight:600;font-size:clamp(11px,1.3vw,14px);letter-spacing:.5em;color:#ffd76a;margin-bottom:6px}
+.cut .ctitle b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(64px,12vw,150px);line-height:.85;letter-spacing:.06em;background:linear-gradient(180deg,#fff6d0,#ffc93c 55%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cut .ctitle span{display:block;font-family:var(--display);font-weight:600;font-size:clamp(18px,3vw,34px);letter-spacing:.32em;text-transform:uppercase;margin-top:6px}
+.cut .ctitle i{display:block;font-style:normal;font-family:var(--body);font-size:clamp(11px,1.2vw,14px);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,240,200,.7);margin-top:10px}
+.cut .cskip{position:absolute;right:20px;bottom:calc(13vh + 16px);font-family:var(--body);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:8px}
+.cut .cskip kbd{font-family:var(--display);font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,.6);border-radius:4px;padding:1px 7px}
 #toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-family:var(--display);font-weight:700;letter-spacing:.2em;font-size:16px;text-transform:uppercase;color:var(--chalk);opacity:0;transition:opacity .2s}
 #toast.on{opacity:.9}
 #toast.long{z-index:1;font-family:inherit;font-weight:600;letter-spacing:0;font-size:14px;text-transform:none;line-height:1.4;width:min(520px,calc(100vw - 48px));text-align:center;background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 14px} /* (v192: a sentence or two, readable, not shouted) */
@@ -684,8 +698,14 @@ kbd.wide{min-width:52px}
 <div id="stage"></div>
 <div id="fade"></div>
 
+<div id="cut" class="cut" hidden>
+  <div class="cvig"></div><div class="cflash"></div>
+  <div class="cbar top"></div><div class="cbar bot"></div>
+  <div class="csub" id="cutSub"></div>
+  <div class="ctitle" id="cutTitle"><small>2 v 1</small><b>ANSH</b><span>has been summoned</span><i>Rated 1 at everything</i></div>
+  <div class="cskip"><kbd>H</kbd> Skip</div>
+</div>
 <div class="hud" id="hud" hidden>
-  <button id="summonBtn" class="summonBtn" hidden><b>H</b> Summon Ansh</button>
   <div id="board" aria-label="Scoreboard">
     <div class="brow" id="row0"><span class="srv"></span><span id="youName">YOU</span><span class="bsets"></span><span class="bgm">0</span><span class="bpt">0</span></div>
     <div class="brow" id="row1"><span class="srv"></span><span id="cpuName">CPU</span><span class="bsets"></span><span class="bgm">0</span><span class="bpt">0</span></div>
@@ -1028,7 +1048,7 @@ function createSim(H, cfg) {
   }
   let aiCache = null;
   function AID(h) {
-    if (h && h.summoned) return DIFFS[0]; // (v233) Ansh plays like the Easy CPU (and with his own ratings - 1 at everything)
+    if (h && h.summoned) return DIFFS[1]; // (v234) Ansh moves and reads the ball like the Medium CPU (v233: Easy - he hardly got to anything); his shots still use his own ratings (1 at everything)
     if (cfg.chal && h && h.team === 1) return chalDiff(cfg.chal);
     // doubles: your partner plays a level above the CPU difficulty (up to Hard), so they pull their weight
     // (at Insane your partner is Insane too; Hard and below are unchanged)
@@ -1148,7 +1168,7 @@ function createSim(H, cfg) {
     a.cheer = 0; a.slump = 0; a.megaArmed = a.megaSpent = a.abilOn = false; a.alcN = 0;
     P.push(a); S.summoned = true; S.summonReady = false; S.taker[0] = 0; S.taker[1] = 1;
     NAME[0] = me.prof.short + '·ANS';
-    H.toast('SAA · Summon Ansh: it is 2 v 1!'); H.summonReady && H.summonReady(false); H.summon && H.summon(a);
+    H.summon && H.summon(a);
     return true;
   }
   const P4 = [P[0], P[1], mkAthlete(2), mkAthlete(3)];
@@ -1515,7 +1535,7 @@ function createSim(H, cfg) {
     mur: { name: 'Lob genius', desc: 'Below 50% stamina every lob is MEGA PERFECT.' },
     fri: { name: 'Serve plus one', desc: 'The first forehand after his own serve plays at 115.' },
     she: { name: 'Overhead hammer', desc: 'Every overhead is struck GOOD or better, whatever the timing, and with a 95 volley rating (other volleys stay at 75).' },
-    saayan: { name: 'Summon Ansh', desc: 'Once he has dropped to 75% stamina, press H: Ansh is summoned onto his side as a CPU partner for the rest of the match - 2 v 1.' },
+    saayan: { name: 'Summon Ansh', desc: 'When he drops to 75% stamina, Ansh is summoned onto his side as a CPU partner for the rest of the match - 2 v 1.' },
     med: { name: 'Deep wall', desc: 'From 2 m or more behind the baseline his forehand and backhand both play at 118, and his returns of serve are never worse than GOOD.' },
   };
   // (Alcaraz's forehand charge: the rating of his 1st, 2nd and 3rd forehand, then round again; h.alcN = which is next)
@@ -2099,7 +2119,7 @@ function createSim(H, cfg) {
 
   function afterStrike(h, info) {
     h.stamina = Math.max(0, h.stamina - (info.serve ? 0.01 : 0.026) * (isMe(h) && h.prof.key === 'rafa' ? 0.8 : 1));
-    if (h.idx === 0 && h.prof.key === 'saayan' && h.stamina <= 0.75 && !S.summonReady && !S.summoned && summonOk()) { S.summonReady = true; H.toast('SAA · Summon Ansh: press H'); H.summonReady && H.summonReady(true); }
+    if (h.idx === 0 && h.prof.key === 'saayan' && h.stamina <= 0.75 && !S.summonReady && !S.summoned && summonOk()) { S.summonReady = true; summon(); } // (v234: on its own - the cutscene plays)
     const r = S.rally, ret = !info.serve && r.isServe && r.lastHitter >= 0 && r.lastHitter !== h.team; // (v224: a return of serve)
     r.lastHitter = h.team; r.lastAth = h.idx; r.isServe = !!info.serve; r.shots++; r.touched = false; r.lastHitT = S.t;
     info.kmh = Math.round(Math.hypot(ball.vx, ball.vy, ball.vz) * 3.6);
@@ -2334,6 +2354,16 @@ function createSim(H, cfg) {
   function pickTaker(t, fresh) {
     const tm = teamOf(t); if (tm.length < 2) { S.taker[t] = tm[0].idx; return; }
     // (v233) a summoned partner still rising out of the ground can't take it yet
+    // (v234) 2 v 1: Ansh takes what comes to his half of the court, and volleys he can cut off at the net, whenever he
+    //  can get there in time; Saayan takes the rest (and anything he is clearly better placed for). The usual rule -
+    //  whoever has more time - gave you a head start and left Ansh 9 balls in a whole set
+    if (P.length === 3 && t === 0 && !tm.some(m => m.summonT && S.t - m.summonT < SUMMON_T)) {
+      const a = P[2], me = P[0], sa = slackOf(a), sm = slackOf(me), pl = a.plan;
+      const his = pl && pl.spot && !pl.leave && (Math.sign(pl.x || 1e-6) === Math.sign(a.half || 1) || (pl.spot.volley && Math.abs(a.pos.z) < 7));
+      let w = sa > -0.12 && (his ? sm < sa + 0.35 : sa > sm + 0.15) ? a.idx : me.idx;
+      if (!fresh && w !== S.taker[t]) { const cur = S.taker[t] === a.idx ? sa : sm; if (cur > -0.08) w = S.taker[t]; }
+      S.taker[t] = w; S.takerT = S.t; return;
+    }
     if (tm.some(m => m.summonT && S.t - m.summonT < SUMMON_T)) { S.taker[t] = tm.find(m => !(m.summonT && S.t - m.summonT < SUMMON_T)).idx; S.takerT = S.t; return; }
     const [a, b] = tm, cur = S.taker[t];
     const sa = slackOf(a), sb = slackOf(b);
@@ -2803,7 +2833,7 @@ function createSim(H, cfg) {
   function aiMove(a, dt) {
     const D = AID(a), dbl = pairOn(a.team);
     if (a.summonT && S.t - a.summonT < SUMMON_T) { a.vel.x = a.vel.z = 0; return; } // (v233: still being summoned)
-    const oppK = cfg.opp || dbl ? 1 + 0.04 * rk(a.prof.speed) : 1;
+    const oppK = a.summoned ? 1 : cfg.opp || dbl ? 1 + 0.04 * rk(a.prof.speed) : 1; // (v234: Ansh's speed of 1 took 28% off his running - he lost every race to the ball)
     let tx = a.pos.x, tz = a.pos.z, spd = D.speed * oppK * NET_RUN(), acc = 11 + D.speed * 1.2;
     if (S.phase === 'rally') {
       if (incomingTo(a)) { if (a.plan && S.t >= a.plan.readyAt) { tx = a.plan.x; tz = a.plan.z; if (a.plan.spot && a.plan.spot.tweener) spd *= TWEEN_SPRINT; } }
@@ -3907,10 +3937,11 @@ const summonFx = (() => {
     reset() { t0 = -1; if (G) G.visible = false; },
     // each frame while he is drawn: Ansh comes up out of the ground, and the effect plays out round him
     rise(h, M, t) {
-      const u = (t - h.summonT) / T;
-      if (u >= 0 && u < 1) { const k = ease(Math.min(1, u * 1.05)); M.root.position.y -= (1 - k) * 1.95; }
+      const u = CUT.on ? CUT.riseU : (t - h.summonT) / T;
+      if (u < 1) { const k = ease(Math.min(1, Math.max(0, u) * 1.05)); M.root.position.y -= (1 - k) * 1.95; }
       if (t0 < 0 || !G) return;
-      const v = (t - t0) / (T + 0.9); // (the effect runs on a little after he is up)
+      const v = CUT.on ? CUT.fxV : (t - t0) / (T + 0.9); // (the effect runs on a little after he is up)
+      if (CUT.on && v < 0) { G.visible = false; return; }
       if (v >= 1 || v < 0) { G.visible = false; t0 = -1; return; }
       G.visible = true; G.position.x += (h.pos.x - G.position.x) * 0.3; G.position.z += (h.pos.z - G.position.z) * 0.3;
       const open = ease(Math.min(1, v * 3)), fade = v < 0.7 ? 1 : 1 - (v - 0.7) / 0.3;
@@ -3924,10 +3955,97 @@ const summonFx = (() => {
     },
   };
 })();
+// (v234) Ansh's summoning cutscene - it plays on its own the moment Saayan drops to 75% stamina, with the match frozen
+//  mid-shot (H or a tap skips it). About 7 s:
+//   0.0  the bars come in, the picture darkens; the camera pushes in on Saayan      "Saayan is running low..."
+//   1.6  it circles him low as gold sparks gather round him                           "...he calls for backup"
+//   3.0  cut to the spot: a gold circle opens, a column of light slams down - a flash, the camera shakes
+//   3.4  Ansh rises out of the ground as the camera circles up round him
+//   5.4  a close-up of Ansh: ANSH - has been summoned
+//   6.5  the bars go, the camera eases back to the game; play goes on from the frozen moment
+const CUT = (() => {
+  const D = 7.2, $c = () => $('cut');
+  let on = false, t = 0, a = null, me = null, aura = null, auraP = null, auraG = null, flashT = -1, shake = 0, boomed = false;
+  const cp = new THREE.Vector3(), ct = new THREE.Vector3(), gp = new THREE.Vector3(), gt = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const sm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), seg = (x, a0, a1) => sm((x - a0) / (a1 - a0));
+  function buildAura() {
+    auraG = new THREE.BufferGeometry(); auraP = new Float32Array(60 * 3); auraG.setAttribute('position', new THREE.BufferAttribute(auraP, 3));
+    aura = new THREE.Points(auraG, new THREE.PointsMaterial({ color: 0xffd76a, size: 0.07, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    aura.visible = false; scene.add(aura);
+  }
+  const api = {
+    get on() { return on; }, get t() { return t; }, riseU: 0, fxV: -1,
+    start(ath) {
+      if (on) return; on = true; t = 0; a = ath; me = sim.P[0]; boomed = false; flashT = -1; shake = 0; api.riseU = 0; api.fxV = -1;
+      if (!aura) buildAura();
+      // the camera starts where the game's is
+      cp.copy(camera.position); camera.getWorldDirection(tmp); ct.copy(camera.position).addScaledVector(tmp, 12);
+      const c = $c(); c.hidden = false; c.classList.remove('bars', 'dark'); $('cutTitle').classList.remove('on'); $('cutSub').classList.remove('on');
+      requestAnimationFrame(() => { c.classList.add('bars', 'dark'); });
+      $('hud').style.visibility = 'hidden';
+      try { AU.ooh(0.8); } catch (e) {}
+    },
+    stop() { if (!on && $('cut').hidden) return; on = false; $('cut').hidden = true; $('hud').style.visibility = ''; if (aura) aura.visible = false; },
+    // finish: Ansh is up and ready, the effect is cleared, play goes on
+    end() {
+      if (!on) return;
+      if (a) a.summonT = sim.S.t - sim.SUMMON_T - 0.01;
+      summonFx.reset(); api.stop();
+    },
+    skip() { if (on) api.end(); },
+    tick(dt) {
+      t += dt;
+      const c = $c(), sub = $('cutSub');
+      // the words
+      const line = t < 1.5 ? 'Saayan is running low…' : t < 2.95 ? '…he calls for backup' : '';
+      if (line && sub.textContent !== line) sub.textContent = line;
+      sub.classList.toggle('on', !!line && t > 0.35);
+      $('cutTitle').classList.toggle('on', t > 5.45 && t < 6.7);
+      if (t > 6.5) c.classList.remove('bars', 'dark');
+      // the circle opens at 3.0, the light lands at 3.3 (a flash), Ansh rises 3.4 - 5.3
+      api.fxV = t < 3.0 ? -1 : Math.min(0.99, (t - 3.0) / 3.6);
+      api.riseU = t < 3.4 ? 0 : Math.min(1, (t - 3.4) / 1.9);
+      if (t > 3.3 && !boomed) { boomed = true; flashT = 0; shake = 0.5; try { AU.ooh(1); } catch (e) {} }
+      if (flashT >= 0) { flashT += dt; c.querySelector('.cflash').style.opacity = Math.max(0, 0.95 - flashT * 2.2).toFixed(3); if (flashT > 0.5) flashT = -1; }
+      if (t > 5.5 && t - dt <= 5.5) { try { AU.applause(0.9); } catch (e) {} }
+      shake = Math.max(0, shake - dt);
+      // Saayan's aura: sparks rising round him while he calls (1.2 - 3.1)
+      const av = t > 1.2 && t < 3.1;
+      if (aura) { aura.visible = av; if (av) { const k = Math.min(1, (t - 1.2) / 0.5) * Math.min(1, (3.1 - t) / 0.3); aura.material.opacity = k; for (let i = 0; i < 60; i++) { const ph = i * 2.39996, h = ((i * 0.137 + t * 0.55) % 1) * 2.1, r = 0.55 + 0.25 * Math.sin(ph * 3 + t); aura.position.set(me.pos.x, 0, me.pos.z); auraP[i * 3] = Math.cos(ph + t * 2.2) * r; auraP[i * 3 + 1] = h; auraP[i * 3 + 2] = Math.sin(ph + t * 2.2) * r; } auraG.attributes.position.needsUpdate = true; } }
+      if (t >= D) api.end();
+    },
+    // the camera, after the game's own has been placed (its pose is where the cutscene hands back to)
+    camera() {
+      gp.copy(camera.position); camera.getWorldDirection(tmp); gt.copy(camera.position).addScaledVector(tmp, 12);
+      const mx = me.pos.x, mz = me.pos.z, ax = a.pos.x, az = a.pos.z, sideZ = Math.sign(mz) || 1;
+      let P = new THREE.Vector3(), T = new THREE.Vector3();
+      if (t < 1.6) {        // push in on Saayan: from the game camera to a low front-quarter close-up
+        const k = seg(t, 0, 1.5); P.set(mx + 1.2, 1.5, mz - sideZ * 2.9); T.set(mx, 1.25, mz);
+        P.lerpVectors(cp, P, k); T.lerpVectors(ct, T, k);
+      } else if (t < 3.0) { // circle him, low, looking up
+        const k = (t - 1.6) / 1.4, ang = 0.4 + k * 1.3, r = 3.0;
+        P.set(mx + Math.sin(ang) * r, 1.0 + k * 0.35, mz - sideZ * Math.cos(ang) * r); T.set(mx, 1.2, mz);
+      } else if (t < 3.4) { // the light lands: high and wide on the spot
+        const k = seg(t, 3.0, 3.4); P.set(ax - 3.2, 4.6 - k * 0.8, az - sideZ * 5.5); T.set(ax, 0.6, az);
+      } else if (t < 5.4) { // he rises: circle round and up
+        const k = (t - 3.4) / 2.0, ang = -0.9 + k * 1.7, r = 3.6 - k * 0.9;
+        P.set(ax + Math.sin(ang) * r, 0.5 + k * 1.1, az - sideZ * Math.cos(ang) * r); T.set(ax, 0.5 + k * 0.95, az);
+      } else if (t < 6.4) { // the close-up for the title
+        const k = seg(t, 5.4, 6.4); P.set(ax + 0.55, 1.6, az - sideZ * (2.3 - k * 0.3)); T.set(ax, 1.5, az);
+      } else {              // back to the game
+        const k = seg(t, 6.4, D); P.set(ax + 0.55, 1.6, az - sideZ * 2.0); T.set(ax, 1.5, az);
+        P.lerp(gp, k); T.lerp(gt, k);
+      }
+      if (shake > 0) { const s = shake * 0.25; P.x += (Math.random() - 0.5) * s; P.y += (Math.random() - 0.5) * s; P.z += (Math.random() - 0.5) * s; }
+      camera.position.copy(P); camera.lookAt(T);
+    },
+  };
+  return api;
+})();
+window.__nightCut = CUT; // (for testing)
 const H = {
   // (v233) Saayan's summon: the prompt, then Ansh's entrance
-  summonReady(on) { $('summonBtn').hidden = !on; },
-  summon(a) { setSlotModel(2, 'ansh'); models[2].root.visible = true; summonFx.start(a, sim.S.t, sim.SUMMON_T); try { AU.ooh(1); } catch (e) {} },
+  summon(a) { setSlotModel(2, 'ansh'); models[2].root.visible = true; summonFx.start(a, sim.S.t, sim.SUMMON_T); CUT.start(a); },
   board: () => renderBoard(),
   serveReady(server) {
     if (!sim || hintCount >= 5) { hint(null); return; }
@@ -11007,11 +11125,11 @@ const overlayOpen = () => !$('menu').hidden || !$('pause').hidden || !$('end').h
 function pressHit(ts, key) { AU.init(); if (RP.active) return; if (playing()) { if (NET.live && NET.role === 'guest') netGuestDown(key); else sim.shotDown(ts, key); } }
 function releaseHit(ts, key) { if (!sim) return; if (NET.live && NET.role === 'guest') netGuestUp(key); else sim.shotUp(ts, key); }
 window.addEventListener('keydown', e => {
+  if (CUT.on) { if (e.code === 'KeyH' && !e.repeat) CUT.skip(); e.preventDefault(); return; } // (v234: H skips Ansh's cutscene; nothing else does anything during it)
   if (RP.active) return; // (a replay has its own keys)
   if (e.code === 'KeyV' && !e.repeat && sim && sim.S.score && !cfg.practice && $('menu').hidden && $('rallies').hidden) { const l = rpLast(); if (l && !l.savedId) { rlSave(l); toast('Rally saved'); } else if (l) toast('Already saved'); return; }
   if (e.code === 'Escape') { e.preventDefault(); if (NET.live && !$('pause').hidden) resumeGame(); else if (playing()) pauseGame(); else if (sim && sim.S.phase === 'paused') resumeGame(); return; }
   if (e.code === 'KeyC' && !overlayOpen() && !e.repeat) { toggleCamera(); return; }
-  if (e.code === 'KeyH' && !overlayOpen() && !e.repeat && sim && sim.S.summonReady) { e.preventDefault(); sim.summon(); return; } // (v233: Saayan's summon)
   if (cfg.practice && !overlayOpen() && !e.repeat && !tutOn() && /^Digit[1-6]$/.test(e.code)) { sim.setDrill(sim.DRILLS[+e.code[5] - 1]); AU.ui(); return; }
   if (e.code === 'Space' || MOVEKEYS[e.code] || SLICEKEYS[e.code] || LOBKEYS[e.code] || FLATKEYS[e.code] || DROPKEYS[e.code]) {
     if (overlayOpen()) return; // let menus use Space/arrows normally
@@ -11120,7 +11238,7 @@ const PLAYER_INFO = {
   she: { tag: 'Left-handed · two-handed backhand', sig: 'The biggest serve in the game (120): a lefty bomb off a compact motion, deep knee bend and a huge jump. An explosive forehand (110) and quick feet (85); the loopy two-hander (85) and the volleys are the weak spots.' },
   fri: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (115) from 1.96 m, then a flat, heavy forehand (105) off an extreme grip and a low, tucked takeback. A solid two-hander (95); the legs are the weak spot (75).' },
   med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
-  saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. Once he drops to 75% stamina, press H to summon Ansh as his CPU partner: 2 v 1 for the rest of the match.' },
+  saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. When he drops to 75% stamina, Ansh is summoned (a cutscene - H skips it) as his CPU partner: 2 v 1 for the rest of the match.' },
   ansh: { tag: 'Right-handed · two-handed backhand', sig: 'Rated 1 at everything. No special ability.' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
@@ -11585,7 +11703,7 @@ function startMatch(e) {
   setPlayerModel(cfg.player); setOppModel(ep ? ep.opp : 'cpu');
   setDoublesView(cfg.doubles ? [cfg.partner, cfg.opp1, cfg.opp2] : null);
   if (!cfg.doubles && cfg.player === 'saayan') setSlotModel(2, 'ansh'); // (v233: ready, hidden, for the summon)
-  summonFx.reset(); $('summonBtn').hidden = true;
+  summonFx.reset(); CUT.stop();
   ['menu', 'pause', 'end', 'epics', 'doubles', 'chal'].forEach(id => $(id).hidden = true);
   $('hud').hidden = false; $('touch').hidden = !isTouch;
   $('fade').classList.remove('on');
@@ -13678,7 +13796,7 @@ function netGuestUp(key) {
   netAct('u', k, t);
 }
 $('toOnline').addEventListener('click', () => { AU.ui(); showOnline(); }, L);
-$('summonBtn').addEventListener('click', e => { e.preventDefault(); if (sim && sim.S.summonReady) sim.summon(); }, L); // (v233)
+$('cut').addEventListener('pointerdown', e => { e.preventDefault(); CUT.skip(); }, L); // (v234: tap to skip the cutscene)
 $('onBack').addEventListener('click', () => { AU.ui(); NET.qGen++; netLeave(); $('online').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
 $('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
 // (v190) the match you host: 1v1, or one of the three kinds of doubles
@@ -14175,6 +14293,7 @@ function frameBody(now) {
   adaptQuality(rawDt);
   if (RP.active) { rpTick(rdt); if (NET.role === 'guest') netGuestRx(now); }
   else if (NET.live && NET.role === 'guest') { readInput(); netGuestTick(rdt, now); rpRecord(rdt); }
+  else if (CUT.on) CUT.tick(rdt); // (v234: the match stands still while Ansh is summoned)
   else { readInput(); if (NET.live) netHostPre(now); sim.update(rdt, now); if (NET.live) netHostPost(now); rpRecord(rdt); if (TUT.on) tutTick(rdt); }
   netPingTick(now);
   if (AU.tensN > 0 && (RP.active || sim.S.phase !== 'rally')) AU.tension(0); // (paused, quit, replay: the murmur fades)
@@ -14438,7 +14557,7 @@ function frameBody(now) {
     if (!h) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
     _mv.set(h.pos.x, 0, h.pos.z + (h.team === 0 ? 0.35 : 0)).project(camera);
     const W = window.innerWidth, Hh = window.innerHeight, x = (_mv.x * 0.5 + 0.5) * W, y = (-_mv.y * 0.5 + 0.5) * Hh + 10;
-    const show = S.phase !== 'menu' && !(camera.view && camera.view.enabled) && _mv.z < 1 && y < Hh - 4 && y > 0 && !(i === 1 && cfg.practice);
+    const show = S.phase !== 'menu' && !CUT.on && !(camera.view && camera.view.enabled) && _mv.z < 1 && y < Hh - 4 && y > 0 && !(i === 1 && cfg.practice);
     el.style.display = show ? 'flex' : 'none';
     if (!show) continue;
     el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px';
@@ -14469,6 +14588,7 @@ function frameBody(now) {
     camera.lookAt(0, 0.5, 0);
   }
   if (!showcase && camera.view && camera.view.enabled) { camera.clearViewOffset(); camera.fov = camera.userData.baseFov || camera.fov; camera.updateProjectionMatrix(); }
+  if (CUT.on) CUT.camera();
   const ov = window.__camOverride;
   if (ov) { camera.position.set(ov[0], ov[1], ov[2]); camera.lookAt(ov[3], ov[4], ov[5]); }
   if (LOW && lowM.dirty) lowMergeNow();
