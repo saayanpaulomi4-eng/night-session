@@ -287,50 +287,51 @@ kbd.wide{min-width:52px}
 /* (v225) the match report as a broadcast stats card: names and who leads more stats on top, then each stat with the
    leader's number in their colour and a two-sided bar; the ratings as coloured badges; the timing grades as chips in the
    in-game grade colours (filled for the leader, outlined for the other) */
-.msheet{--c0:#d9f23e;--c1:#5cc8ff;display:grid;gap:0;font-variant-numeric:tabular-nums}
+.msheet{--c0:#eef2ea;--c1:#eef2ea;--dim:rgba(238,242,234,.42);display:grid;gap:0;font-variant-numeric:tabular-nums} /* (v226: one light tone for the leader, quiet grey for the other - no colour) */
 .mhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;padding:0 2px 10px;border-bottom:1px solid var(--line)}
 .mpl{display:grid;gap:2px;justify-items:start;min-width:0}
 .mpl.r{justify-items:end;text-align:right}
-.mname{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:rgba(238,242,234,.6);line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mname::before{content:'';width:9px;height:9px;border-radius:2px;background:var(--c0);flex:none}
+.mname{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mname::before{content:none}
 .mpl.r .mname{flex-direction:row-reverse}
-.mpl.r .mname::before{background:var(--c1)}
-.mname.lead{font-weight:800;color:var(--chalk)}
+
+.mname.lead{font-weight:700;color:var(--chalk)}
 .mleads{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .mtag{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-bottom:3px}
 .mrows{display:grid}
 .mrow{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.6fr) minmax(78px,1fr);align-items:center;column-gap:8px;padding:6px 2px 7px;border-bottom:1px solid rgba(160,185,230,.09);position:relative}
 .mlab{font-family:var(--body);font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2}
-.mv{font-family:var(--display);font-size:21px;font-weight:500;color:rgba(238,242,234,.5);line-height:1;text-align:left}
+.mv{font-family:var(--display);font-size:21px;font-weight:400;color:var(--dim);line-height:1;text-align:left}
 .mv.r{text-align:right}
-.mv.lead{font-weight:800;color:var(--c0)}
-.mv.r.lead{color:var(--c1)}
-.mbar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;height:3px;margin-top:6px}
-.mbar i{display:block;height:100%;border-radius:2px;background:rgba(238,242,234,.07);position:relative;overflow:hidden}
-.mbar i::after{content:'';position:absolute;top:0;bottom:0;width:var(--w,0%);background:rgba(238,242,234,.26);border-radius:2px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.mv.lead{font-weight:700;color:var(--chalk)}
+
+.mbar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;height:2px;margin-top:6px}
+.mbar i{display:block;height:100%;border-radius:1px;background:rgba(238,242,234,.05);position:relative;overflow:hidden}
+.mbar i::after{content:'';position:absolute;top:0;bottom:0;width:var(--w,0%);background:rgba(238,242,234,.17);border-radius:1px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .mbar i.l::after{right:0}.mbar i.r::after{left:0}
-.mbar i.l.lead::after{background:var(--c0)}.mbar i.r.lead::after{background:var(--c1)}
+.mbar i.lead::after{background:rgba(238,242,234,.78)}
 .mrow.rate{padding:9px 2px 10px}
-.mrow.rate .mlab{color:var(--chalk);font-weight:600}
-.rbadge{display:inline-grid;place-items:center;min-width:52px;height:34px;padding:0 8px;border-radius:6px;font-family:var(--display);font-weight:800;font-size:22px;color:#0b1322;background:var(--rc);opacity:.55}
-.rbadge.lead{opacity:1;box-shadow:0 0 0 2px rgba(238,242,234,.9),0 6px 18px rgba(0,0,0,.35)}
-.mv.r .rbadge{float:right}
-.qchip{display:inline-block;font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px 2px;border-radius:4px;border:1.5px solid var(--gc);color:var(--gc);line-height:1.2;white-space:nowrap}
-.mv.lead .qchip{background:var(--gc);color:#0b1322}
+.mrow.rate .mlab{color:var(--chalk);font-weight:500}
+.rbadge{font-family:var(--display);font-weight:inherit;font-size:28px;line-height:1;color:inherit;letter-spacing:.01em}
+.rbadge small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px;letter-spacing:.04em}
+
+
+.qchip{display:inline-block;font-family:var(--display);font-weight:inherit;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:inherit;line-height:1.1;white-space:nowrap}
+
 .qw{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}.mv.r .qw{align-items:flex-end}
 .mv .qms{font-family:var(--body);font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
-.mv.lead .qms{color:var(--chalk);font-weight:600}
+.mv.lead .qms{color:rgba(238,242,234,.7)}
 .mfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:10px}
-.mpill{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.03)}
-.mpill b{font-family:var(--display);font-size:15px;letter-spacing:.04em;margin-left:4px}
+.mpill{font-family:var(--body);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+.mpill b{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.04em;margin:0 3px 0 6px;color:var(--chalk)}
 .mfoot .cxl{width:100%;font-family:var(--body);font-size:11px;color:var(--muted);line-height:1.35}
-@media (max-width:600px){.mrow{grid-template-columns:minmax(66px,1fr) minmax(0,1.5fr) minmax(66px,1fr);padding:5px 0 6px}.mv{font-size:18px}.mlab{font-size:10px;letter-spacing:.07em}.qchip{font-size:11.5px;padding:2px 5px 1px}.rbadge{min-width:44px;height:30px;font-size:19px}.mname{font-size:18px}.mtag{display:none}}
+@media (max-width:600px){.mrow{grid-template-columns:minmax(66px,1fr) minmax(0,1.5fr) minmax(66px,1fr);padding:5px 0 6px}.mv{font-size:18px}.mlab{font-size:10px;letter-spacing:.07em}.qchip{font-size:13px}.rbadge{font-size:23px}.mname{font-size:18px}.mtag{display:none}}
 @media (max-height:860px) and (min-width:601px){
   #end .slate{gap:7px;padding:12px 26px 14px}#end h2{font-size:30px}#finalSets{font-size:18px;margin-top:-5px}#endKicker{font-size:11px}
   .mhead{padding-bottom:6px}.mname{font-size:19px}.mleads{font-size:10px}
   .mrow{padding:2px 2px 3px}.mrow.rate{padding:4px 2px 4px}.mbar{margin-top:2px;height:3px}.mv{font-size:18px}.mlab{font-size:10.5px}
-  .rbadge{height:25px;min-width:46px;font-size:18px;border-radius:5px}
-  .qchip{font-size:12px;padding:1px 6px 0}.qw{flex-direction:row;align-items:center;gap:6px}.mv.r .qw{flex-direction:row-reverse;align-items:center}.mv .qms{font-size:10px}
+  .rbadge{font-size:22px}
+  .qchip{font-size:13.5px}.qw{flex-direction:row;align-items:center;gap:6px}.mv.r .qw{flex-direction:row-reverse;align-items:center}.mv .qms{font-size:10px}
   .mfoot{padding-top:6px}.mpill{padding:3px 11px}.mpill b{font-size:14px}
   #end .btns{gap:6px}#end .btns .cta{font-size:18px;padding:8px 16px}#end .btns .ghost{font-size:13px;padding:8px 12px;line-height:1.15}}
 /* (v225) 720-tall screens: the set score goes beside the title, and the rows tighten a little more */
@@ -359,6 +360,7 @@ kbd.wide{min-width:52px}
 .rempty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:14px;line-height:1.5}
 @media (max-width:520px){.rcard{grid-template-columns:auto minmax(0,1fr)}.rcard .ra{grid-column:1/-1}.rcard .ra button{flex:1}}
 .rpbtn{border-color:var(--optic);color:var(--optic)}
+#end .rpbtn{border-color:var(--line);color:var(--chalk)} /* (v226) quieter on the match report */
 /* one slim strip in the top-left corner, over the stands: the whole court stays in view */
 #replayBar{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;background:rgba(9,15,28,.72);border:1px solid var(--line);border-radius:8px;padding:5px 6px 7px 8px;z-index:9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;overflow:hidden}
 #replayBar[hidden]{display:none}
@@ -11644,7 +11646,7 @@ function showEnd(w) {
   const GC = { 'Mega perfect': '#ff4f86', 'Ultra perfect': '#ffd54a', 'Perfect': '#d9f23e', 'Good': '#9fd0ff' };
   const gcol = lab => GC[lab] || (/^Too/.test(lab) ? '#ff5d4f' : '#ffc35a');
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const qcell = x => x ? `<span class="qw"><span class="qchip" style="--gc:${gcol(x.label)}">${esc(x.label)}</span><span class="qms">±${x.ms} ms</span></span>` : '–';
+  const qcell = x => x ? `<span class="qw"><span class="qchip">${esc(x.label)}</span><span class="qms">±${x.ms} ms</span></span>` : '–';
   const qx = [[qa[0].s, qa[1].s], [qa[0].r, qa[1].r], [qa[0].a, qa[1].a]];
   const barW = (r, k) => { const a = r[3], b = r[4]; if (!has(a) || !has(b)) return [has(a) ? (r.pct ? a : 100) : 0, has(b) ? (r.pct ? b : 100) : 0];
     if (r.pct) return [a, b]; if (r.ten) return [a * 10, b * 10]; const t = a + b; return t > 0 ? [100 * a / t, 100 * b / t] : [0, 0]; };
@@ -11652,7 +11654,7 @@ function showEnd(w) {
   const html = rows.map((r, k) => {
     const L = r.L, c = i => L === i ? ' lead' : '';
     let v0 = esc(r[1]), v1 = esc(r[2]);
-    if (k === 0) { v0 = `<span class="rbadge${c(0)}" style="--rc:${RC(R0)}">${R0.toFixed(1)}</span>`; v1 = `<span class="rbadge${c(1)}" style="--rc:${RC(R1)}">${R1.toFixed(1)}</span>`; }
+    if (k === 0) { v0 = `<span class="rbadge">${R0.toFixed(1)}<small>/10</small></span>`; v1 = `<span class="rbadge">${R1.toFixed(1)}<small>/10</small></span>`; }
     if (r[6]) { const q = qx[k - 7]; v0 = qcell(q[0]); v1 = qcell(q[1]); }
     const [w0, w1] = barW(r, k), bar = r[6] ? '' : `<div class="mbar"><i class="l${c(0)}" style="--w:${Math.max(0, Math.min(100, w0)).toFixed(1)}%"></i><i class="r${c(1)}" style="--w:${Math.max(0, Math.min(100, w1)).toFixed(1)}%"></i></div>`;
     return `<div class="mrow${k === 0 ? ' rate' : ''}"><div class="mv${c(0)}">${v0}</div><div class="mlab">${esc(r[0])}</div><div class="mv r${c(1)}">${v1}</div>${bar}</div>`;
