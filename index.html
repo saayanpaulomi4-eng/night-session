@@ -287,8 +287,8 @@ kbd.wide{min-width:52px}
 /* (v225) the match report as a broadcast stats card: names and who leads more stats on top, then each stat with the
    leader's number in their colour and a two-sided bar; the ratings as coloured badges; the timing grades as chips in the
    in-game grade colours (filled for the leader, outlined for the other) */
-.msheet{--c0:#eef2ea;--c1:#eef2ea;--dim:rgba(238,242,234,.42);display:grid;gap:0;font-variant-numeric:tabular-nums} /* (v226: one light tone for the leader, quiet grey for the other - no colour) */
-.mhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;padding:0 2px 10px;border-bottom:1px solid var(--line)}
+.msheet{--rule:rgba(160,185,230,.12);--c0:#eef2ea;--c1:#eef2ea;--dim:rgba(238,242,234,.42);display:grid;gap:0;font-variant-numeric:tabular-nums} /* (v226: one light tone for the leader, quiet grey for the other - no colour) */
+.mhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;padding:0 2px 10px;border-bottom:1px solid var(--rule)}
 .mpl{display:grid;gap:2px;justify-items:start;min-width:0}
 .mpl.r{justify-items:end;text-align:right}
 .mname{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);line-height:1;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -299,9 +299,9 @@ kbd.wide{min-width:52px}
 .mleads{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .mtag{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-bottom:3px}
 .mrows{display:grid}
-.mrow{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.6fr) minmax(78px,1fr);align-items:center;column-gap:8px;min-height:34px;padding:7px 2px;border-bottom:1px solid rgba(160,185,230,.08);position:relative}
+.mrow{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.6fr) minmax(78px,1fr);align-items:center;column-gap:8px;min-height:34px;padding:7px 2px;border-bottom:1px solid var(--rule);position:relative}
 .mrow:last-child{border-bottom:0}
-.mrow.rate{border-bottom-color:rgba(160,185,230,.2)}
+/* (v228: every divider the same shade, var(--rule)) */
 .mlab{font-family:var(--body);font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2}
 .mv{font-family:var(--display);font-size:21px;font-weight:400;color:var(--dim);line-height:1;text-align:left}
 .mv.r{text-align:right}
@@ -323,7 +323,7 @@ kbd.wide{min-width:52px}
 .qw{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}.mv.r .qw{align-items:flex-end}
 .mv .qms{font-family:var(--body);font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
 .mv.lead .qms{color:rgba(238,242,234,.7)}
-.mfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.mfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:12px;border-top:1px solid var(--rule)}
 .mpill{font-family:var(--body);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:2px 0}
 .mpill b{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.04em;margin:0 3px 0 6px;color:var(--chalk)}
 .mfoot .cxl{width:100%;font-family:var(--body);font-size:11px;color:var(--muted);line-height:1.35}
