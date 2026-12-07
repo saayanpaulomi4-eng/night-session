@@ -275,6 +275,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);lin
 .onpick{display:grid;gap:14px}
 .oncx{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;gap:8px;background:rgba(255,255,255,.03)}
 .oncxh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.oncxh h3{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.06em;text-transform:uppercase}.oncxh span{color:var(--muted);font-size:13px}
+.oncxseg.byhost button:not(.on){opacity:.4}
 .oncxseg button{min-width:0;padding:8px 8px;font-size:13px;letter-spacing:.03em;white-space:normal;line-height:1.15}
 #onCxTxt{margin:0;color:var(--muted);font-size:13px;line-height:1.45}#onCxTxt b{color:var(--chalk);font-weight:600}
 .onfmt button{min-width:0;padding:7px 6px;font-size:13px;letter-spacing:.03em;white-space:normal;line-height:1.15}
@@ -12192,7 +12193,12 @@ let netPingT = 0;
 // Each game tells the other what it picked (presence `cx`): if either picked Relay, the match uses the relay; if
 // either picked same Wi-Fi, the host waits that bit longer
 const NET_CX = ['lan', 'net', 'relay'];
-const netCxMode = R => { const a = settings.onCx, b = R && R.remote && R.remote.cx; return a === 'relay' || b === 'relay' ? 'relay' : a === 'lan' || b === 'lan' ? 'lan' : 'net'; };
+// (v240) a match with a friend connects the way the HOST picked - the friend's Online screen shows it once they join
+//  (and their own pick comes back when they leave). A random match still meets in the middle, as before.
+const netHostCx = () => (NET.mode !== 'random' && NET.role && NET.role !== 'host' && NET.R && NET.R.remote && NET_CX.includes(NET.R.remote.cx)) ? NET.R.remote.cx : null;
+const netCxMode = R => { const a = settings.onCx, b = R && R.remote && R.remote.cx;
+  if (NET.mode !== 'random' && NET.role) { if (NET.role === 'host') return a; if (NET_CX.includes(b)) return b; }
+  return a === 'relay' || b === 'relay' ? 'relay' : a === 'lan' || b === 'lan' ? 'lan' : 'net'; };
 const NET_CHROMIUM = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(b => /Chromium/.test(b.brand)));
 const NETB = { granted: false, stream: null, stopT: null, no: false, asked: false };
 const netMicCan = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof RTCPeerConnection === 'function');
@@ -12222,7 +12228,11 @@ const NET_CX_TXT = {
   lan: '<b>Pick this when you’re both on the same Wi-Fi.</b> Your devices link straight to each other inside the Wi-Fi: the fastest, about 10–20 ms. Your browser asks to use the microphone: that’s only so it can share this device’s address on the Wi-Fi, and nothing is recorded. School Wi-Fi usually blocks this; a phone’s hotspot that you both join works instead.',
   net: '<b>Pick this when you’re on different Wi-Fi</b> (each at home, say). Your devices link straight to each other over the internet, usually quicker than the relay. If they can’t, the match goes through the relay.',
   relay: '<b>Pick this if Direct won’t connect</b> (school and work Wi-Fi often blocks it). Everything goes through a server online: it always connects, but it’s laggier (often 100–250 ms). If either of you picks Relay, the match uses it.' };
-function renderOnCx() { const c = NET_CX.includes(settings.onCx) ? settings.onCx : 'net'; for (const b of document.querySelectorAll('#onCx button')) b.classList.toggle('on', b.dataset.c === c); $('onCxTxt').innerHTML = NET_CX_TXT[c]; }
+function netCxArrived() {
+  renderOnCx(); const hc = netHostCx();
+  if (hc && NET.cxSeen !== hc) { NET.cxSeen = hc; toast('Connection: ' + { lan: 'Direct · same Wi-Fi', net: 'Direct · different Wi-Fi', relay: 'Relay' }[hc] + ' - the host’s pick', 3600, 1); }
+}
+function renderOnCx() { const hc = netHostCx(), c = hc || (NET_CX.includes(settings.onCx) ? settings.onCx : 'net'); for (const b of document.querySelectorAll('#onCx button')) b.classList.toggle('on', b.dataset.c === c); $('onCx').classList.toggle('byhost', !!hc); $('onCxTxt').innerHTML = (hc ? '<b>Set by the host for this match.</b> ' : '') + NET_CX_TXT[c]; }
 const netFps = () => (NET.ftAvg ? Math.max(1, Math.min(240, Math.round(1000 / NET.ftAvg))) : 0);
 function netPingTick(now) {
   const el = document.getElementById('netPing'); if (!el) return;
@@ -12337,6 +12347,7 @@ function netRoom(code, role, rnd) {
       netArrive(R, kind, rk || kind, d.n, now);
       if (!(d.n > R.rn) || !d.p || typeof d.p !== 'object') return; // (late or repeated)
       if (NET.live && NET.cx && R.lastIn && now - R.lastIn > 400 && now - (NET.liveT || 0) > 3000) NET.cx.gaps++; // (a hiccup: nothing new for 0.4 s)
+      if (!R.remote || R.remote.cx !== d.p.cx) setTimeout(netCxArrived, 0); // (v240: the host's connection pick, on the friend's screen)
       R.rn = d.n; R.remote = d.p; R.lastIn = now; R.via = R.mix ? 'm' : kind; d.p.__at = now; // (v190: when it came in - for the ping)
       R.inbox.push(d.p); if (R.inbox.length > 40) R.inbox.shift(); // (every update, in order - not just the newest)
       if (R.cb) R.cb({ left: [] });
@@ -12575,7 +12586,7 @@ function netDualLink(code, role, R) {
   // Not up within 12 s, it is tried again, less often each time; if it drops during a match the relay carries on and it
   // is tried again.
   // (v193: none at all if this game picked Relay - and none tried if the other one did, see cx)
-  const RTC = !NET_NOP2P && settings.onCx !== 'relay' && typeof RTCPeerConnection === 'function' ? RTCPeerConnection : null;
+  const RTC = !NET_NOP2P && (settings.onCx !== 'relay' || (role !== 'host' && !R.rnd)) && typeof RTCPeerConnection === 'function' ? RTCPeerConnection : null; // (v240: a friend follows the host's pick)
   const cx = () => netCxMode(R);
   let micTries = 0; // (Safari, Firefox: the mic on for the first few tries on the same Wi-Fi - netMicHold)
   const micFirst = go => { if (cx() === 'lan' && !NET_CHROMIUM && NETB.granted && micTries < 3) { micTries++; netMicHold(14000).then(go); } else go(); };
@@ -12666,7 +12677,7 @@ function netDualLink(code, role, R) {
   };
   // a friend joining by code can always be found on the relay, even if the direct route's server can't be reached
   if (!rnd) startRelay(id);
-  const Peer = !NET_NOP2P && (rnd || settings.onCx !== 'relay') && (window.Peer || (window.peerjs && window.peerjs.Peer)); // (v193: none for Relay, but to find a random opponent)
+  const Peer = !NET_NOP2P && (rnd || settings.onCx !== 'relay' || role !== 'host') && (window.Peer || (window.peerjs && window.peerjs.Peer)); // (v193: none for Relay, but to find a random opponent)
   if (!Peer) { pErr = rnd ? 'net' : 'nomatch'; if (rnd) setTimeout(() => R.fail('net'), 0); }
   else try {
     if (role === 'host') {
@@ -12862,6 +12873,7 @@ function netLeave() {
   clearTimeout(NET.timer); NET.timer = null; clearTimeout(NET.qTimer); clearInterval(NET.keep); NET.keep = null;
   DROPMK.on = false; DROPMK.vis = 0; { const t = document.getElementById('dropTag'); if (t) t.style.display = 'none'; }
   if (NET.R) { const R = NET.R; NET.R = null; R.leave(); }
+  NET.cxSeen = null; try { renderOnCx(); } catch (e) {} // (v240: back to your own connection pick)
   if (NET.RX) { const X = NET.RX; NET.RX = null; for (const k in X) { try { X[k].leave(); } catch (e) {} } }
   NET.live = false; NET.role = null; NET.mid = null; NET.startedMid = null; NET.buf.length = 0; NET.evPend.length = 0; NET.acts.length = 0;
   cfg.net = false;
@@ -14023,7 +14035,10 @@ const NET_FMT_TXT = { S: 'You get a 4-letter code to send your friend. Your matc
   C: 'Doubles for up to four people: friends join with your code, CPU players take any spot left open, and you start the match.' };
 function renderOnFmt() { const f = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; for (const b of document.querySelectorAll('#onFmt button')) b.classList.toggle('on', b.dataset.f === f); $('onFmtTxt').textContent = NET_FMT_TXT[f]; }
 $('onFmt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_FIX[b.dataset.f]) return; settings.onFmt = b.dataset.f; saveSettings(); AU.ui(); renderOnFmt(); }, L);
-$('onCx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_CX.includes(b.dataset.c)) return; settings.onCx = b.dataset.c; saveSettings(); AU.ui(); renderOnCx(); }, L);
+$('onCx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !NET_CX.includes(b.dataset.c)) return;
+  if (netHostCx()) { toast('The host picks the connection for this match', 2600, 1); return; } // (v240)
+  settings.onCx = b.dataset.c; saveSettings(); AU.ui(); renderOnCx();
+  if (NET.role === 'host' && NET.R && !NET.live) { try { NET.R.presence({ cx: settings.onCx }); for (const k in (NET.RX || {})) { const X = NET.RX[k]; if (X && X.presence) X.presence({ cx: settings.onCx }); } } catch (e) {} } }, L);
 $('onStart').addEventListener('click', () => { AU.ui(); if (NET.role === 'host' && NET.fmt === 'C' && !NET.live && !NET.mid && netRooms().some(R => R.remote)) startNetMatch(); }, L);
 $('onRandom').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); netFindRandom(); } }, L);
 const netJoinNow = () => { const c = $('onCode').value.trim().toUpperCase(); if (!netCodeOk(c)) { netStatus('Codes are 4 letters or numbers, like K7QF.'); return; } AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); netOpen(c, 'guest'); } };
