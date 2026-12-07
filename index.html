@@ -137,6 +137,8 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 .cut .cflash{position:absolute;inset:0;background:#fff8e0;opacity:0;pointer-events:none}
 .cut .csub{position:absolute;left:0;right:0;bottom:calc(13vh + 18px);text-align:center;font-family:var(--display);font-weight:600;font-size:clamp(16px,2.4vw,26px);letter-spacing:.24em;text-transform:uppercase;color:#f6e7b8;text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;transition:opacity .35s}
 .cut .csub.on{opacity:1}
+.cut .csub.hit{animation:csubhit .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes csubhit{0%{transform:scale(1.35);letter-spacing:.6em;opacity:0}100%{transform:scale(1);opacity:1}}
 .cut .csub.lyric{text-transform:lowercase;font-family:var(--body);font-weight:500;letter-spacing:.34em;color:#dff2ff;text-shadow:0 0 10px rgba(110,190,255,.95),0 0 28px rgba(70,150,255,.6)}
 .cut .ccold{position:absolute;inset:0;background:linear-gradient(180deg,rgba(220,236,255,.16),rgba(170,200,235,.08));mix-blend-mode:screen;opacity:0;transition:opacity .8s;pointer-events:none}
 .cut.cold .ccold{opacity:1}
@@ -3969,54 +3971,82 @@ const summonFx = (() => {
     },
   };
 })();
-// (v238) Ansh's summoning cutscene, after the snow chase in the edit the player sent (reference only): the match
-//  freezes, the world goes cold, white and snowy, and it plays in cuts (about 15 s; H or a tap skips it):
-//   S1 0.6  wide and low behind Saayan: Ansh sprints away across the back of the court, Saayan walks after him
-//   S2 3.0  close on Saayan's face as he walks - he doesn't hurry
-//   S3 4.3  tracking Ansh from the side: he slows, staggers, and drops to his knees, hands on his thighs, panting
-//   S4 6.4  from the ground past Ansh, looking up: Saayan walks in and stops right over him
-//   S5 7.8  close on Ansh, turned round, looking up at him
-//   S6 8.8  over Saayan's shoulder; he holds out his hand: "Ansh, stop scamming and join me at my side and fight with me."
-//   S7 12.0 wide: Ansh takes it and gets up - a gold burst, the colour comes back, ANSH has joined the fight
-//   14.2   a white flash, and play goes on from the frozen moment (everyone back where the match left them)
-// The players run on the game's own gait (their positions are moved along the path and their facing set); the kneel,
-// the slump, the look up and the reach are laid over the finished pose. Everything new it draws is compiled at the
-// start of Saayan's matches (see warmSummon), so none of it stalls the game on high graphics.
+// (v239) Ansh's summoning cutscene: the snow chase, now away from the court - in a snowbound forest of bare trees (built
+//  far off to one side of the stadium, behind thick fog), cut like the edit the player sent (reference only). ~16 s,
+//  H or a tap skips it:
+//   S1 0.5  wide and low behind Saayan: Ansh sprints off between the trees, Saayan walks after him
+//   S2 2.6  in front of Ansh as he runs, looking back over his shoulder              (the heartbeat quickens)
+//   S3 3.6  BOOM - an extreme close-up of Saayan, walking
+//   S4 4.5  tracking Ansh: he slows, staggers and goes down on his knees in slow motion - BOOM as he hits the snow
+//   S5 6.6  at snow level: Saayan's feet walk into frame beside him and stop
+//   S6 7.6  from the ground, looking up at Saayan standing over him
+//   S7 8.8  close on Ansh, turned round, looking up
+//   S8 9.8  over Saayan's shoulder; he holds out his hand: "Ansh, stop scamming and join me at my side and fight with me."
+//   S9 13.0 Ansh takes it and stands - BOOM: a gold shockwave blows the snow away, the colour comes back,
+//           ANSH has joined the fight; then a white flash and play goes on where the match froze
+// The players run on the game's own gait; the kneel, the look back and up, the reaches and the calm walk are laid over
+// their finished poses. Everything new it draws is compiled at the start of Saayan's matches (see warmSummon).
 const CUT = (() => {
-  const D = 15.0, $c = () => $('cut');
-  let on = false, t = 0, a = null, me = null, built = false, snow, snowP, snowV, snowG, shock, shock2, flashT = -1, flashC = '#fff8e0', shake = 0;
-  let keepMe = null, keepA = null, keepTS = 1, keepInc = null, keepPl = null, lit = null, fogS = null, typed = '', sav = null, shot = -1, burst = false, restored = false;
-  let dx = 1, sz = 1, zc = 15, X0 = 0, uS = 0, uA = 0, uK = 0, vA = 0, kneel = 0, reach = 0, reachA = 0, look = 0, tired = 0;
-  const gp = new THREE.Vector3(), gt = new THREE.Vector3(), tmp = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3();
+  const D = 16.0, $c = () => $('cut');
+  let on = false, t = 0, a = null, me = null, built = false, snow, snowP, snowV, snowG, shock, shock2, set, ground, trunks, branches, flashT = -1, flashC = '#fff8e0', shake = 0;
+  let keepMe = null, keepA = null, keepTS = 1, keepInc = null, keepPl = null, lit = null, fogS = null, skyV = null, typed = '', sav = null, shot = -1, burst = false, restored = false, kneeBoom = false;
+  let uS = 0, uA = 0, uK = 0, vA = 0, kneel = 0, reach = 0, reachA = 0, look = 0, tired = 0, lookBack = 0, hb = 0, wind = null, blowT = -1;
+  const SX = 150, ZC = 0; // (the forest set: well away from the stadium, hidden from it by the fog)
+  const gp = new THREE.Vector3(), tmp = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3();
   const q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'XZY');
   const sm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), seg = (x, a0, a1) => sm((x - a0) / (a1 - a0));
-  const NS = 900;
+  const NS = 1500;
   const addM = (m) => { m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending; scene.add(m); m.visible = false; return m; };
   function build() {
     if (built) return; built = true;
-    snowG = new THREE.BufferGeometry(); snowP = new Float32Array(NS * 3); snowV = new Float32Array(NS * 2);
-    for (let i = 0; i < NS; i++) { snowP[i * 3] = (Math.random() - 0.5) * 16; snowP[i * 3 + 1] = Math.random() * 7; snowP[i * 3 + 2] = (Math.random() - 0.5) * 16; snowV[i * 2] = 0.5 + Math.random() * 0.7; snowV[i * 2 + 1] = Math.random() * 6.28; }
+    snowG = new THREE.BufferGeometry(); snowP = new Float32Array(NS * 3); snowV = new Float32Array(NS * 3);
+    for (let i = 0; i < NS; i++) { snowP[i * 3] = (Math.random() - 0.5) * 16; snowP[i * 3 + 1] = Math.random() * 7; snowP[i * 3 + 2] = (Math.random() - 0.5) * 16; snowV[i * 3] = 0.8 + Math.random() * 1.0; snowV[i * 3 + 1] = Math.random() * 6.28; snowV[i * 3 + 2] = 0; }
     snowG.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
     snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: 0xffffff, size: 2.6, sizeAttenuation: false, transparent: true, depthWrite: false, opacity: 0.9 })); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
     shock = addM(new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 72), new THREE.MeshBasicMaterial({ color: 0xffe6a0, side: THREE.DoubleSide }))); shock.rotation.x = -Math.PI / 2;
     shock2 = addM(new THREE.Mesh(new THREE.RingGeometry(0.6, 1.0, 72), new THREE.MeshBasicMaterial({ color: 0xffb02e, side: THREE.DoubleSide }))); shock2.rotation.x = -Math.PI / 2;
+    // the forest: deep snow, and bare dark trunks with a few dead branches, leaving a clear run down the middle
+    set = new THREE.Group(); set.visible = false; set.position.set(SX, 0, ZC); scene.add(set);
+    const gg = new THREE.PlaneGeometry(140, 140, 70, 70); gg.rotateX(-Math.PI / 2);
+    { const pa = gg.attributes.position; for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), z = pa.getZ(k), d = Math.abs(z); pa.setY(k, d < 2.2 ? -0.005 : Math.min(0.35, (d - 2.2) * 0.04) * (0.6 + 0.4 * Math.sin(x * 0.7 + z * 0.4)) - 0.005); } gg.computeVertexNormals(); }
+    ground = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ color: 0xeef2f7, roughness: 0.95, metalness: 0 })); ground.receiveShadow = true; set.add(ground);
+    const N = 170, tg = new THREE.CylinderGeometry(0.09, 0.2, 11, 7); tg.translate(0, 5.5, 0);
+    const bg = new THREE.CylinderGeometry(0.02, 0.05, 2.2, 5); bg.translate(0, 1.1, 0);
+    const bark = new THREE.MeshStandardMaterial({ color: 0x2a2a2f, roughness: 0.9, metalness: 0 });
+    trunks = new THREE.InstancedMesh(tg, bark, N); branches = new THREE.InstancedMesh(bg, bark, N * 3);
+    const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), e2 = new THREE.Euler();
+    let r = 7; const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+    for (let k = 0; k < N; k++) {
+      let x, z; do { x = (rnd() - 0.5) * 70; z = (rnd() - 0.5) * 60; } while (Math.abs(z) < 2.6 + rnd() * 1.5);
+      const s0 = 0.7 + rnd() * 0.7; e2.set((rnd() - 0.5) * 0.08, rnd() * 6.28, (rnd() - 0.5) * 0.08); qq.setFromEuler(e2); ps.set(x, -0.1, z); sc.set(s0, 0.8 + rnd() * 0.5, s0);
+      m4.compose(ps, qq, sc); trunks.setMatrixAt(k, m4);
+      for (let b = 0; b < 3; b++) { e2.set(0.7 + rnd() * 0.6, rnd() * 6.28, 0, 'YXZ'); qq.setFromEuler(e2); ps.set(x, 3 + rnd() * 5, z); sc.setScalar(0.7 + rnd() * 0.8); m4.compose(ps, qq, sc); branches.setMatrixAt(k * 3 + b, m4); }
+    }
+    trunks.castShadow = branches.castShadow = false; set.add(trunks); set.add(branches);
   }
-  // a point on the chase line: u along it, off toward the net, height y
-  const W = (u, off, y, out) => (out || tmp).set(X0 + dx * u, y, zc - sz * off);
-  // the world goes cold: fog closes in, pale blue-white; the lights flatten; the picture loses its colour
+  // a point on the chase line (running +x through the forest): u along it, off to one side, height y
+  const W = (u, off, y, out) => (out || tmp).set(SX - 8 + u, y, ZC - off);
+  // ---- sound: wind, a heartbeat, booms (made on the spot with the game's own audio) ----
+  const A = () => (AU && AU.ctx && AU.master && settings.sound) ? AU.ctx : null;
+  function thump(gain, f0) { const c = A(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(f0 || 62, t0); o.frequency.exponentialRampToValueAtTime(34, t0 + 0.16); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.connect(g); g.connect(AU.master); o.start(t0); o.stop(t0 + 0.25); }
+  function boom(gain) { const c = A(); if (!c) return; const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(26, t0 + 0.9); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2); o.connect(g); g.connect(AU.master); o.start(t0); o.stop(t0 + 1.25);
+    const n = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(); n.buffer = AU.noise; f.type = 'lowpass'; f.frequency.value = 420; g2.gain.setValueAtTime(gain * 0.7, t0); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7); n.connect(f); f.connect(g2); g2.connect(AU.master); n.start(t0); n.stop(t0 + 0.75); }
+  function windOn(on1) { const c = A(); if (on1) { if (!c || wind) return; const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = AU.noise; n.loop = true; f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6; g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.16, c.currentTime + 0.8); n.connect(f); f.connect(g); g.connect(AU.master); n.start(); wind = { n, g, f }; }
+    else if (wind) { try { const c2 = AU.ctx; wind.g.gain.cancelScheduledValues(c2.currentTime); wind.g.gain.setValueAtTime(Math.max(0.0001, wind.g.gain.value), c2.currentTime); wind.g.gain.exponentialRampToValueAtTime(0.0001, c2.currentTime + 0.4); wind.n.stop(c2.currentTime + 0.45); } catch (e) {} wind = null; } }
+  // the world goes cold: the forest, fog closing in pale blue-white, flat light, the colour drained
   function cold(k) {
     if (!lit) lit = { hemi: hemi.intensity, key: key.intensity, fill: fill.intensity, rim: rim.intensity };
     if (!fogS && scene.fog) fogS = { near: scene.fog.near, far: scene.fog.far, col: scene.fog.color.getHex(), bg: scene.background && scene.background.isColor ? scene.background.getHex() : null };
-    hemi.intensity = lit.hemi * (1 + 0.35 * k); key.intensity = lit.key * (1 - 0.55 * k); fill.intensity = lit.fill * (1 + 0.3 * k); rim.intensity = lit.rim;
+    hemi.intensity = lit.hemi * (1 + 0.45 * k); key.intensity = lit.key * (1 - 0.6 * k); fill.intensity = lit.fill * (1 + 0.3 * k); rim.intensity = lit.rim;
     if (fogS) {
-      scene.fog.near = fogS.near + (3 - fogS.near) * k; scene.fog.far = fogS.far + (36 - fogS.far) * k;
-      tmp.set(0, 0, 0); const c0 = new THREE.Color(fogS.col), c1 = new THREE.Color(0xdbe4ee); scene.fog.color.copy(c0).lerp(c1, k);
+      scene.fog.near = fogS.near + (2 - fogS.near) * k; scene.fog.far = fogS.far + (30 - fogS.far) * k;
+      const c0 = new THREE.Color(fogS.col), c1 = new THREE.Color(0xd9e2ec); scene.fog.color.copy(c0).lerp(c1, k);
       if (fogS.bg !== null) { const b0 = new THREE.Color(fogS.bg); scene.background.copy(b0).lerp(c1, k); }
     }
-    const cv = renderer.domElement; cv.style.filter = k > 0.01 ? `saturate(${(1 - 0.72 * k).toFixed(3)}) contrast(${(1 + 0.06 * k).toFixed(3)}) brightness(${(1 + 0.05 * k).toFixed(3)}) hue-rotate(${(-6 * k).toFixed(1)}deg)` : '';
+    const cv = renderer.domElement; cv.style.filter = k > 0.01 ? `saturate(${(1 - 0.75 * k).toFixed(3)}) contrast(${(1 + 0.1 * k).toFixed(3)}) brightness(${(1 + 0.04 * k).toFixed(3)}) hue-rotate(${(-8 * k).toFixed(1)}deg)` : '';
   }
-  function moveTo(h, u, off, vu, voff) { W(u, off, 0); h.pos.x = tmp.x; h.pos.z = tmp.z; h.vel.x = dx * vu; h.vel.z = -sz * (voff || 0); }
-  function warp() { for (const i of [0, 2]) { const Mo = models[i]; if (Mo) { Mo.rpos = null; } } }
+  function moveTo(h, u, off, vu, voff) { W(u, off, 0); h.pos.x = tmp.x; h.pos.z = tmp.z; h.vel.x = vu; h.vel.z = -(voff || 0); }
+  function warp() { for (const i of [0, 2]) { const Mo = models[i]; if (Mo) Mo.rpos = null; } }
   function face(i, fx, snap) { const Mo = models[i]; if (!Mo) return; Mo.cutYaw = fx > 0 ? Math.PI / 2 : -Math.PI / 2; if (snap) Mo.cutSnap = true; }
   function restore() {
     if (restored) return; restored = true;
@@ -4026,37 +4056,39 @@ const CUT = (() => {
     if (keepInc) { sim.incomingTo = keepInc; keepInc = null; } if (keepPl) { me.plan = keepPl[0]; a.plan = keepPl[1]; keepPl = null; }
     a.slump = 0; a.cheer = 0; me.cheer = 0; me.slump = 0;
     for (const i of [0, 2]) { const Mo = models[i]; if (Mo) { Mo.cutYaw = undefined; Mo.cutSnap = false; Mo.rpos = null; } }
-    kneel = reach = reachA = look = tired = 0;
+    kneel = reach = reachA = look = tired = lookBack = 0;
+    if (set) set.visible = false; if (skyV !== null && window.__sky) { window.__sky.visible = skyV; skyV = null; }
+    windOn(false);
   }
   const api = {
     get on() { return on; }, get t() { return t; }, riseU: 1, fxV: -1, build,
-    // (warm-up) every object the cutscene draws, shown for a moment under the court and compiled
-    warmObjects() { build(); return [snow, shock, shock2]; },
+    warmObjects() { build(); return [snow, shock, shock2, set]; },
     start(ath) {
-      if (on) return; build(); on = true; t = 0; a = ath; me = sim.P[0]; burst = false; restored = false; flashT = 0; flashC = '#ffffff'; shake = 0; typed = ''; shot = -1;
+      if (on) return; build(); on = true; t = 0; a = ath; me = sim.P[0]; burst = false; restored = false; kneeBoom = false; flashT = 0; flashC = '#ffffff'; shake = 0; typed = ''; shot = -1; hb = 0; blowT = -1;
       api.riseU = 1; api.fxV = -1;
       keepMe = Object.assign({}, me.anim); keepA = Object.assign({}, a.anim);
       sav = [me.pos.x, me.pos.z, me.vel.x, me.vel.z, a.pos.x, a.pos.z, a.vel.x, a.vel.z];
-      keepInc = sim.incomingTo; keepPl = [me.plan, a.plan]; sim.incomingTo = () => false; me.plan = null; a.plan = null; // (no one gets ready for the frozen ball)
-      keepTS = sim.S.timeScale; // (the summon comes on a strike, in the hit's freeze-frame: the players' bodies run at full speed in the cutscene)
+      keepInc = sim.incomingTo; keepPl = [me.plan, a.plan]; sim.incomingTo = () => false; me.plan = null; a.plan = null;
+      keepTS = sim.S.timeScale;
       for (const h of [me, a]) { h.anim.active = false; h.anim.s = 0; h.anim.prep = false; h.anim.cap = 0; }
-      // the chase runs along the back of Saayan's half, toward the side with more room
-      sz = Math.sign(me.pos.z) || 1; zc = sz * 15.2; dx = me.pos.x > 0 ? -1 : 1; X0 = -dx * 8;
-      kneel = reach = reachA = look = tired = 0; uS = 0; uA = 2; uK = 13.6; vA = 0;
-      const c = $c(); c.hidden = false; c.classList.remove('bars', 'dark', 'cold'); $('cutTitle').classList.remove('on', 'slam'); $('cutSub').classList.remove('on', 'lyric'); $('cutSub').textContent = '';
+      kneel = reach = reachA = look = tired = lookBack = 0; uS = 0; uA = 2; uK = 13.6; vA = 0;
+      set.visible = true; if (window.__sky) { skyV = window.__sky.visible; window.__sky.visible = false; }
+      const c = $c(); c.hidden = false; c.classList.remove('bars', 'dark', 'cold'); $('cutTitle').classList.remove('on', 'slam'); $('cutSub').classList.remove('on', 'lyric', 'hit'); $('cutSub').textContent = '';
       $('cutLine').classList.remove('on'); $('cutLineT').textContent = '';
       c.querySelector('.cflash').style.background = '#ffffff'; c.querySelector('.cflash').style.opacity = '1';
-      renderer.domElement.style.transition = 'none';
       requestAnimationFrame(() => { c.classList.add('bars', 'dark', 'cold'); });
       $('hud').style.visibility = 'hidden';
-      try { AU.ooh(0.6); } catch (e) {}
+      windOn(true); boom(0.5);
     },
     stop() {
       if (lit) { hemi.intensity = lit.hemi; key.intensity = lit.key; fill.intensity = lit.fill; rim.intensity = lit.rim; lit = null; }
       if (fogS && scene.fog) { scene.fog.near = fogS.near; scene.fog.far = fogS.far; scene.fog.color.setHex(fogS.col); if (fogS.bg !== null && scene.background && scene.background.isColor) scene.background.setHex(fogS.bg); fogS = null; }
       renderer.domElement.style.filter = '';
+      if (set) set.visible = false; if (skyV !== null && window.__sky) { window.__sky.visible = skyV; skyV = null; }
+      windOn(false);
       if (!on && $('cut').hidden) return; on = false; $('cut').hidden = true; $('hud').style.visibility = '';
       if (built) { snow.visible = false; shock.visible = false; shock2.visible = false; }
+      const vg = $c().querySelector('.cvig'); if (vg) vg.style.transform = '';
     },
     end() {
       if (!on) return;
@@ -4065,13 +4097,13 @@ const CUT = (() => {
       summonFx.reset(); api.stop();
     },
     skip() { if (on) api.end(); },
-    // laid over each player's finished pose while it plays
     pose(i, h, Mo) {
       if (!on || restored || !Mo || !Mo.legL) return;
-      if (h === a || h === me) { Mo.neck.rotation.set(0, 0, 0); Mo.headG.rotation.set(0, 0, 0); } // (no one watches the frozen ball)
+      if (h === a || h === me) { Mo.neck.rotation.set(0, 0, 0); Mo.headG.rotation.set(0, 0, 0); }
       if (h === a) {
         const k = kneel;
-        if (tired > 0 || k > 0) { Mo.torso.rotation.x += 0.22 * tired * (1 - k); }
+        if (lookBack > 0) { Mo.neck.rotation.y += 0.75 * lookBack; Mo.headG.rotation.y += 0.55 * lookBack; Mo.chest.rotation.y += 0.25 * lookBack; }
+        if (tired > 0 && k < 1) Mo.torso.rotation.x += 0.22 * tired * (1 - k);
         if (k > 0.001) {
           Mo.body.position.y += (-0.43 - Mo.body.position.y) * k; Mo.body.position.x *= 1 - k; Mo.body.position.z *= 1 - k; Mo.body.rotation.y *= 1 - k;
           for (const [L, sd] of [[Mo.legL, 1], [Mo.legR, -1]]) {
@@ -4079,101 +4111,111 @@ const CUT = (() => {
             eu.set(1.6, 0, 0, 'XYZ'); q.setFromEuler(eu); L.knee.quaternion.slerp(q, k);
             eu.set(0.35, 0, 0, 'XYZ'); q.setFromEuler(eu); L.foot.quaternion.slerp(q, k);
           }
-          const pant = 0.045 * Math.sin(t * 7.5) * (1 - look * 0.5);
+          const pant = 0.05 * Math.sin(t * 8) * (1 - look * 0.5);
           Mo.torso.rotation.x += k * (0.34 - 0.2 * look) + pant; Mo.chest.rotation.x += k * (0.16 - 0.1 * look) + pant * 0.6;
           Mo.neck.rotation.x += k * (0.38 - 1.0 * look); Mo.headG.rotation.x += k * (0.12 - 0.28 * look);
           const ka = k * (1 - reachA);
-          for (const [A, sd] of [[Mo.armL, 1], [Mo.armR, -1]]) {
-            eu.set(-0.55, 0, sd * 0.2, 'XZY'); q.setFromEuler(eu); A.sh.quaternion.slerp(q, ka);
-            eu.set(-0.75, 0, 0, 'XYZ'); q.setFromEuler(eu); A.elbow.quaternion.slerp(q, ka); A.hand.quaternion.slerp(q.identity(), ka);
+          for (const [Ar, sd] of [[Mo.armL, 1], [Mo.armR, -1]]) {
+            eu.set(-0.55, 0, sd * 0.2, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, ka);
+            eu.set(-0.75, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, ka); Ar.hand.quaternion.slerp(q.identity(), ka);
           }
         }
-        if (reachA > 0.001) { const A = (a.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = A === Mo.armL ? 1 : -1;
-          eu.set(-2.0 + 0.6 * (1 - kneel), 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); A.sh.quaternion.slerp(q, reachA);
-          eu.set(-0.2, 0, 0, 'XYZ'); q.setFromEuler(eu); A.elbow.quaternion.slerp(q, reachA); }
+        if (reachA > 0.001) { const Ar = (a.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1;
+          eu.set(-2.0 + 0.6 * (1 - kneel), 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, reachA);
+          eu.set(-0.2, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, reachA); }
       }
-      if (h === me && shot <= 4) { Mo.torso.rotation.x -= 0.12; Mo.chest.rotation.x -= 0.05; Mo.body.position.y += 0.04; // (a calm, upright walk - not the ready crouch)
-        const A = (me.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = A === Mo.armL ? 1 : -1, sw = Math.hypot(me.vel.x, me.vel.z) > 0.2 ? 0.32 * Math.sin(uS * Math.PI / 0.78) : 0; // (the free arm hangs and swings with the stride)
-        eu.set(sw, 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); A.sh.quaternion.copy(q); eu.set(-0.2 - 0.1 * Math.max(0, -sw), 0, 0, 'XYZ'); q.setFromEuler(eu); A.elbow.quaternion.copy(q); A.hand.quaternion.identity(); }
+      if (h === me && shot <= 6) { Mo.torso.rotation.x -= 0.12; Mo.chest.rotation.x -= 0.05; Mo.body.position.y += 0.04;
+        const Ar = (me.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1, sw = Math.hypot(me.vel.x, me.vel.z) > 0.2 ? 0.32 * Math.sin(uS * Math.PI / 0.78) : 0;
+        eu.set(sw, 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.copy(q); eu.set(-0.2 - 0.1 * Math.max(0, -sw), 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.copy(q); Ar.hand.quaternion.identity();
+        const Rr = Ar === Mo.armL ? Mo.armR : Mo.armL; eu.set(-0.6 * sw - 0.1, 0, -sd * 0.12, 'XZY'); q.setFromEuler(eu); Rr.sh.quaternion.copy(q); eu.set(-0.4, 0, 0, 'XYZ'); q.setFromEuler(eu); Rr.elbow.quaternion.copy(q); } // (the racket carried low at his side)
       if (h === me && reach > 0.001) {
-        const A = (me.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = A === Mo.armL ? 1 : -1;
-        eu.set(-1.05, 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); A.sh.quaternion.slerp(q, reach);
-        eu.set(-0.3, 0, 0, 'XYZ'); q.setFromEuler(eu); A.elbow.quaternion.slerp(q, reach);
+        const Ar = (me.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1;
+        eu.set(-1.05, 0, sd * 0.1, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, reach);
+        eu.set(-0.3, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, reach);
         Mo.neck.rotation.x += 0.22 * reach; Mo.chest.rotation.x += 0.08 * reach;
       }
       Mo.root.updateMatrixWorld(true);
     },
-    tick(dt) {
-      t += dt;
+    tick(dt0) {
+      // slow motion as he falls
+      const slo = t > 5.45 && t < 6.15 ? 0.32 : 1, dt = dt0 * slo; t += dt;
       const c = $c(), sub = $('cutSub'), line = $('cutLine'), lt = $('cutLineT');
-      const ns = t < 3.0 ? 1 : t < 4.3 ? 2 : t < 6.4 ? 3 : t < 7.8 ? 4 : t < 8.8 ? 5 : t < 12.0 ? 6 : 7;
-      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot > 1) try { AU.whoosh(0); } catch (e) {} }
+      const ns = t < 2.6 ? 1 : t < 3.6 ? 2 : t < 4.5 ? 3 : t < 6.6 ? 4 : t < 7.6 ? 5 : t < 8.8 ? 6 : t < 9.8 ? 7 : t < 13.0 ? 8 : 9;
+      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 3 || shot === 6) { boom(0.75); shake = Math.max(shake, 0.25); } else if (shot > 1) try { AU.whoosh(0); } catch (e) {} }
+      // the heartbeat: quickening through the chase, slow and heavy in the stand-off, gone when he joins
+      const bpm = t < 6 ? 78 + 70 * seg(t, 0.5, 5.4) : t < 13.6 ? 62 : 0;
+      if (bpm > 0) { hb += dt0 * bpm / 60; if (hb >= 1) { hb -= 1; thump(t < 6 ? 0.55 : 0.75); setTimeout(() => thump(0.35, 54), 150); const vg = c.querySelector('.cvig'); if (vg) { vg.style.transition = 'none'; vg.style.transform = 'scale(0.94)'; requestAnimationFrame(() => { vg.style.transition = 'transform .35s ease-out'; vg.style.transform = 'scale(1)'; }); } } }
       if (!restored) {
-        sim.S.timeScale = 1;
-        // ---- where everyone is ----
+        sim.S.timeScale = slo;
         let vS = 0, vAu = 0, offA = 0, vOff = 0;
-        if (t < 6.4) { vS = t < 0.6 ? 0 : 1.6; uS = Math.max(0, t - 0.6) * 1.6; }
-        if (shot <= 2) { vAu = t < 0.6 ? 0 : 5.6; uA = 2 + Math.max(0, t - 0.6) * 5.6; }
-        else if (shot === 3) {
-          if (cutNow) { uA = 9.2; vA = 4.8; }
+        if (t < 7.6) { vS = t < 0.5 ? 0 : 1.6; uS = Math.max(0, t - 0.5) * 1.6; }
+        if (shot <= 3) { vAu = t < 0.5 ? 0 : 5.6; uA = 2 + Math.max(0, t - 0.5) * 5.6; lookBack = shot === 2 ? seg(t, 2.7, 3.0) * (1 - seg(t, 3.35, 3.55)) : 0; }
+        else if (shot === 4) {
+          if (cutNow) { uA = 9.2; vA = 4.8; lookBack = 0; }
           vA = 4.8 * (1 - seg(t, 4.85, 5.62)); uA += vA * dt; vAu = vA;
           tired = seg(t, 4.6, 5.3);
           const st = seg(t, 4.85, 5.1) * (1 - seg(t, 5.5, 5.62)); offA = 0.22 * Math.sin((t - 4.85) * 10) * st; vOff = 2.2 * Math.cos((t - 4.85) * 10) * st;
           if (t > 4.85) a.slump = 2;
           kneel = t < 5.5 ? 0 : t < 5.85 ? Math.pow((t - 5.5) / 0.35, 1.6) : 1;
+          if (kneel >= 1 && !kneeBoom) { kneeBoom = true; boom(0.9); shake = 0.5; flashT = 0; flashC = '#dfe9f5'; }
           uK = uA;
         }
-        if (shot >= 4) { uA = uK; vAu = 0; kneel = shot === 7 ? 1 - seg(t, 12.1, 12.8) : 1; }
-        if (shot === 4) { const k = Math.min(1, (t - 6.4) / 1.25), e = 1 - Math.pow(1 - k, 2); uS = uK - 3.2 + 2.15 * e; vS = k < 1 ? 2.15 * 2 * (1 - k) / 1.25 : 0; }
-        if (shot >= 5) { uS = uK - 1.05; vS = 0; }
+        if (shot >= 5) { uA = uK; vAu = 0; kneel = shot === 9 ? 1 - seg(t, 13.1, 13.75) : 1; }
+        if (shot === 5) { const k = Math.min(1, (t - 6.6) / 0.85), e = 1 - Math.pow(1 - k, 2); uS = uK - 2.6 + 1.65 * e; vS = k < 1 ? 1.65 * 2 * (1 - k) / 0.85 : 0; }
+        if (shot >= 6) { uS = uK - 0.95; vS = 0; }
         moveTo(me, uS, 0, vS, 0); moveTo(a, uA, offA, vAu, vOff);
         if (cutNow) warp();
-        face(0, dx, cutNow); face(2, shot >= 5 ? -dx : dx, cutNow);
-        look = shot === 5 ? seg(t, 7.9, 8.4) : shot === 6 ? 1 : shot === 7 ? 1 - 0.6 * seg(t, 12.1, 12.8) : 0;
-        reach = shot === 6 ? seg(t, 9.0, 9.6) : shot === 7 ? 1 - seg(t, 12.7, 13.2) : 0;
-        reachA = shot === 6 ? seg(t, 11.3, 11.9) : shot === 7 ? 1 - seg(t, 12.6, 13.1) : 0;
-        if (shot === 7 && t > 12.1) a.slump = 0;
-        if (t > 12.85 && !burst) { burst = true; flashT = 0; flashC = '#fff1c4'; shake = 0.45; a.cheer = 1.4; a.cheerKind = 'big'; try { AU.ooh(1); AU.applause(1); } catch (e) {} }
+        face(0, 1, cutNow); face(2, shot >= 7 ? -1 : 1, cutNow);
+        look = shot === 7 ? seg(t, 8.9, 9.4) : shot === 8 ? 1 : shot === 9 ? 1 - 0.6 * seg(t, 13.1, 13.75) : 0;
+        reach = shot === 8 ? seg(t, 10.0, 10.6) : shot === 9 ? 1 - seg(t, 13.7, 14.2) : 0;
+        reachA = shot === 8 ? seg(t, 12.3, 12.9) : shot === 9 ? 1 - seg(t, 13.6, 14.1) : 0;
+        if (shot === 9 && t > 13.1) a.slump = 0;
+        if (t > 13.8 && !burst) { burst = true; blowT = 0; flashT = 0; flashC = '#fff1c4'; shake = 0.8; a.cheer = 1.4; a.cheerKind = 'big'; boom(1); try { AU.ooh(1); AU.applause(1); } catch (e) {} windOn(false); }
       }
       // ---- the look ----
-      const coldK = (t < 0.5 ? seg(t, 0, 0.5) : 1) * (1 - seg(t, 12.85, 13.6));
+      const coldK = (t < 0.4 ? seg(t, 0, 0.4) : 1) * (1 - seg(t, 13.8, 14.6));
       cold(coldK); c.classList.toggle('cold', coldK > 0.5);
-      // snow, round the camera
-      snow.visible = coldK > 0.02; if (snow.visible) { snow.material.opacity = 0.85 * coldK; const cx = camera.position.x, cz = camera.position.z;
-        for (let i = 0; i < NS; i++) { let y = snowP[i * 3 + 1] - snowV[i * 2] * dt; if (y < 0) y += 7; snowP[i * 3 + 1] = y; snowP[i * 3] += Math.sin(t * 0.9 + snowV[i * 2 + 1]) * 0.25 * dt + 0.12 * dt;
-          let ox = snowP[i * 3] - cx, oz = snowP[i * 3 + 2] - cz; if (ox > 8) snowP[i * 3] -= 16; else if (ox < -8) snowP[i * 3] += 16; if (oz > 8) snowP[i * 3 + 2] -= 16; else if (oz < -8) snowP[i * 3 + 2] += 16; }
+      snow.visible = coldK > 0.02 || (blowT >= 0 && blowT < 1.2);
+      if (snow.visible) { snow.material.opacity = 0.9 * Math.max(coldK, blowT >= 0 ? 1 - blowT / 1.2 : 0); const cx = camera.position.x, cz = camera.position.z, wx = 1.6;
+        if (blowT >= 0) blowT += dt0;
+        const bx = W(uA, 0, 0, P).x, bz = P.z;
+        for (let i = 0; i < NS; i++) {
+          if (blowT >= 0) { const ox = snowP[i * 3] - bx, oz = snowP[i * 3 + 2] - bz, d = Math.hypot(ox, oz) || 1; const pushv = 14 * Math.max(0, 1 - blowT * 0.9); snowP[i * 3] += ox / d * pushv * dt0; snowP[i * 3 + 2] += oz / d * pushv * dt0; snowP[i * 3 + 1] += pushv * 0.25 * dt0; continue; }
+          let y = snowP[i * 3 + 1] - snowV[i * 3] * dt; if (y < 0) y += 7; snowP[i * 3 + 1] = y; snowP[i * 3] += (Math.sin(t * 1.3 + snowV[i * 3 + 1]) * 0.6 + wx) * dt;
+          let ox = snowP[i * 3] - cx, oz = snowP[i * 3 + 2] - cz; if (ox > 8) snowP[i * 3] -= 16; else if (ox < -8) snowP[i * 3] += 16; if (oz > 8) snowP[i * 3 + 2] -= 16; else if (oz < -8) snowP[i * 3 + 2] += 16;
+          if (snowP[i * 3 + 1] > 7) snowP[i * 3 + 1] -= 7; }
         snowG.attributes.position.needsUpdate = true; }
-      // captions, in the edit's glowing style (my own words), and Saayan's line
-      const ly = t > 1.0 && t < 2.5 ? 'you can run' : t > 2.5 && t < 4.1 ? 'i am right behind you' : t > 6.6 && t < 7.7 ? 'nowhere left to go' : '';
-      if (ly !== typed) { typed = ly; sub.textContent = ly; }
+      // captions (my own words, in the edit's glowing style); Saayan's line
+      const ly = t > 0.8 && t < 2.5 ? 'you can run' : t > 2.7 && t < 3.55 ? "but you can't hide" : t > 3.65 && t < 4.45 ? 'i am right behind you' : t > 7.75 && t < 8.75 ? 'nowhere left to go' : '';
+      if (ly !== typed) { typed = ly; sub.textContent = ly; sub.classList.remove('hit'); if (ly) { void sub.offsetWidth; sub.classList.add('hit'); } }
       sub.classList.toggle('on', !!ly); sub.classList.add('lyric');
       const SAY = 'Ansh, stop scamming and join me at my side and fight with me.';
-      line.classList.toggle('on', t > 9.0 && t < 12.2);
-      if (t > 9.0) { const n = Math.min(SAY.length, Math.floor((t - 9.1) * 30)); if (lt.textContent.length !== Math.max(0, n)) lt.textContent = SAY.slice(0, Math.max(0, n)); }
-      const ti = $('cutTitle'); ti.classList.toggle('on', t > 12.95 && t < 14.3); if (t > 12.95 && t - dt <= 12.95) ti.classList.add('slam');
-      if (t > 14.0) c.classList.remove('bars', 'dark');
-      // the gold burst where Ansh stands up
-      const st = t - 12.85; shock.visible = shock2.visible = burst && st > 0 && st < 1.1 && !restored;
-      if (shock.visible) { const r = 0.5 + st * 10, f = 1 - st / 1.1; W(uA, 0, 0.03, shock.position); shock.scale.setScalar(r); shock.material.opacity = 0.85 * f; shock2.position.copy(shock.position); shock2.scale.setScalar(r * 0.55); shock2.material.opacity = 0.45 * f; }
-      // the end: a white flash, and everyone is back where the match stopped
+      line.classList.toggle('on', t > 10.0 && t < 13.2);
+      if (t > 10.0) { const n = Math.min(SAY.length, Math.floor((t - 10.1) * 28)); if (lt.textContent.length !== Math.max(0, n)) lt.textContent = SAY.slice(0, Math.max(0, n)); }
+      const ti = $('cutTitle'); ti.classList.toggle('on', t > 13.95 && t < 15.2); if (t > 13.95 && t - dt <= 13.95) ti.classList.add('slam');
+      if (t > 15.0) c.classList.remove('bars', 'dark');
+      const st = t - 13.8; shock.visible = shock2.visible = burst && st > 0 && st < 1.2 && !restored;
+      if (shock.visible) { const r = 0.5 + st * 14, f = 1 - st / 1.2; W(uA - 0.5, 0, 0.06, shock.position); shock.scale.setScalar(r); shock.material.opacity = 0.9 * f; shock2.position.copy(shock.position); shock2.scale.setScalar(r * 0.55); shock2.material.opacity = 0.5 * f; }
       const fl = c.querySelector('.cflash');
-      if (t > 14.15 && t < 14.45) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 14.15, 14.45).toFixed(3); }
-      else if (t >= 14.45) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 14.45, D)).toFixed(3); }
-      else if (flashT >= 0) { flashT += dt; fl.style.background = flashC; fl.style.opacity = Math.max(0, 1 - flashT * 2.2).toFixed(3); if (flashT > 0.5) { flashT = -1; fl.style.opacity = '0'; } }
-      shake = Math.max(0, shake - dt);
+      if (t > 15.2 && t < 15.45) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 15.2, 15.45).toFixed(3); }
+      else if (t >= 15.45) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 15.45, D)).toFixed(3); }
+      else if (flashT >= 0) { flashT += dt0; fl.style.background = flashC; fl.style.opacity = Math.max(0, (flashC === '#ffffff' ? 1 : 0.8) - flashT * 2.2).toFixed(3); if (flashT > 0.5) { flashT = -1; fl.style.opacity = '0'; } }
+      shake = Math.max(0, shake - dt0);
       if (t >= D) api.end();
     },
     camera() {
       if (restored) return;
       let roll = 0;
-      if (shot <= 1) { const k = Math.max(0, t - 0.6); W(uS - 3.4 - 0.1 * k, 1.25, 0.5 + 0.04 * Math.sin(t * 1.3), P); W(uS + 7, 0.35, 1.2, T); roll = 0.02 * Math.sin(t * 0.8); }
-      else if (shot === 2) { W(uS + 2.1, 0.6, 1.42, P); W(uS, 0, 1.38, T); }
-      else if (shot === 3) { const k = t - 4.3; W(uA + 0.7 - 0.3 * k, 3.1 - 0.35 * seg(t, 5.4, 6.3), 0.7, P); W(uA, 0, 0.8 - 0.2 * kneel, T); }
-      else if (shot === 4) { W(uK + 2.6, -1.5, 0.3, P); W(uS, 0, 1.5, T); roll = -0.05; }
-      else if (shot === 5) { const k = seg(t, 7.8, 8.8); W(uK - 0.72 + 0.06 * k, 1.55, 0.72, P); W(uK - 0.25, 0, 1.08 + 0.08 * look, T); }
-      else if (shot === 6) { const k = seg(t, 8.8, 12); W(uS - 0.7 - 0.1 * k, -0.45, 1.95, P); W(uK + 0.1, 0.05, 0.85, T); }
-      else { const k = seg(t, 12.0, 14.2), m = (uS + uK) / 2; W(m - 0.2, 3.7 - 0.5 * k, 0.95 + 0.1 * k, P); W(m, 0, 1.15, T); }
-      if (shake > 0) { const s = shake * 0.25; P.x += (Math.random() - 0.5) * s; P.y += (Math.random() - 0.5) * s; P.z += (Math.random() - 0.5) * s; }
+      if (shot <= 1) { const k = Math.max(0, t - 0.5); W(uS - 3.4 - 0.1 * k, 1.25, 0.5 + 0.04 * Math.sin(t * 1.3), P); W(uS + 7, 0.35, 1.2, T); roll = 0.02 * Math.sin(t * 0.8); }
+      else if (shot === 2) { W(uA + 2.6, 0.7, 1.35, P); W(uA, 0, 1.45, T); roll = 0.03 * Math.sin(t * 9); } // (in front of him, the camera running too)
+      else if (shot === 3) { const k = seg(t, 3.6, 4.5); W(uS + 1.45 - 0.15 * k, 0.18, 1.45, P); W(uS + 0.1, 0, 1.42, T); }
+      else if (shot === 4) { const k = t - 4.5; W(uA + 0.7 - 0.3 * k, 3.1 - 0.35 * seg(t, 5.4, 6.3), 0.7, P); W(uA, 0, 0.8 - 0.2 * kneel, T); }
+      else if (shot === 5) { W(uK + 0.35, 0.75, 0.17, P); W(uK - 1.3, 0, 0.3, T); }
+      else if (shot === 6) { W(uK + 2.6, -1.5, 0.3, P); W(uS, 0, 1.5, T); roll = -0.05; }
+      else if (shot === 7) { const k = seg(t, 8.8, 9.8); W(uK - 0.72 + 0.06 * k, 1.55, 0.72, P); W(uK - 0.25, 0, 1.08 + 0.08 * look, T); }
+      else if (shot === 8) { const k = seg(t, 9.8, 13); W(uS - 1.05 - 0.1 * k, -0.62, 2.05, P); W(uK + 0.1, 0.05, 0.85, T); }
+      else { const k = seg(t, 13.0, 15.2), m = (uS + uK) / 2, ang = -0.5 + 0.9 * k; W(m + Math.sin(ang) * 3.6, Math.cos(ang) * 3.6, 0.85 + 0.25 * k, P); W(m, 0, 1.15, T); }
+      if (shake > 0) { const s = shake * 0.3; P.x += (Math.random() - 0.5) * s; P.y += (Math.random() - 0.5) * s; P.z += (Math.random() - 0.5) * s; }
       camera.position.copy(P); camera.lookAt(T); if (roll) camera.rotateZ(roll);
     },
   };
@@ -9215,11 +9257,12 @@ function prebuildBodies(looks) {
 onmessage=e=>{const d=e.data;const G=sculptBody(d.B,d.look,d.H);postMessage({key:d.key,G},[G.pos.buffer,G.nrm.buffer,G.uv.buffer,G.si.buffer,G.sw.buffer,G.ao.buffer,G.reg.buffer,G.idx.buffer]);};`;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
   } catch (e) { worker = null; }
-  const idle = () => { const sp = todo.shift(); if (!sp) return; if (!bodyCache[sp.key]) bodyCache[sp.key] = sculptBody(sp.B, sp.look, sp.H); setTimeout(idle, 700); };
+  // (v239: on the game's own thread only while no match is being played - a body takes half a second to sculpt)
+  const idle = () => { if ($('menu') && $('menu').hidden) { setTimeout(idle, 2000); return; } const sp = todo.shift(); if (!sp) return; try { if (!bodyCache[sp.key]) bodyCache[sp.key] = sculptBody(sp.B, sp.look, sp.H); } catch (e) {} setTimeout(idle, 700); };
   if (!worker) { setTimeout(idle, 1500); return; }
   let left = todo.length;
   worker.onmessage = e => { bodyCache[e.data.key] = e.data.G; delete bodyPending[e.data.key]; if (--left <= 0) worker.terminate(); };
-  worker.onerror = () => { worker.terminate(); for (const sp of todo) delete bodyPending[sp.key]; setTimeout(idle, 1500); };
+  worker.onerror = () => { worker.terminate(); for (const sp of todo) delete bodyPending[sp.key]; }; // (v239: any body the worker couldn't make is made when it's first needed - not in the background during a match)
   for (const sp of todo) { bodyPending[sp.key] = 1; worker.postMessage(sp); }
   lifetime.signal.addEventListener('abort', () => { try { worker.terminate(); } catch (e) {} });
 }
@@ -11415,7 +11458,11 @@ const PLAYER_INFO = {
 };
 const STAT_ROWS = [['serve', 'Serve'], ['fh', 'Forehand'], ['bh', 'Backhand'], ['net', 'Volley'], ['slice', 'Slice'], ['drop', 'Drop shot'], ['speed', 'Movement']];
 const ROSTER = ['saayan', 'ansh', 'fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'cus']; // (v220) Ansh first
-setTimeout(() => prebuildBodies(ROSTER.map(k => LOOKS[k]).concat([LOOKS.cpu])), 600);
+// (v239) only ultra-low graphics draws the players with these sculpted bodies (everything else uses the MakeHuman ones),
+//  so only it prepares them. Before, every setting sculpted all 17 in the background - and when the worker thread
+//  failed (it ran out of stack on Saayan's build) that work fell back onto the game itself: a half-second freeze
+//  every second or two for the first minute of a match
+if (ULTRA) setTimeout(() => prebuildBodies(ROSTER.map(k => LOOKS[k]).concat([LOOKS.cpu])), 600);
 // player select: one player at a time, the live 3D model on the left (framed by the menu camera), his card on the right
 function renderPlayers() {
   setTimeout(homeSync, 0); // (v214: the home screen shows the same player)
