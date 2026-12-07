@@ -704,7 +704,7 @@ kbd.wide{min-width:52px}
   <div class="cvig"></div><div class="cflash"></div>
   <div class="cbar top"></div><div class="cbar bot"></div>
   <div class="csub" id="cutSub"></div>
-  <div class="ctitle" id="cutTitle"><small>2 v 1</small><b>ANSH</b><span>has been summoned</span><i>Rated 1 at everything</i></div>
+  <div class="ctitle" id="cutTitle"><small>2 v 1</small><b>ANSH</b><span>has been summoned</span><i>Powered up · 120 at everything</i></div>
   <div class="cskip"><kbd>H</kbd> Skip</div>
 </div>
 <div class="hud" id="hud" hidden>
@@ -1050,7 +1050,7 @@ function createSim(H, cfg) {
   }
   let aiCache = null;
   function AID(h) {
-    if (h && h.summoned) return DIFFS[2]; // (v235: Hard - he reads and positions like the Hard CPU) (v234) Ansh moves and reads the ball like the Medium CPU (v233: Easy - he hardly got to anything); his shots still use his own ratings (1 at everything)
+    if (h && h.summoned) return DIFFS[DIFFS.length - 1]; // (v236: the top CPU level, to go with 120s) (v235: Hard - he reads and positions like the Hard CPU) (v234) Ansh moves and reads the ball like the Medium CPU (v233: Easy - he hardly got to anything); his shots still use his own ratings (1 at everything)
     if (cfg.chal && h && h.team === 1) return chalDiff(cfg.chal);
     // doubles: your partner plays a level above the CPU difficulty (up to Hard), so they pull their weight
     // (at Insane your partner is Insane too; Hard and below are unchanged)
@@ -1161,8 +1161,8 @@ function createSim(H, cfg) {
   function summon() {
     if (!S.summonReady || S.summoned || !summonOk()) return false;
     const a = P4[2], me = P[0], o = PROFILES.ansh;
-    // (v235) summoned, he plays a little above himself: low-60s to low-70s ratings (his card still says 1)
-    a.prof = Object.assign({}, o, { serve: 65, fh: 68, bh: 65, net: 72, speed: 80, slice: 65, drop: 62 }); a.hand = o.hand || 1; a.ai = true; a.summoned = true; a.summonT = S.t;
+    // (v236) summoned, he plays at 120 at everything, like Saayan (his card still says 1)
+    a.prof = Object.assign({}, o, { serve: 120, fh: 120, bh: 120, net: 120, speed: 120, slice: 120, drop: 120 }); a.hand = o.hand || 1; a.ai = true; a.summoned = true; a.summonT = S.t;
     // he comes up beside Saayan's half of the court, a few metres in, on the other side from him
     const hx = Math.sign(me.pos.x) || 1;
     a.pos.x = clamp(-hx * 2.4, -3.6, 3.6); a.pos.z = a.side * (S.phase === 'rally' ? 6.5 : 4.1); a.vel.x = a.vel.z = 0;
@@ -1538,7 +1538,7 @@ function createSim(H, cfg) {
     mur: { name: 'Lob genius', desc: 'Below 50% stamina every lob is MEGA PERFECT.' },
     fri: { name: 'Serve plus one', desc: 'The first forehand after his own serve plays at 115.' },
     she: { name: 'Overhead hammer', desc: 'Every overhead is struck GOOD or better, whatever the timing, and with a 95 volley rating (other volleys stay at 75).' },
-    saayan: { name: 'Summon Ansh', desc: 'When he drops to 90% stamina, Ansh is summoned onto his side as a CPU partner for the rest of the match - 2 v 1.' },
+    saayan: { name: 'Summon Ansh', desc: 'When he drops to 90% stamina, Ansh is summoned onto his side as a CPU partner - 120 at everything - for the rest of the match: 2 v 1.' },
     med: { name: 'Deep wall', desc: 'From 2 m or more behind the baseline his forehand and backhand both play at 118, and his returns of serve are never worse than GOOD.' },
   };
   // (Alcaraz's forehand charge: the rating of his 1st, 2nd and 3rd forehand, then round again; h.alcN = which is next)
@@ -11278,7 +11278,7 @@ const PLAYER_INFO = {
   she: { tag: 'Left-handed · two-handed backhand', sig: 'The biggest serve in the game (120): a lefty bomb off a compact motion, deep knee bend and a huge jump. An explosive forehand (110) and quick feet (85); the loopy two-hander (85) and the volleys are the weak spots.' },
   fri: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (115) from 1.96 m, then a flat, heavy forehand (105) off an extreme grip and a low, tucked takeback. A solid two-hander (95); the legs are the weak spot (75).' },
   med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
-  saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. When he drops to 90% stamina, Ansh is summoned (a cutscene - H skips it) as his CPU partner - playing a little above himself - for 2 v 1 the rest of the match.' },
+  saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. When he drops to 90% stamina, Ansh is summoned (a cutscene - H skips it) as his CPU partner - 120 at everything - for 2 v 1 the rest of the match.' },
   ansh: { tag: 'Right-handed · two-handed backhand', sig: 'Rated 1 at everything. No special ability.' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
