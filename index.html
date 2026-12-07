@@ -127,6 +127,10 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 #hint.on{opacity:1}
 #hint kbd{font-size:12px}
 @media (min-width:900px){body:not(.touch) #hint{bottom:auto;top:calc(20px + env(safe-area-inset-top,0px));max-width:min(760px,calc(100vw - 500px))}} /* (on a wide screen the tips sit up top, clear of your player) */
+/* (v233) Saayan's summon prompt: tap it, or press H */
+.summonBtn{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;pointer-events:auto;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#1a1204;background:linear-gradient(180deg,#ffe27a,#e8b53a);border:0;border-radius:6px;padding:9px 18px 8px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,230,140,.35),0 0 26px rgba(255,200,80,.55);animation:sumPulse 1.1s ease-in-out infinite}
+.summonBtn b{display:inline-block;background:#1a1204;color:#ffe27a;border-radius:3px;padding:0 6px;margin-right:8px}
+@keyframes sumPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,230,140,.35),0 0 18px rgba(255,200,80,.4)}50%{box-shadow:0 0 0 3px rgba(255,230,140,.6),0 0 34px rgba(255,200,80,.8)}}
 #toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-family:var(--display);font-weight:700;letter-spacing:.2em;font-size:16px;text-transform:uppercase;color:var(--chalk);opacity:0;transition:opacity .2s}
 #toast.on{opacity:.9}
 #toast.long{z-index:1;font-family:inherit;font-weight:600;letter-spacing:0;font-size:14px;text-transform:none;line-height:1.4;width:min(520px,calc(100vw - 48px));text-align:center;background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:10px 14px} /* (v192: a sentence or two, readable, not shouted) */
@@ -681,6 +685,7 @@ kbd.wide{min-width:52px}
 <div id="fade"></div>
 
 <div class="hud" id="hud" hidden>
+  <button id="summonBtn" class="summonBtn" hidden><b>H</b> Summon Ansh</button>
   <div id="board" aria-label="Scoreboard">
     <div class="brow" id="row0"><span class="srv"></span><span id="youName">YOU</span><span class="bsets"></span><span class="bgm">0</span><span class="bpt">0</span></div>
     <div class="brow" id="row1"><span class="srv"></span><span id="cpuName">CPU</span><span class="bsets"></span><span class="bgm">0</span><span class="bpt">0</span></div>
@@ -1023,6 +1028,7 @@ function createSim(H, cfg) {
   }
   let aiCache = null;
   function AID(h) {
+    if (h && h.summoned) return DIFFS[0]; // (v233) Ansh plays like the Easy CPU (and with his own ratings - 1 at everything)
     if (cfg.chal && h && h.team === 1) return chalDiff(cfg.chal);
     // doubles: your partner plays a level above the CPU difficulty (up to Hard), so they pull their weight
     // (at Insane your partner is Insane too; Hard and below are unchanged)
@@ -1069,6 +1075,7 @@ function createSim(H, cfg) {
     // rallies deep, getting to a lot with that reach though he isn't quick (v197: movement 90, forehand 90, serve 100); the net is the weak spot
     med:  { key: 'med',  name: 'Medvedev', short: 'MED', hand: 1,  serve: 100, fh: 90, bh: 118, net: 76, speed: 90, slice: 80, drop: 82, flatBh: true, flatFh: true, retDeep: [3.6, 2.2], rallyDeep: 1.2 },
     // your own player: every rating set on the menu (0-250), no special ability
+    saayan: { key: 'saayan', name: 'Saayan', short: 'SAA', hand: 1, serve: 120, fh: 120, bh: 120, net: 120, speed: 120, slice: 120, drop: 120 }, // (v233) 120 at everything; summons Ansh
     ansh: { key: 'ansh', name: 'Ansh',     short: 'ANS', hand: 1,  serve: 1, fh: 1, bh: 1, net: 1, speed: 1, slice: 1, drop: 1 }, // (v219) 1 at everything, no special ability
     cus:  { key: 'cus',  name: 'Custom',   short: 'CUS', hand: 1,  serve: 100, fh: 100, bh: 100, net: 100, speed: 100, slice: 100, drop: 100 },
     cpu:  { key: 'cpu',  name: 'CPU',      short: 'CPU', hand: 1,  serve: 86, fh: 86, bh: 86, net: 84, speed: 88, slice: 86, drop: 84 },
@@ -1126,12 +1133,32 @@ function createSim(H, cfg) {
     };
   }
   const P = [mkAthlete(0), mkAthlete(1)];
+  // (v233) Saayan's summon: how long Ansh takes to rise out of the ground (he can't move or hit until then)
+  const SUMMON_T = 1.1;
+  const summonOk = () => !cfg.net && !cfg.practice && P.length === 2 && P[0].prof.key === 'saayan';
+  function summon() {
+    if (!S.summonReady || S.summoned || !summonOk()) return false;
+    const a = P4[2], me = P[0], o = PROFILES.ansh;
+    a.prof = Object.assign({}, o); a.hand = o.hand || 1; a.ai = true; a.summoned = true; a.summonT = S.t;
+    // he comes up beside Saayan's half of the court, a few metres in, on the other side from him
+    const hx = Math.sign(me.pos.x) || 1;
+    a.pos.x = clamp(-hx * 2.4, -3.6, 3.6); a.pos.z = a.side * (S.phase === 'rally' ? 6.5 : 4.1); a.vel.x = a.vel.z = 0;
+    a.half = -hx; me.half = hx; a.role = 'net'; a.plan = null; a.pending = null; a.charging = false; a.awaitPress = false; a.stamina = 1;
+    a.anim.active = false; a.anim.s = 0; a.recover = { x: a.pos.x, z: a.pos.z }; a.home = { x: a.pos.x, z: a.pos.z };
+    a.cheer = 0; a.slump = 0; a.megaArmed = a.megaSpent = a.abilOn = false; a.alcN = 0;
+    P.push(a); S.summoned = true; S.summonReady = false; S.taker[0] = 0; S.taker[1] = 1;
+    NAME[0] = me.prof.short + '·ANS';
+    H.toast('SAA · Summon Ansh: it is 2 v 1!'); H.summonReady && H.summonReady(false); H.summon && H.summon(a);
+    return true;
+  }
   const P4 = [P[0], P[1], mkAthlete(2), mkAthlete(3)];
   const mateOf = h => P[h.idx ^ 2];
   const teamOf = t => P.filter(a => a.team === t);
   const oppsOf = h => P.filter(a => a.team !== h.team);
   // the opponent who matters most for a shot: in singles the only one; in doubles the one nearest the net
-  const oppOf = h => { if (P.length < 4) return P[1 - h.idx]; const o = oppsOf(h); return Math.abs(o[0].pos.z) <= Math.abs(o[1].pos.z) ? o[0] : o[1]; };
+  // (v233: a team can have one or two - 2 v 1 once Saayan has summoned Ansh)
+  const oppOf = h => { if (P.length === 2) return P[1 - h.idx]; const o = oppsOf(h); return o.length < 2 ? o[0] : Math.abs(o[0].pos.z) <= Math.abs(o[1].pos.z) ? o[0] : o[1]; };
+  const pairOn = t => P.length === 4 || (P.length === 3 && t === 0); // (does team t have two players right now)
 
   const S = {
     phase: 'menu', t: 0, frameNow: 0, timeScale: 1, slowT: 0,
@@ -1488,6 +1515,7 @@ function createSim(H, cfg) {
     mur: { name: 'Lob genius', desc: 'Below 50% stamina every lob is MEGA PERFECT.' },
     fri: { name: 'Serve plus one', desc: 'The first forehand after his own serve plays at 115.' },
     she: { name: 'Overhead hammer', desc: 'Every overhead is struck GOOD or better, whatever the timing, and with a 95 volley rating (other volleys stay at 75).' },
+    saayan: { name: 'Summon Ansh', desc: 'Once he has dropped to 75% stamina, press H: Ansh is summoned onto his side as a CPU partner for the rest of the match - 2 v 1.' },
     med: { name: 'Deep wall', desc: 'From 2 m or more behind the baseline his forehand and backhand both play at 118, and his returns of serve are never worse than GOOD.' },
   };
   // (Alcaraz's forehand charge: the rating of his 1st, 2nd and 3rd forehand, then round again; h.alcN = which is next)
@@ -1671,6 +1699,12 @@ function createSim(H, cfg) {
       srv.half = Math.sign(sx); sm.half = -srv.half; rcv.half = bs; rm.half = -bs;
       srv.role = srv.ai && Math.random() < AID(srv).net * 0.8 ? 'net' : 'base'; sm.role = 'net'; rcv.role = 'base'; rm.role = 'net';
       S.taker[rt] = rcv.idx; S.taker[srv.team] = srv.idx;
+    }
+    if (P.length === 3) {
+      // (v233) 2 v 1: Ansh at the net on the other half from Saayan; Saayan serves and receives every point
+      const a = P[2], me = P[0], hx = Math.sign(me.pos.x) || 1;
+      a.pos.x = -hx * 2.3; a.pos.z = a.side * 4.1; a.half = -hx; me.half = hx; a.role = 'net'; me.role = 'base';
+      S.taker[0] = 0; S.taker[1] = 1;
     }
     for (const a of P) {
       a.vel.x = a.vel.z = 0; a.charging = false; a.pending = null; a.awaitPress = false; a.plan = null; a.prevF = null;
@@ -2008,7 +2042,7 @@ function createSim(H, cfg) {
   // the open court, as a lateral aim (hitter's frame) at depth d: away from the opponent in singles; in doubles the
   // biggest gap - between the two of them, or past either one - picked from a handful of spots across the court
   function openLx(h, lx0, d, wide) {
-    if (P.length < 4) { const oLx = P[1 - h.idx].pos.x * h.right; return (oLx > 0.3 ? -1 : oLx < -0.3 ? 1 : Math.sign(lx0 || 1)) * wide; }
+    if (!pairOn(1 - h.team)) { const oLx = oppOf(h).pos.x * h.right; return (oLx > 0.3 ? -1 : oLx < -0.3 ? 1 : Math.sign(lx0 || 1)) * wide; }
     const os = oppsOf(h).map(o => ({ x: o.pos.x * h.right, d: Math.abs(o.pos.z) })), W = CW() - 0.45;
     let best = lx0, bv = -1;
     for (let i = 0; i <= 12; i++) {
@@ -2065,6 +2099,7 @@ function createSim(H, cfg) {
 
   function afterStrike(h, info) {
     h.stamina = Math.max(0, h.stamina - (info.serve ? 0.01 : 0.026) * (isMe(h) && h.prof.key === 'rafa' ? 0.8 : 1));
+    if (h.idx === 0 && h.prof.key === 'saayan' && h.stamina <= 0.75 && !S.summonReady && !S.summoned && summonOk()) { S.summonReady = true; H.toast('SAA · Summon Ansh: press H'); H.summonReady && H.summonReady(true); }
     const r = S.rally, ret = !info.serve && r.isServe && r.lastHitter >= 0 && r.lastHitter !== h.team; // (v224: a return of serve)
     r.lastHitter = h.team; r.lastAth = h.idx; r.isServe = !!info.serve; r.shots++; r.touched = false; r.lastHitT = S.t;
     info.kmh = Math.round(Math.hypot(ball.vx, ball.vy, ball.vz) * 3.6);
@@ -2110,14 +2145,14 @@ function createSim(H, cfg) {
       planFor(o, pred);
       if (o.ai) { o.plan.heat = info.kmh; if (info.type === 'drop') o.plan.readyAt += 0.16 * (info.dQ || 0); else if (info.volley) o.plan.readyAt += info.perfect ? 0.12 : 0.05; else if (info.smash) o.plan.readyAt += info.perfect ? 0.15 : 0.08; else if (info.perfect) o.plan.readyAt += 0.1; } // a well-disguised drop is read a touch late
     }
-    if (P.length === 4) {
+    if (P.length >= 3) {
       // a ball judged out is left by both of them; then one of the pair takes it
       const os = oppsOf(h), lv = os.some(o => o.ai && o.plan.leave) && !os.some(o => !o.ai);
       if (lv) for (const o of os) { o.plan.leave = true; o.plan.x = o.pos.x; o.plan.z = o.pos.z; }
       pickTaker(1 - h.team, true);
       // after hitting from your partner's half, the two of you switch sides
       const m = mateOf(h);
-      if (h.ai && Math.abs(h.pos.x) > 1.2 && Math.sign(h.pos.x) !== h.half && (m.ai || h.idx !== 2)) { m.half = h.half; h.half = -h.half; }
+      if (m && h.ai && Math.abs(h.pos.x) > 1.2 && Math.sign(h.pos.x) !== h.half && (m.ai || h.idx !== 2)) { m.half = h.half; h.half = -h.half; }
     }
     if (h.ai) setRecovery(h, info.tx);
     // your recovery spot after a shot: back toward the middle of the angle you just opened (a little to the side you
@@ -2127,7 +2162,7 @@ function createSim(H, cfg) {
   function setRecovery(h, tx) {
     const D = AID(h);
     const inside = h.pos.z * h.side < 9.6;
-    if (P.length === 4) {
+    if (pairOn(h.team)) {
       // doubles: once in, stay in; from the back, follow an attacking ball (or a short one) to the net
       if (h.role !== 'net') h.role = (inside && Math.random() < D.net * 1.5 + 0.2) || (h.lastAttack && Math.random() < D.net * 1.4) || Math.random() < D.net * 0.45 ? 'net' : 'base';
       else if (h.pos.z * h.side > 8.5) h.role = 'base';
@@ -2297,7 +2332,10 @@ function createSim(H, cfg) {
     return left - run - (m.ai ? AID(m).react * 0.5 : 0) + (pl.spot.volley ? 0.12 : 0) + (m.ai ? 0 : 0.12);
   }
   function pickTaker(t, fresh) {
-    const [a, b] = teamOf(t), cur = S.taker[t];
+    const tm = teamOf(t); if (tm.length < 2) { S.taker[t] = tm[0].idx; return; }
+    // (v233) a summoned partner still rising out of the ground can't take it yet
+    if (tm.some(m => m.summonT && S.t - m.summonT < SUMMON_T)) { S.taker[t] = tm.find(m => !(m.summonT && S.t - m.summonT < SUMMON_T)).idx; S.takerT = S.t; return; }
+    const [a, b] = tm, cur = S.taker[t];
     const sa = slackOf(a), sb = slackOf(b);
     let w = sa >= sb ? a.idx : b.idx;
     // the net player poaches: a ball they can cut off with time in hand is theirs more often than not (that is what
@@ -2315,8 +2353,9 @@ function createSim(H, cfg) {
   // every so often (while the ball is coming over and not yet close) the pair re-reads who takes it; if you are
   // lining it up yourself, it's yours
   function retake() {
-    if (P.length < 4 || S.phase !== 'rally' || S.rally.lastHitter < 0 || S.rally.isServe) return;
+    if (P.length < 3 || S.phase !== 'rally' || S.rally.lastHitter < 0 || S.rally.isServe) return;
     const t = 1 - S.rally.lastHitter, cur = P[S.taker[t]];
+    if (!pairOn(t)) return;
     // (v190: any person - online doubles can have two on a team, or a friend paired with the CPU)
     for (const me of teamOf(t)) if (!me.ai && cur !== me && (me.charging || me.pending) && me.plan && Math.hypot(me.plan.x - me.pos.x, me.plan.z - me.pos.z) < ASSIST_R * 1.2 && !(cur.anim.fwd || (cur.anim.active && !cur.anim.prep))) { S.taker[t] = me.idx; return; }
     if (S.t - S.takerT < 0.15) return;
@@ -2382,7 +2421,7 @@ function createSim(H, cfg) {
     return { type, power, aim, e, attack };
   }
   function aiChoose(h) {
-    if (P.length === 4) return aiChooseD(h);
+    if (pairOn(1 - h.team)) return aiChooseD(h);
     const D = AID(), b = ball, p = P[0];
     const dist = Math.abs(b.x - h.pos.x), stretch = dist > 1.4;
     const atNet = Math.abs(h.pos.z) < 6.5;
@@ -2543,7 +2582,7 @@ function createSim(H, cfg) {
     if (ball.z * h.side <= 0) return;
     if (r.isServe && ball.bounces === 0) return;
     if (ball.bounces >= 2) return;
-    if (P.length === 4 && !incomingTo(h)) {
+    if (pairOn(h.team) && !incomingTo(h)) {
       // not your ball (doubles): you may still play one that comes right to you - but never the serve, and your
       // partner leaves you the balls you are lining up
       if (r.isServe) return;
@@ -2653,7 +2692,7 @@ function createSim(H, cfg) {
   }
   // the ball is coming to h's side; in doubles, and h is the one of the pair taking it
   function teamInc(h) { return S.phase === 'rally' && S.rally.lastHitter === 1 - h.team; }
-  function incomingTo(h) { return S.phase === 'rally' && S.rally.lastHitter === 1 - h.team && (P.length < 4 || S.taker[h.team] === h.idx); }
+  function incomingTo(h) { return S.phase === 'rally' && S.rally.lastHitter === 1 - h.team && (!pairOn(h.team) || S.taker[h.team] === h.idx); }
   function timeToCross(h) {
     const planeZ = h.pos.z + h.fwd * CF;
     const f = (ball.z - planeZ) * h.side, closing = ball.vz * h.side;
@@ -2762,7 +2801,8 @@ function createSim(H, cfg) {
     for (const a of P) if (a.ai) aiMove(a, dt);
   }
   function aiMove(a, dt) {
-    const D = AID(a), dbl = P.length === 4;
+    const D = AID(a), dbl = pairOn(a.team);
+    if (a.summonT && S.t - a.summonT < SUMMON_T) { a.vel.x = a.vel.z = 0; return; } // (v233: still being summoned)
     const oppK = cfg.opp || dbl ? 1 + 0.04 * rk(a.prof.speed) : 1;
     let tx = a.pos.x, tz = a.pos.z, spd = D.speed * oppK * NET_RUN(), acc = 11 + D.speed * 1.2;
     if (S.phase === 'rally') {
@@ -3177,6 +3217,7 @@ function createSim(H, cfg) {
     S.slowT = 0; S.timeScale = 1; S.hitStop = 0;
     // two players or four
     P.length = 0; for (const a of (DBL() ? P4 : P4.slice(0, 2))) P.push(a);
+    S.summoned = false; S.summonReady = false; P4[2].summoned = false; P4[2].summonT = 0; // (v233)
     P[0].prof = PROFILES[cfg.player] || PROFILES.fed; P[0].hand = P[0].prof.hand;
     for (let i = 1; i < P.length; i++) P[i].ai = !remote(P[i]);
     S.hold = null; S.input2.x = S.input2.z = S.aim2.x = S.aim2.z = 0; S.inN = {}; S.aimN = {}; S.remMoves = {}; S.netHoldN = {}; S.lsN = {};
@@ -3215,7 +3256,7 @@ function createSim(H, cfg) {
   }
 
   return {
-    S, P, P4, ball, cfg, DIFFS, LENS, NAME, SHOT, SERVE, R, PROFILES, SURFACES, ABILITY, abilityActive, statFor, CHAL_N, chalDiff, chalStats,
+    S, P, P4, ball, cfg, DIFFS, LENS, NAME, SHOT, SERVE, R, PROFILES, SURFACES, ABILITY, abilityActive, statFor, CHAL_N, chalDiff, chalStats, summon, SUMMON_T,
     _dbg: { computePlan, doStrike, doServe, afterStrike, onEvent },
     newMatch, setDrill, MACHINE, DRILLS, update, shotDown, shotUp, chargeInfo, timeToCrossExact, crossPointExact, aimPreview, predict, timeToCross, incomingTo, teamInc,
     setInput(x, z, ax, az) { S.input.x = x; S.input.z = z; S.aim.x = ax === undefined ? x : ax; S.aim.z = az === undefined ? z : az; },
@@ -3294,7 +3335,7 @@ const settings = { diff: 1, len: 0, player: 'fed', sound: 1, surface: 0, slowmo:
 try { Object.assign(settings, JSON.parse(localStorage.getItem('night-session-tennis') || '{}')); } catch (e) {}
 // an in-page copy too, so a restart inside the page (switching graphics) keeps the settings even where storage is blocked
 if (window.__nightSessionSettings) Object.assign(settings, window.__nightSessionSettings);
-if (!['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'ansh', 'cus'].includes(settings.player)) settings.player = 'fed';
+if (!['fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'ansh', 'saayan', 'cus'].includes(settings.player)) settings.player = 'fed';
 // the custom player's ratings, each 0-250
 const CUS_KEYS = ['serve', 'fh', 'bh', 'net', 'slice', 'drop', 'speed'];
 settings.custom = Object.assign({}, settings.custom || {});
@@ -3842,7 +3883,51 @@ function hostDisp(rdt, b) {
   HD.ft = F ? F[lo] + (F[hi] - F[lo]) * f : S.t - HD.lag; // (the match time the drawn ball is at)
   return o;
 }
+// (v233) Saayan's summon: a gold circle opens on the court, a column of light comes down, sparks spiral up, and Ansh
+//  rises out of the ground inside it (he can't move or hit until he is all the way up). Built the first time it is used
+const summonFx = (() => {
+  let G = null, ring, ring2, disc, pillar, sparks, sg, sp, seed, t0 = -1, T = 1.1;
+  const NS = 70, ease = u => 1 - Math.pow(1 - u, 3);
+  function build() {
+    G = new THREE.Group(); G.visible = false;
+    const add = m => { m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending; G.add(m); return m; };
+    ring = add(new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 64), new THREE.MeshBasicMaterial({ color: 0xffcf4a, side: THREE.DoubleSide })));
+    ring2 = add(new THREE.Mesh(new THREE.RingGeometry(0.82, 0.86, 64, 1, 0, Math.PI * 1.6), new THREE.MeshBasicMaterial({ color: 0xfff0b0, side: THREE.DoubleSide })));
+    disc = add(new THREE.Mesh(new THREE.CircleGeometry(0.9, 48), new THREE.MeshBasicMaterial({ color: 0xffb02e, side: THREE.DoubleSide })));
+    for (const m of [ring, ring2, disc]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.025; }
+    pillar = add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 7, 40, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd76a, side: THREE.DoubleSide })));
+    pillar.position.y = 3.5;
+    sp = new Float32Array(NS * 3); seed = Array.from({ length: NS }, () => [Math.random() * Math.PI * 2, Math.random(), 0.35 + Math.random() * 0.6]);
+    sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    sparks = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff2b8, size: 0.09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); G.add(sparks);
+    scene.add(G);
+  }
+  return {
+    start(a, tSim, dur) { if (!G) build(); t0 = tSim; T = dur || 1.1; G.position.set(a.pos.x, 0, a.pos.z); G.visible = true; },
+    reset() { t0 = -1; if (G) G.visible = false; },
+    // each frame while he is drawn: Ansh comes up out of the ground, and the effect plays out round him
+    rise(h, M, t) {
+      const u = (t - h.summonT) / T;
+      if (u >= 0 && u < 1) { const k = ease(Math.min(1, u * 1.05)); M.root.position.y -= (1 - k) * 1.95; }
+      if (t0 < 0 || !G) return;
+      const v = (t - t0) / (T + 0.9); // (the effect runs on a little after he is up)
+      if (v >= 1 || v < 0) { G.visible = false; t0 = -1; return; }
+      G.visible = true; G.position.x += (h.pos.x - G.position.x) * 0.3; G.position.z += (h.pos.z - G.position.z) * 0.3;
+      const open = ease(Math.min(1, v * 3)), fade = v < 0.7 ? 1 : 1 - (v - 0.7) / 0.3;
+      ring.scale.setScalar(0.3 + 1.5 * open); ring.material.opacity = 0.95 * fade;
+      ring2.scale.setScalar(0.4 + 1.3 * open); ring2.rotation.z = t * 2.4; ring2.material.opacity = 0.8 * fade;
+      disc.scale.setScalar(0.3 + 1.4 * open); disc.material.opacity = 0.28 * fade * (0.8 + 0.2 * Math.sin(t * 18));
+      const pv = v < 0.15 ? v / 0.15 : v < 0.55 ? 1 : Math.max(0, 1 - (v - 0.55) / 0.35);
+      pillar.scale.set(0.35 + 0.75 * pv, 1, 0.35 + 0.75 * pv); pillar.material.opacity = 0.42 * pv;
+      for (let i = 0; i < NS; i++) { const [a0, h0, r0] = seed[i], hh = ((h0 + v * 1.6) % 1) * 3.4, ang = a0 + v * 9 + hh * 1.2, rr = r0 * (1.1 - hh / 4.2); sp[i * 3] = Math.cos(ang) * rr; sp[i * 3 + 1] = hh; sp[i * 3 + 2] = Math.sin(ang) * rr; }
+      sg.attributes.position.needsUpdate = true; sparks.material.opacity = fade;
+    },
+  };
+})();
 const H = {
+  // (v233) Saayan's summon: the prompt, then Ansh's entrance
+  summonReady(on) { $('summonBtn').hidden = !on; },
+  summon(a) { setSlotModel(2, 'ansh'); models[2].root.visible = true; summonFx.start(a, sim.S.t, sim.SUMMON_T); try { AU.ooh(1); } catch (e) {} },
   board: () => renderBoard(),
   serveReady(server) {
     if (!sim || hintCount >= 5) { hint(null); return; }
@@ -3952,7 +4037,7 @@ function rallyTag() {
 }
 function showReadout(info, idx) {
   $('spd').innerHTML = `${info.kmh}<small>KM/H</small>`;
-  $('shotName').textContent = `${sim.P.length === 4 ? sim.P[idx].prof.short : sim.NAME[idx & 1]} · ${info.label}`;
+  $('shotName').textContent = `${sim.P.length >= 3 ? sim.P[idx].prof.short : sim.NAME[idx & 1]} · ${info.label}`;
   const el = $('readout'); el.classList.add('show');
   clearTimeout(roTimer); roTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
@@ -6295,7 +6380,8 @@ for (const p of ['nole', 'mur', 'sin', 'alc', 'zve']) {
 // a short firm punch that moves with the step in, met well in front, and the racket held pointing at the target for a
 // beat - so he shares Federer's volleys instead of the generic ones
 STYLE_DEFS.pete.keys.vfh = STYLE_DEFS.fed.keys.vfh; STYLE_DEFS.pete.keys.vbh = STYLE_DEFS.fed.keys.vbh;
-STYLE_DEFS.ansh = STYLE_DEFS.cpu; STYLE_DEFS.cus = STYLE_DEFS.cpu; // the custom player plays the tidy all-court style with a two-handed backhand
+STYLE_DEFS.ansh = STYLE_DEFS.cpu; STYLE_DEFS.saayan = STYLE_DEFS.sin; // (v233: Saayan swings like Sinner - clean, modern, two-handed backhand)
+ STYLE_DEFS.cus = STYLE_DEFS.cpu; // the custom player plays the tidy all-court style with a two-handed backhand
 for (const k in STYLE_DEFS) for (const kind in STROKES_COMMON) if (!STYLE_DEFS[k].keys[kind]) STYLE_DEFS[k].keys[kind] = STROKES_COMMON[kind];
 // Alcaraz hides his drop shot behind his forehand: the same big, closed-face takeback, and the face only opens up
 // under the ball in the last moment of the swing
@@ -6437,7 +6523,7 @@ function buildSrvWarp(st) {
 // is eased part of the way toward the contact direction: authored at full lag, the head all but stopped there while the
 // hand and hips moved on, then snapped through the last frames. The amounts were picked per stroke (measured tip speed:
 // the head now keeps speeding up into the ball, the lag still reads).
-const LAG_EASE = { fed: [0.12, 0.25], rafa: [0.35, 0], nole: [0.35, 0.25], kyr: [0.4, 0.2], sin: [0.35, 0.25], alc: [0.4, 0.3], waw: [0.4, 0.4], dpo: [0.4, 0.25], zve: [0.4, 0.3], pete: [0.4, 0.4], mur: [0.35, 0.25], fri: [0.4, 0.3], she: [0.4, 0.3], med: [0.4, 0.3], cpu: [0.35, 0], cus: [0.35, 0], ansh: [0.35, 0] };
+const LAG_EASE = { saayan: [0.35, 0.25], fed: [0.12, 0.25], rafa: [0.35, 0], nole: [0.35, 0.25], kyr: [0.4, 0.2], sin: [0.35, 0.25], alc: [0.4, 0.3], waw: [0.4, 0.4], dpo: [0.4, 0.25], zve: [0.4, 0.3], pete: [0.4, 0.4], mur: [0.35, 0.25], fri: [0.4, 0.3], she: [0.4, 0.3], med: [0.4, 0.3], cpu: [0.35, 0], cus: [0.35, 0], ansh: [0.35, 0] };
 for (const k in STYLES) {
   const st = STYLES[k], E = LAG_EASE[k] || LAG_EASE.cpu;
   ['fh', 'bh'].forEach((kind, j) => {
@@ -8567,6 +8653,12 @@ const LOOKS = {
   kyr:  { face: { nose: 1.04, noseW: 1.1, jaw: 1.08, brow: 1.1, stubble: 0.45, eye: 0x3a2414 }, skin: 0xc9946b, shirt: 0x17191d, shorts: 0x17191d, collar: 0xd8262f, sock: 0xffffff, shoe: 0x17191d, sole: 0xd8262f, hair: 0x15100c, hairStyle: 'crop', headwear: 'capback', cap: 0xf2f2f2, band: 0xd8262f, racket: 0xd8262f, height: 1.043, sleeves: true,
           build: { arm: 1.0, fore: 1.0, leg: 1.0, chest: 1.04, waist: 1.02, shorts: 0.46, sleeve: 0.44 } },
   // (v219) Ansh: skinny, darkish brown skin, short black hair, a moustache and no other facial hair; a red shirt, navy shorts
+  // (v233) Saayan: a handsome Indian man, fit and strong - warm brown skin, a strong defined jaw and chin, straight
+  //  nose, neat brows, light designer stubble, swept-back black hair; an athletic, muscular build; a sharp black kit
+  //  with gold trim
+  saayan: { face: { nose: 1.0, noseW: 0.96, jaw: 1.1, chin: 1.06, brow: 1.15, stubble: 0.24, eye: 0x24160c }, mh: { rect: 0.45, oval: 0.2, round: 0 }, skin: 0xa36d47,
+          shirt: 0x15171c, shorts: 0xf3f3ef, collar: 0xd4af37, sock: 0xffffff, shoe: 0xf6f6f4, sole: 0xd4af37, hair: 0x120d0a, hairStyle: 'swept', headwear: 'none', racket: 0x1a1a1e, sleeves: false,
+          build: { arm: 1.3, fore: 1.2, racketArm: 1.04, leg: 1.14, chest: 1.22, waist: 0.95, shorts: 0.64 } }, // (muscle shape at the 1.6 top)
   ansh: { face: { nose: 1.06, noseW: 1.0, jaw: 0.9, chin: 1.16, brow: 1.9, uni: 1, stubble: 0, mous: 1, eye: 0x2a1a10 }, glasses: 0x1c1c20, mh: { brow: 0.35, oval: 1, round: 0, rect: 0 }, skin: 0xab7752, // (v231: a taller oval face - longer chin, narrower jaw, the oval head shape in full; skin lighter again) // (v230: thick brows that nearly meet, glasses, skin a shade lighter - was 0x7a4c30)
           shirt: 0xc8312b, shorts: 0x1b2340, collar: 0xf3f3f0, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1b2340, hair: 0x120d0a, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
           build: { arm: 0.66, fore: 0.7, leg: 0.72, chest: 0.64, waist: 0.62, thin: 3.2, shorts: 0.4, sleeve: 0.42 } }, // (v229: a lot skinnier - the slim shape at 3.2, past everyone else's 1.3 cap)
@@ -10919,6 +11011,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyV' && !e.repeat && sim && sim.S.score && !cfg.practice && $('menu').hidden && $('rallies').hidden) { const l = rpLast(); if (l && !l.savedId) { rlSave(l); toast('Rally saved'); } else if (l) toast('Already saved'); return; }
   if (e.code === 'Escape') { e.preventDefault(); if (NET.live && !$('pause').hidden) resumeGame(); else if (playing()) pauseGame(); else if (sim && sim.S.phase === 'paused') resumeGame(); return; }
   if (e.code === 'KeyC' && !overlayOpen() && !e.repeat) { toggleCamera(); return; }
+  if (e.code === 'KeyH' && !overlayOpen() && !e.repeat && sim && sim.S.summonReady) { e.preventDefault(); sim.summon(); return; } // (v233: Saayan's summon)
   if (cfg.practice && !overlayOpen() && !e.repeat && !tutOn() && /^Digit[1-6]$/.test(e.code)) { sim.setDrill(sim.DRILLS[+e.code[5] - 1]); AU.ui(); return; }
   if (e.code === 'Space' || MOVEKEYS[e.code] || SLICEKEYS[e.code] || LOBKEYS[e.code] || FLATKEYS[e.code] || DROPKEYS[e.code]) {
     if (overlayOpen()) return; // let menus use Space/arrows normally
@@ -11027,12 +11120,13 @@ const PLAYER_INFO = {
   she: { tag: 'Left-handed · two-handed backhand', sig: 'The biggest serve in the game (120): a lefty bomb off a compact motion, deep knee bend and a huge jump. An explosive forehand (110) and quick feet (85); the loopy two-hander (85) and the volleys are the weak spots.' },
   fri: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (115) from 1.96 m, then a flat, heavy forehand (105) off an extreme grip and a low, tucked takeback. A solid two-hander (95); the legs are the weak spot (75).' },
   med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
+  saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. Once he drops to 75% stamina, press H to summon Ansh as his CPU partner: 2 v 1 for the rest of the match.' },
   ansh: { tag: 'Right-handed · two-handed backhand', sig: 'Rated 1 at everything. No special ability.' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
 };
 const STAT_ROWS = [['serve', 'Serve'], ['fh', 'Forehand'], ['bh', 'Backhand'], ['net', 'Volley'], ['slice', 'Slice'], ['drop', 'Drop shot'], ['speed', 'Movement']];
-const ROSTER = ['ansh', 'fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'cus']; // (v220) Ansh first
+const ROSTER = ['saayan', 'ansh', 'fed', 'rafa', 'nole', 'sin', 'alc', 'kyr', 'waw', 'dpo', 'zve', 'pete', 'mur', 'fri', 'she', 'med', 'cus']; // (v220) Ansh first
 setTimeout(() => prebuildBodies(ROSTER.map(k => LOOKS[k]).concat([LOOKS.cpu])), 600);
 // player select: one player at a time, the live 3D model on the left (framed by the menu camera), his card on the right
 function renderPlayers() {
@@ -11490,6 +11584,8 @@ function startMatch(e) {
   applyVenue(ep ? ep.venue : 'default');
   setPlayerModel(cfg.player); setOppModel(ep ? ep.opp : 'cpu');
   setDoublesView(cfg.doubles ? [cfg.partner, cfg.opp1, cfg.opp2] : null);
+  if (!cfg.doubles && cfg.player === 'saayan') setSlotModel(2, 'ansh'); // (v233: ready, hidden, for the summon)
+  summonFx.reset(); $('summonBtn').hidden = true;
   ['menu', 'pause', 'end', 'epics', 'doubles', 'chal'].forEach(id => $(id).hidden = true);
   $('hud').hidden = false; $('touch').hidden = !isTouch;
   $('fade').classList.remove('on');
@@ -11636,6 +11732,7 @@ function showEnd(w) {
   const sc = sim.S.score, st = sim.S.stats;
   const pname = sim.P[0].prof.name;
   $('endTitle').textContent = w === 0 ? `${pname} wins` : `${sim.P[1].prof.key === 'cpu' ? 'CPU' : sim.P[1].prof.name} wins`;
+  if (sim.P.length === 3 && w === 0) $('endTitle').textContent = `${pname} & Ansh win`;
   if (sim.P.length === 4) $('endTitle').textContent = w === 0 ? `${sim.P[0].prof.short} & ${sim.P[2].prof.short} win` : `${sim.P[1].prof.short} & ${sim.P[3].prof.short} win`;
   $('thCpu').textContent = sim.NAME[1];
   $('thYou').textContent = sim.NAME[0];
@@ -13581,6 +13678,7 @@ function netGuestUp(key) {
   netAct('u', k, t);
 }
 $('toOnline').addEventListener('click', () => { AU.ui(); showOnline(); }, L);
+$('summonBtn').addEventListener('click', e => { e.preventDefault(); if (sim && sim.S.summonReady) sim.summon(); }, L); // (v233)
 $('onBack').addEventListener('click', () => { AU.ui(); NET.qGen++; netLeave(); $('online').hidden = true; $('menu').hidden = false; setTimeout(() => $('toOnline').focus({ preventScroll: true }), 0); }, L);
 $('onCreate').addEventListener('click', () => { AU.ui(); if (netHere()) { if (settings.onCx === 'lan') netMicAsk(); NET.fmt = NET_FIX[settings.onFmt] ? settings.onFmt : 'S'; netOpen(netGenCode(), 'host'); } }, L);
 // (v190) the match you host: 1v1, or one of the three kinds of doubles
@@ -13723,6 +13821,7 @@ function rpApply(f) {
   S.phase = f.phase === 'end' ? 'dead' : f.phase; S.server = f.server; S.srvAth = f.sa === undefined ? f.server : f.sa; S.rally.lastHitter = f.lh; S.rally.isServe = f.srv; S.rally.shots = f.shots;
   for (const k of RP_BALL) sim.ball[k] = f.ball[k];
   f.p.forEach((pf, i) => { if (sim.P[i]) rpRestorePlayer(sim.P[i], pf); });
+  if (sim.P.length === 3 && models[2]) models[2].root.visible = f.p.length > 2; // (v233: a point from before Ansh was summoned)
 }
 function rpPlayEvents(f) {
   if (!f.ev) return;
@@ -13756,6 +13855,7 @@ function rpStop() {
   for (const k of Object.keys(sv.ball)) sim.ball[k] = sv.ball[k];
   if (sv.from === 'lib') setDoublesView(null);
   sv.p.forEach((pf, i) => { if (sim.P[i]) rpRestorePlayer(sim.P[i], pf); });
+  if (sim.P.length === 3 && models[2]) models[2].root.visible = true;
   sim.P.forEach((h, i) => { h.pending = sv.pending[i]; h.charging = sv.charging[i]; });
   S.phase = sv.phase; S.prevPhase = sv.prevPhase; S.server = sv.server; S.srvAth = sv.sa; S.rally.lastHitter = sv.lh; S.rally.isServe = sv.srv; S.rally.shots = sv.shots; S.timeScale = sv.timeScale;
   $('replayBar').hidden = true; $('rpCaption').classList.remove('on'); trailHist.length = 0; lastT = performance.now();
@@ -14100,6 +14200,7 @@ function frameBody(now) {
       if (h.anim.active && h.anim.s > 0.3 && lastAnimS[i] <= 0.3 && h.anim.kind !== 'srv') AU.whoosh(h.pos.x);
       lastAnimS[i] = h.anim.active ? h.anim.s : 0;
       syncAthlete(h, models[i], vdt);
+      if (h.summonT && models[i]) summonFx.rise(h, models[i], S.t);
       updateSwingTrail(i, h, models[i], vdt);
       } finally { if (rem) { h.anim = keepA; h.plan = keepPl; } if (rem || rb) { h.pos.x = kx; h.pos.z = kz; h.vel.x = kvx; h.vel.z = kvz; } }
       // sneaker squeak on hard changes of direction
@@ -14343,7 +14444,7 @@ function frameBody(now) {
     el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px';
     const st = Math.max(0, Math.min(1, h.stamina));
     if (el._st !== Math.round(st * 50)) { el._st = Math.round(st * 50); el.lastChild.firstChild.style.width = (st * 100).toFixed(0) + '%'; el.lastChild.firstChild.style.background = st > 0.6 ? '#3ddc6a' : st > 0.35 ? '#f2c94c' : '#ff6b5a'; }
-    const nm = sim.P.length === 4 ? h.prof.short + (i === 0 && sim.abilityActive(h) ? ' ★' : '') : i === 0 ? sim.NAME[0] + (sim.abilityActive(h) ? ' ★' : '') : sim.NAME[1]; if (el.firstChild.textContent !== nm) el.firstChild.textContent = nm;
+    const nm = sim.P.length >= 3 ? h.prof.short + (i === 0 && sim.abilityActive(h) ? ' ★' : '') : i === 0 ? sim.NAME[0] + (sim.abilityActive(h) ? ' ★' : '') : sim.NAME[1]; if (el.firstChild.textContent !== nm) el.firstChild.textContent = nm;
   }
   if (ci.on) {
     meter.classList.add('on'); if (qualTimer <= 0) meter.classList.remove('post'); $('pFill').style.width = (ci.power * 100).toFixed(0) + '%';
