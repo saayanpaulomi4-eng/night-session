@@ -276,7 +276,18 @@ kbd.wide{min-width:52px}
 .stats th{font-family:var(--display);letter-spacing:.16em;font-size:13px;color:var(--muted);font-weight:600}
 .stats td:nth-child(2){color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .stats td[colspan]{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-family:var(--body);font-weight:500;width:auto}
-.stats td:first-child,.stats td:last-child{font-family:var(--display);font-weight:700;font-size:20px;width:22%}
+.stats td:first-child,.stats td:last-child{font-family:var(--display);font-weight:500;font-size:18px;width:24%;color:rgba(234,240,250,.62)}
+/* (v224) the leader of each row, and the name of whoever leads more rows, in bold */
+.stats td.lead{font-weight:800;color:var(--chalk)}
+.stats th.lead{font-weight:800;color:var(--chalk)}
+.stats td.qtxt{font-family:var(--body);font-size:13px;letter-spacing:.01em;line-height:1.2}
+.stats td.qtxt.lead{font-weight:800}
+.stats td.qtxt small{display:block;font-size:10.5px;font-weight:500;opacity:.7;letter-spacing:.02em;margin-top:1px}
+#end .stats th,#end .stats td{padding:5px 4px}
+/* (v224) the longer sheet still fits a laptop screen with the buttons in view */
+#end .slate{width:min(620px,100%)}
+#end h2{font-size:clamp(30px,4.6vw,52px);line-height:1}
+@media (max-height:860px) and (min-width:601px){#end .slate{gap:10px;padding:18px 24px}#end h2{font-size:38px}#finalSets{font-size:22px}#end .stats th,#end .stats td{padding:3px 4px}#end .stats td:first-child,#end .stats td:last-child{font-size:16px}#end .stats td.qtxt{font-size:12px}}
 .stats td.cxl{font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:.02em;text-transform:none;text-align:left;line-height:1.35;color:var(--muted);width:auto;padding:5px 4px}
 #finalSets{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.08em}
 #glfail{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;z-index:20;background:var(--night)}
@@ -1270,7 +1281,37 @@ function createSim(H, cfg) {
   function newScore() {
     return { pts: [0, 0], games: [0, 0], sets: [0, 0], tb: false, tbp: [0, 0], history: [], gameServer: 0, srvN: 0, matchOver: false, winner: -1 };
   }
-  const mkStats = () => ({ pts: 0, aces: 0, df: 0, win: 0, err: 0, fast: 0, perfect: 0, shots: 0 });
+  // (v224) every stat is made here, at zero (the online dry-run strike puts back a shallow copy: a stat first made in
+  //  the middle of a strike - ultra and mega used to be - survived it as a phantom count). New in v224: p1 (struck
+  //  exactly PERFECT - 'perfect' counts PERFECT or better), fsA / fsIn (first serves struck / in, lets not counted),
+  //  svPts (points served), and the timing: qS / qN the sum and count of every shot's place on the timing scale (0
+  //  dead centre of MEGA ... 6 far off; see tierPos), qE / qL how many shots off PERFECT were early / late; the same for
+  //  serves only (sS sN sE sL) and returns of serve only (rS rN rE rL)
+  const mkStats = () => ({ pts: 0, aces: 0, df: 0, win: 0, err: 0, fast: 0, perfect: 0, shots: 0, ultra: 0, mega: 0, p1: 0,
+    fsA: 0, fsIn: 0, svPts: 0, qS: 0, qN: 0, qE: 0, qL: 0, sS: 0, sN: 0, sE: 0, sL: 0, rS: 0, rN: 0, rE: 0, rL: 0 });
+  // (v224) a shot's place on one timing scale through the grade windows: 0-1 MEGA, 1-2 ULTRA, 2-3 PERFECT, 3-4 GOOD,
+  //  4-5 EARLY/LATE, 5-6 TOO EARLY/LATE (capped). Whole numbers are the grade boundaries qualOf uses, so the floor is
+  //  always the grade the shot was given - and shots with different windows (serves, volleys, online drops) average fairly
+  const TIER = { mega: 0, ultra: 1, perfect: 2, good: 3, ok: 4, bad: 5 };
+  function tierPos(e, w) {
+    const a = Math.abs(e || 0), w0 = w[0], b = [0, w0 * 0.05, w0 * 0.2, w0, w[1], w[2]];
+    for (let i = 0; i < 5; i++) if (a < b[i + 1]) return i + (a - b[i]) / (b[i + 1] - b[i]);
+    return 5 + Math.min(0.999, (a - w[2]) / w[2]);
+  }
+  // (v224) one shot into (k = 1) or back out of (k = -1) a side's stats: kept to one place so the online late-strike fix
+  //  below can take out what was counted and put in the real shot
+  function statShot(st, info, ret, k) {
+    st.shots += k;
+    if (info.perfect) st.perfect += k;
+    const q = info.q, ti = TIER[q];
+    if (q === 'perfect') st.p1 += k; else if (q === 'ultra') st.ultra += k; else if (q === 'mega') st.mega += k;
+    if (ti === undefined) return;
+    let tp = Math.round(+info.tp * 1000) / 1000; if (!(tp >= ti && tp < ti + 1)) tp = ti + 0.5; // (no timing sent, or an ability changed the grade; to 3 places - as the online host sends it, so both screens add up the same)
+    const off = ti >= 3, early = !!info.early;
+    st.qS += k * tp; st.qN += k; if (off) { if (early) st.qE += k; else st.qL += k; }
+    if (info.serve) { st.sS += k * tp; st.sN += k; if (off) { if (early) st.sE += k; else st.sL += k; } }
+    else if (ret) { st.rS += k * tp; st.rN += k; if (off) { if (early) st.rE += k; else st.rL += k; } }
+  }
   function currentServer() {
     const sc = S.score;
     if (!sc.tb) return sc.gameServer;
@@ -1681,7 +1722,7 @@ function createSim(H, cfg) {
     if (q === 'perfect' || q === 'ultra' || q === 'mega') v = sureIn(h, v, ball, bs * clamp(tx * bs, 0.35, HW - 0.35), h.fwd * clamp(tz * h.fwd, 4.2, SVC - 0.4), sp, P0.g, ax, margin, mag, false, bs);
     launch(v, P0.g, ax, P0.ev, P0.fh, P0.spin, mag);
     S.phase = 'rally';
-    afterStrike(h, { serve: true, type: type0, q, e, early: e < 0, power, label: P0.name, side: 1, tx: ix, perfect: q === 'perfect' || q === 'ultra' || q === 'mega', ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
+    afterStrike(h, { serve: true, type: type0, q, e, tp: tierPos(e, [.05, .1, .17]), early: e < 0, power, label: P0.name, side: 1, tx: ix, perfect: q === 'perfect' || q === 'ultra' || q === 'mega', ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
   }
 
   function rallyTarget(type, aim) {
@@ -1716,10 +1757,10 @@ function createSim(H, cfg) {
     const isReturn = S.rally.isServe && S.rally.lastHitter !== h.team;
     const halfV = b.bounces === 1 && b.vy > 0 && b.y < 0.7 && Math.abs(h.pos.z) < 8.5 && b.bz !== undefined && Math.hypot(b.x - b.bx, b.z - b.bz) < 2.2;
     const win = (h.prof.returner && isReturn ? 1.3 : 1) * (volley && type !== 'smash' ? 1.2 : halfV ? 1.1 : 1);
-    let q = qualOf(e, [.045 * win, .095 * win, .16 * win]);
+    let qw = [.045 * win, .095 * win, .16 * win], q = qualOf(e, qw);
     // (v205, online only) a drop shot's PERFECT window is narrower than ±45 (v207: ±18 ms, ULTRA ±3.6 ms (was ±9), MEGA ±0.9 ms
     //  (was ±2.25)). GOOD and the rest, and every other shot, are as before
-    if (cfg.net && type === 'drop') q = qualOf(e, [.018 * win, .095 * win, .16 * win]); // (v207: ±18 ms, ULTRA ±3.6, MEGA ±0.9 - a step harder again)
+    if (cfg.net && type === 'drop') { qw = [.018 * win, .095 * win, .16 * win]; q = qualOf(e, qw); } // (v207: ±18 ms, ULTRA ±3.6, MEGA ±0.9 - a step harder again)
     // Djokovic / Kyrgios: the armed shot is struck MEGA PERFECT whatever the timing
     if (h.megaArmed && !volley && type !== 'smash' && type !== 'drop' && type !== 'lob' && (h.prof.key === 'nole' ? side < 0 : side > 0)) { q = 'mega'; e = 0; h.megaArmed = false; h.megaSpent = true; }
     // Murray: below half stamina every lob is struck MEGA PERFECT
@@ -1896,7 +1937,7 @@ function createSim(H, cfg) {
     const dSpin = volF ? (type === 'slice' ? -24 : -8) : type === 'drop' ? P0.spin * (0.7 + 0.5 * dQ) : P0.spin * (1 + 0.6 * power) * (heavy ? 1.575 : 1);
     launch(v, g, 0, dEv, dFh, dSpin, mag); kdNow = 1;
     const label = vk === 'block' ? 'Block volley' : vk === 'kill' ? 'Put-away volley' : vk === 'half' ? 'Half volley' : volley && type === 'drop' ? 'Drop volley' : volley && type === 'lob' ? 'Lob volley' : volley && type !== 'smash' ? 'Volley' : aim.pass ? 'Passing shot' : P0.name;
-    afterStrike(h, { type, q, e, early: e > 0, power, label, side, tx: h.right * tg.lx, smash: type === 'smash', volley: volley && type !== 'smash', stretch, dQ, perfect: q === 'perfect' || q === 'ultra' || q === 'mega', ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
+    afterStrike(h, { type, q, e, tp: tierPos(e, qw), early: e > 0, power, label, side, tx: h.right * tg.lx, smash: type === 'smash', volley: volley && type !== 'smash', stretch, dQ, perfect: q === 'perfect' || q === 'ultra' || q === 'mega', ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
   }
 
   // the open court, as a lateral aim (hitter's frame) at depth d: away from the opponent in singles; in doubles the
@@ -1934,7 +1975,7 @@ function createSim(H, cfg) {
     let v = solve(b, tx, tz, sp, g, 0, margin, mag);
     if (q === 'ultra' || q === 'mega') v = sureIn(h, v, b, clamp(tx, -(CW() - 0.32), CW() - 0.32), h.fwd * clamp(tz * h.fwd, 2.2, HL - 0.45), sp, g, 0, margin, mag, false);
     launch(v, g, 0, 0.72, 0.69, lobT ? 18 : 24, mag);
-    afterStrike(h, { type: lobT ? 'lob' : 'top', tweener: true, q, e, early: e > 0, power, label: lobT ? 'Tweener lob' : 'Tweener', side: 1, tx: h.right * L, perfect: good, ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
+    afterStrike(h, { type: lobT ? 'lob' : 'top', tweener: true, q, e, tp: tierPos(e, [.045, .095, .16]), early: e > 0, power, label: lobT ? 'Tweener lob' : 'Tweener', side: 1, tx: h.right * L, perfect: good, ultra: q === 'ultra' || q === 'mega', mega: q === 'mega' });
   }
   function tweenerCheck(h) {
     if (!incomingTo(h) || ball.bounces !== 1 || !h.plan || !h.plan.spot || !h.plan.spot.tweener) return;
@@ -1959,17 +2000,15 @@ function createSim(H, cfg) {
 
   function afterStrike(h, info) {
     h.stamina = Math.max(0, h.stamina - (info.serve ? 0.01 : 0.026) * (isMe(h) && h.prof.key === 'rafa' ? 0.8 : 1));
-    const r = S.rally;
+    const r = S.rally, ret = !info.serve && r.isServe && r.lastHitter >= 0 && r.lastHitter !== h.team; // (v224: a return of serve)
     r.lastHitter = h.team; r.lastAth = h.idx; r.isServe = !!info.serve; r.shots++; r.touched = false; r.lastHitT = S.t;
     info.kmh = Math.round(Math.hypot(ball.vx, ball.vy, ball.vz) * 3.6);
     info.qLabel = qualLabel(info.q, info.early);
     const st = S.stats[h.team];
-    st.shots++;
+    statShot(st, info, ret, 1); h.lastStat = { team: h.team, info, ret };
     if (cfg.practice && h.idx === 0 && S.prac) { S.prac.hits++; if (info.perfect) S.prac.perfect++; S.prac.fast = Math.max(S.prac.fast, info.kmh); }
     if (info.serve) { st.fast = Math.max(st.fast, info.kmh); S.lastServeKmh = info.kmh; }
-    if (info.perfect) st.perfect++;
-    if (info.q === 'ultra') st.ultra = (st.ultra || 0) + 1;
-    if (info.q === 'mega') { st.mega = (st.mega || 0) + 1; if (isMe(h) && cfg.slowmo !== 0) S.slowT = 0.16; } // a brief slow-motion beat (can be switched off)
+    if (info.q === 'mega' && isMe(h) && cfg.slowmo !== 0) S.slowT = 0.16; // a brief slow-motion beat (can be switched off)
     h.pending = null; h.charging = false; h.awaitPress = false;
     const a = h.anim;
     a.prep = false;
@@ -2466,10 +2505,13 @@ function createSim(H, cfg) {
     const onRecv = e.z * rs > 0;
     if (e.n === 1) {
       if (r.isServe) {
-        if (!onRecv || ball.wall) { fault('FAULT', ball.wall ? '' : 'Into the net'); return; }
+        // (v224) first serves: struck and in, counted where the serve is decided - a let is played again, not counted
+        const first = S.faults === 0, sst = S.stats[h];
+        if (!onRecv || ball.wall) { if (first) sst.fsA++; fault('FAULT', ball.wall ? '' : 'Into the net'); return; }
         const c = checkBox(e.x, e.z, rs, r.boxSign);
-        if (!c.in) { H.mark(e, true); fault('FAULT', `Out by ${cm(c.by)}`); return; }
+        if (!c.in) { if (first) sst.fsA++; H.mark(e, true); fault('FAULT', `Out by ${cm(c.by)}`); return; }
         if (ball.netTouched) { doLet(); return; }
+        if (first) { sst.fsA++; sst.fsIn++; }
       } else {
         if (ball.wall) { endPoint(rc, 'OUT', 'Into the stands'); return; }
         if (!onRecv) { endPoint(rc, 'NET', `${NAME[h]} · error`); return; }
@@ -2505,6 +2547,7 @@ function createSim(H, cfg) {
       else if (reason === 'ACE') st[h].aces++;
     }
     S.longest = Math.max(S.longest, S.rally.shots);
+    if (S.stats[S.server]) S.stats[S.server].svPts++; // (v224: points served - for the rating's ace / double-fault rates)
     const res = awardPoint(w);
     S.lastResult = res;
     const chalLoss = !!cfg.chal && w !== 0; // (v216) a lost Challenges point goes straight to "Try again"
@@ -2810,6 +2853,9 @@ function createSim(H, cfg) {
     const sk = h.netSk; if (!sk || sk.done || sk.miss || sk.sv || !cfg.net || S.phase !== 'rally') return false;
     if (Math.abs(S.tossStart - sk.ts) > 0.02 || S.rally.shots !== sk.sh + 1 || S.rally.lastAth !== h.idx || !h.netFell || S.t - sk.t > 0.35 || ball.bounces) return false;
     sk.done = true; h.netFell = false;
+    // (v224) the stand-in shot struck from their press was counted - with timing worked out here; their own shot's
+    //  timing (what they saw on their screen) is counted in its place
+    if (h.lastStat && h.lastStat.team === h.team && sk.info) { const st = S.stats[h.team]; statShot(st, h.lastStat.info, h.lastStat.ret, -1); statShot(st, sk.info, h.lastStat.ret, 1); h.lastStat.info = sk.info; }
     const B = sk.b;
     netBridge(Math.max(sk.t - S.t, -(S.t - (h.netFellT === undefined ? S.t : h.netFellT))), B); S.btSk = S.bt; // (the record taken back to their strike - no further than the ball's last stop - as in netStrikeApply)
     Object.assign(ball, { x: B[0], y: B[1], z: B[2], vx: B[3], vy: B[4], vz: B[5], spin: B[7], g: B[9], mag: B[10], ax: B[11], ev: B[12], fh: B[13], kd: B[14], bounces: 0, rolling: false, netTouched: false, netHit: false, wall: false });
@@ -3125,7 +3171,7 @@ function createSim(H, cfg) {
     dryStrike(i, b0, t) {
       const h = P[i], st = S.stats[h.team];
       const kb = Object.assign({}, ball), kt = S.t, kr = Object.assign({}, S.rally), kst = Object.assign({}, st), kS = { slowT: S.slowT, lastServeKmh: S.lastServeKmh };
-      const HK = ['stamina', 'pending', 'charging', 'awaitPress', 'megaArmed', 'megaSpent', 'alcN', 'prevF', 'lastAttack', 'hop'], kh = {}; for (const k of HK) kh[k] = h[k];
+      const HK = ['stamina', 'pending', 'charging', 'awaitPress', 'megaArmed', 'megaSpent', 'alcN', 'prevF', 'lastAttack', 'hop', 'lastStat'], kh = {}; for (const k of HK) kh[k] = h[k];
       const ka = Object.assign({}, h.anim), ko = P.filter(o => o !== h).map(o => ({ o, plan: o.plan, planT: o.planT, hop: o.hop, prevF: o.prevF }));
       const kH = {}; for (const k in H) if (typeof H[k] === 'function') { kH[k] = H[k]; H[k] = () => {}; }
       let cap = null, out = null; H.strike = (idx, info) => { cap = info; };
@@ -11433,6 +11479,36 @@ $('btnPause').addEventListener('click', () => { blurActive(); if (playing()) pau
 $('btnSound').addEventListener('click', () => { blurActive(); toggleSound(); }, L);
 
 
+// (v224) a performance rating out of 10 from how the match was played, mostly not from who won it:
+//  6.3 to start, then
+//  + 7 x (share of the points won - half)          the biggest part: how much of the match you had
+//  + 0.55 x (2.6 - average timing)                 timing on the grade scale (2-3 is PERFECT; lower is better)
+//  + 1.5 x (shots PERFECT or better - half)
+//  + 3 x (winners - errors) per point played
+//  + 3 x aces and - 4 x double faults per point served
+//  + 1.2 x (first serves in - 60%)
+//  + 0.3 for winning - a small nod, so a better-played loss can still rate higher than the win
+//  held to 1.0 - 10.0, to one decimal
+function perfRating(me, op, won) {
+  const g = (o, k) => +o[k] || 0, tot = g(me, 'pts') + g(op, 'pts'), P = tot ? g(me, 'pts') / tot : 0.5;
+  const tp = g(me, 'qN') ? g(me, 'qS') / g(me, 'qN') : 3, pp = g(me, 'shots') ? (g(me, 'p1') + g(me, 'ultra') + g(me, 'mega')) / g(me, 'shots') : 0;
+  const sv = Math.max(1, g(me, 'svPts')), fs = g(me, 'fsA') ? g(me, 'fsIn') / g(me, 'fsA') : 0.6;
+  const r = 6.3 + 7 * (P - 0.5) + 0.55 * (2.6 - tp) + 1.5 * (pp - 0.5) + 3 * (g(me, 'win') - g(me, 'err')) / Math.max(1, tot)
+    + 3 * g(me, 'aces') / sv - 4 * g(me, 'df') / sv + 1.2 * (fs - 0.6) + (won ? 0.3 : 0);
+  return Math.round(Math.max(1, Math.min(10, isFinite(r) ? r : 6.3)) * 10) / 10;
+}
+// (v224) the average timing of a set of shots (p = 'q' all, 's' serves, 'r' returns), read back as a grade: the floor of
+//  the average place on the timing scale (see tierPos); off PERFECT it says early or late by which way most of them were
+function qualAvg(st, p) {
+  const N = +st[p + 'N'] || 0; if (!N) return null;
+  const avg = (+st[p + 'S'] || 0) / N, E = +st[p + 'E'] || 0, L = +st[p + 'L'] || 0, t = Math.max(0, Math.min(5, Math.floor(avg)));
+  const dir = E > L ? 'early' : L > E ? 'late' : 'early / late';
+  // ...and the timing that average stands for, in milliseconds off the perfect moment (on a groundstroke's windows; a
+  //  serve's for serves) - so two players both on PERFECT show why one is in bold
+  const w = p === 's' ? [.05, .1, .17] : [.045, .095, .16], b = [0, w[0] * 0.05, w[0] * 0.2, w[0], w[1], w[2], w[2] * 2];
+  const ms = Math.round((b[t] + (avg - t) * (b[t + 1] - b[t])) * 1000);
+  return { avg, ms, label: ['Mega perfect', 'Ultra perfect', 'Perfect', 'Good', dir[0].toUpperCase() + dir.slice(1), 'Too ' + dir][t] };
+}
 function showEnd(w) {
   const sc = sim.S.score, st = sim.S.stats;
   const pname = sim.P[0].prof.name;
@@ -11442,14 +11518,33 @@ function showEnd(w) {
   $('thYou').textContent = sim.NAME[0];
   $('endKicker').textContent = `Match report · ${sim.DIFFS[cfg.diff].name}`;
   $('finalSets').textContent = sc.history.map(h => `${h[0]}–${h[1]}`).join('   ');
+  // (v224) the user's sheet, in the user's order: each row [label, shown for you, shown for them, value compared for
+  //  you, for them, which way is better]; the leader of each row is in bold, and the name of whoever leads more rows
+  const won0 = w === 0, R0 = perfRating(st[0], st[1], won0), R1 = perfRating(st[1], st[0], !won0);
+  const qa = [0, 1].map(i => ({ s: qualAvg(st[i], 's'), r: qualAvg(st[i], 'r'), a: qualAvg(st[i], 'q') }));
+  const fsP = i => (+st[i].fsA || 0) ? Math.round(100 * (+st[i].fsIn || 0) / st[i].fsA) : null;
+  const ppP = i => (+st[i].shots || 0) ? Math.round(100 * ((+st[i].p1 || 0) + (+st[i].ultra || 0) + (+st[i].mega || 0)) / st[i].shots) : null;
+  const n = (i, k) => +st[i][k] || 0, pc = v => v === null ? '–' : v + '%', ql = x => x ? `${x.label}<small>±${x.ms} ms</small>` : '–', qv = x => x ? x.avg : null;
   const rows = [
-    ['Points won', st[0].pts, st[1].pts], ['Aces', st[0].aces, st[1].aces], ['Double faults', st[0].df, st[1].df],
-    ['Winners', st[0].win, st[1].win], ['Errors', st[0].err, st[1].err],
-    ['Fastest serve', st[0].fast ? st[0].fast + ' km/h' : '–', st[1].fast ? st[1].fast + ' km/h' : '–'],
-    ['Perfect shots', st[0].perfect, st[1].perfect],
-    ['Ultra perfect', st[0].ultra || 0, st[1].ultra || 0],
-    ['Mega perfect', st[0].mega || 0, st[1].mega || 0],
+    ['Performance rating', R0.toFixed(1), R1.toFixed(1), R0, R1, 'hi'],
+    ['Points won', n(0, 'pts'), n(1, 'pts'), n(0, 'pts'), n(1, 'pts'), 'hi'],
+    ['Aces', n(0, 'aces'), n(1, 'aces'), n(0, 'aces'), n(1, 'aces'), 'hi'],
+    ['Double faults', n(0, 'df'), n(1, 'df'), n(0, 'df'), n(1, 'df'), 'lo'],
+    ['Winners', n(0, 'win'), n(1, 'win'), n(0, 'win'), n(1, 'win'), 'hi'],
+    ['Errors', n(0, 'err'), n(1, 'err'), n(0, 'err'), n(1, 'err'), 'lo'],
+    ['First serve %', pc(fsP(0)), pc(fsP(1)), fsP(0), fsP(1), 'hi'],
+    ['Average serve quality', ql(qa[0].s), ql(qa[1].s), qv(qa[0].s), qv(qa[1].s), 'lo', 1],
+    ['Average return quality', ql(qa[0].r), ql(qa[1].r), qv(qa[0].r), qv(qa[1].r), 'lo', 1],
+    ['Average shot quality', ql(qa[0].a), ql(qa[1].a), qv(qa[0].a), qv(qa[1].a), 'lo', 1],
+    ['Shots perfect or above', pc(ppP(0)), pc(ppP(1)), ppP(0), ppP(1), 'hi'],
+    ['Perfect shots', n(0, 'p1'), n(1, 'p1'), n(0, 'p1'), n(1, 'p1'), 'hi'],
+    ['Ultra perfect shots', n(0, 'ultra'), n(1, 'ultra'), n(0, 'ultra'), n(1, 'ultra'), 'hi'],
+    ['Mega perfect shots', n(0, 'mega'), n(1, 'mega'), n(0, 'mega'), n(1, 'mega'), 'hi'],
   ];
+  const has = v => typeof v === 'number' && isFinite(v);
+  const lead = r => { const a = r[3], b = r[4]; if (!has(a) && !has(b)) return -1; if (!has(a)) return 1; if (!has(b)) return 0; if (a === b) return -1; return (r[5] === 'hi' ? a > b : a < b) ? 0 : 1; }; // (-1: level, no one in bold)
+  const leads = [0, 0]; for (const r of rows) { const L = lead(r); r.L = L; if (L >= 0) leads[L]++; }
+  $('thYou').classList.toggle('lead', leads[0] > leads[1]); $('thCpu').classList.toggle('lead', leads[1] > leads[0]);
   const ee = $('endEpic');
   if (epicMode) {
     const won = w === 0, line = sc.history.map(h => `${h[0]}–${h[1]}`).join(', ');
@@ -11481,8 +11576,9 @@ function showEnd(w) {
     if (NET.role === 'guest') { $('rematch').textContent = 'Host can start a rematch'; $('rematch').disabled = true; }
     $('toMenu').textContent = 'Leave';
   }
-  $('statTable').querySelector('tbody').innerHTML = rows.map(r => `<tr><td>${r[1]}</td><td>${r[0]}</td><td>${r[2]}</td></tr>`).join('')
-    + `<tr><td colspan="3">Longest rally · ${sim.S.longest} shots</td></tr>`
+  const cls = (r, i) => [r.L === i ? 'lead' : '', r[6] ? 'qtxt' : ''].filter(Boolean).join(' ');
+  $('statTable').querySelector('tbody').innerHTML = rows.map(r => `<tr><td class="${cls(r, 0)}">${r[1]}</td><td>${r[0]}</td><td class="${cls(r, 1)}">${r[2]}</td></tr>`).join('')
+    + `<tr><td colspan="3">Longest rally · ${sim.S.longest || 0} shots</td></tr>`
     + (cfg.net ? netCxLines().map(l => `<tr><td colspan="3" class="cxl">${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td></tr>`).join('') : ''); // (v181: how the connection went)
   clearInput();
   setTimeout(() => {
@@ -12955,7 +13051,7 @@ function gvServe() {
       if (Math.abs(dT) < 250) { sv.T0 += dT; GV.tau += dT; } } }
   GV.sk = { k: sv.k, sv: true, ts: null, sh: 0, T: GV.tau, t: S.t, ball: gvCopy(b, {}), wc: Infinity, at: performance.now() };
   GV.err.x = GV.err.y = GV.err.z = 0; GV.disp = null;
-  const I = {}; for (const key of ['type', 'q', 'e', 'early', 'power', 'label', 'side', 'tx', 'perfect', 'ultra', 'mega']) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key];
+  const I = {}; for (const key of ['type', 'q', 'e', 'tp', 'early', 'power', 'label', 'side', 'tx', 'perfect', 'ultra', 'mega']) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key];
   if (typeof I.tx === 'number') I.tx = GV.ms * I.tx;
   NET.skOut = { k: sv.k + '-' + NET.startedMid, sv: 1, tt: Math.round(tt * 10000) / 10000, ts: 0, sh: 0, t: Math.round(S.t * 10000) / 10000, b: gvSkB(b, 0), i: I };
   netGuestSend(performance.now(), true);
@@ -13156,7 +13252,7 @@ function gvBounce(r, B, dt) {
 // It is played here the moment the ball reaches your contact plane, just as it would have been; from letting go until
 // then you are set (v171: planted, see gvPlant), so it is struck where it was worked out. (Let go more than about a
 // quarter of a second early (v171; a sixth before), or hold on through the ball, and it is made at the plane as before)
-const GV_SKI = ['type', 'q', 'e', 'early', 'power', 'label', 'side', 'tx', 'smash', 'volley', 'stretch', 'dQ', 'perfect', 'ultra', 'mega', 'tweener'];
+const GV_SKI = ['type', 'q', 'e', 'tp', 'early', 'power', 'label', 'side', 'tx', 'smash', 'volley', 'stretch', 'dQ', 'perfect', 'ultra', 'mega', 'tweener']; // (v224: tp - the shot's timing for the stats)
 function gvSkInfo(info) { const I = {}; for (const key of GV_SKI) if (info[key] !== undefined) I[key] = typeof info[key] === 'number' ? Math.round(info[key] * 10000) / 10000 : info[key]; if (typeof I.tx === 'number') I.tx = GV.ms * I.tx; return I; }
 const gvSkB = (b, bn) => { const m = GV.ms; return [m * b.x, b.y, m * b.z, m * b.vx, b.vy, m * b.vz, bn === undefined ? b.bounces : bn, b.spin || 0, 0, b.g, b.mag || 0, m * (b.ax || 0), b.ev, b.fh, b.kd || 1].map(v => Math.round(v * 100000) / 100000); };
 function gvCommit() {
