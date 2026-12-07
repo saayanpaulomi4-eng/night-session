@@ -8567,7 +8567,8 @@ const LOOKS = {
   kyr:  { face: { nose: 1.04, noseW: 1.1, jaw: 1.08, brow: 1.1, stubble: 0.45, eye: 0x3a2414 }, skin: 0xc9946b, shirt: 0x17191d, shorts: 0x17191d, collar: 0xd8262f, sock: 0xffffff, shoe: 0x17191d, sole: 0xd8262f, hair: 0x15100c, hairStyle: 'crop', headwear: 'capback', cap: 0xf2f2f2, band: 0xd8262f, racket: 0xd8262f, height: 1.043, sleeves: true,
           build: { arm: 1.0, fore: 1.0, leg: 1.0, chest: 1.04, waist: 1.02, shorts: 0.46, sleeve: 0.44 } },
   // (v219) Ansh: skinny, darkish brown skin, short black hair, a moustache and no other facial hair; a red shirt, navy shorts
-  ansh: { face: { nose: 1.04, noseW: 1.04, jaw: 0.96, chin: 1.0, brow: 1.1, stubble: 0, mous: 1, eye: 0x2a1a10 }, skin: 0x7a4c30, shirt: 0xc8312b, shorts: 0x1b2340, collar: 0xf3f3f0, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1b2340, hair: 0x120d0a, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
+  ansh: { face: { nose: 1.04, noseW: 1.04, jaw: 0.96, chin: 1.0, brow: 1.9, uni: 1, stubble: 0, mous: 1, eye: 0x2a1a10 }, glasses: 0x1c1c20, mh: { brow: 0.35 }, skin: 0x986446, // (v230: thick brows that nearly meet, glasses, skin a shade lighter - was 0x7a4c30)
+          shirt: 0xc8312b, shorts: 0x1b2340, collar: 0xf3f3f0, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1b2340, hair: 0x120d0a, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
           build: { arm: 0.66, fore: 0.7, leg: 0.72, chest: 0.64, waist: 0.62, thin: 3.2, shorts: 0.4, sleeve: 0.42 } }, // (v229: a lot skinnier - the slim shape at 3.2, past everyone else's 1.3 cap)
   // Custom: an athletic build, short dark hair, a purple shirt with optic-yellow trim, black shorts
   cus:  { face: { nose: 1.02, jaw: 1.02, brow: 1.05, stubble: 0.2, eye: 0x4a3220 }, skin: 0xd9a77f, shirt: 0x5b34c9, shorts: 0x15171b, collar: 0xd9f23e, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x5b34c9, hair: 0x2a1d15, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
@@ -9397,7 +9398,7 @@ function headGrid(lod) {
 // the painted skin: tone, eyes, brows, lips, nostrils, stubble and the hair on the scalp
 const headTexCache = {};
 function headTexture(look, F, W) {
-  const key = [look.skin, look.hair, F.eye, F.stubble, F.beard ? 1 : 0, F.mous ? 1 : 0, look.hairStyle, look.headwear, F.brow, W].join('|');
+  const key = [look.skin, look.hair, F.eye, F.stubble, F.beard ? 1 : 0, F.mous ? 1 : 0, F.uni ? 1 : 0, look.hairStyle, look.headwear, F.brow, W].join('|');
   if (headTexCache[key]) return headTexCache[key];
   // the per-pixel skin pass runs at up to 512 wide (it is soft detail) and is scaled up; the features are drawn sharp
   const H = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', W <= 256 ? { willReadFrequently: true } : undefined);
@@ -9497,6 +9498,10 @@ function headTexture(look, F, W) {
     }
     g.fillStyle = css(browC, 1, 0.9); g.beginPath(); g.moveTo(top[0].x, top[0].y);
     for (const q of top) g.lineTo(q.x, q.y); for (let k = bot.length - 1; k >= 0; k--) g.lineTo(bot[k].x, bot[k].y); g.closePath(); g.fill();
+    if (F.uni) { // (v230) a uni-brow-ish bridge: the brows run on in toward the middle, thinner, and just about meet
+      const bt = [], bb = []; for (let k = 0; k <= 6; k++) { const t = k / 6, ux = s * 0.125 * t, th = (0.32 + 0.2 * t) * F.brow / (HEAD_A[1] * 100), uyc = 0.185 + 0.005 * t; bt.push(at(ux, uyc + th * 0.5)); bb.push(at(ux, uyc - th * 0.5)); }
+      g.fillStyle = css(browC, 1, 0.7); g.beginPath(); g.moveTo(bt[0].x, bt[0].y); for (const q of bt) g.lineTo(q.x, q.y); for (let k = bb.length - 1; k >= 0; k--) g.lineTo(bb[k].x, bb[k].y); g.closePath(); g.fill();
+    }
     g.strokeStyle = css(browC, 0.8, 0.45); g.lineWidth = 1;
     for (let k = 0; k < 26; k++) { const t = k / 26, q = at(s * (0.12 + 0.54 * t), 0.19 + 0.16 * t - 0.15 * t * t); g.beginPath(); g.moveTo(q.x - s * 1.5, q.y + 2.5); g.lineTo(q.x + s * 2.5, q.y - 2); g.stroke(); }
     // nostril
@@ -9818,7 +9823,10 @@ function mhGeometry(look) {
   if (D.geo[key]) return D.geo[key];
   const N = D.H.N, PS = D.H.PS, DS = D.H.DS, p = new Float32Array(N * 3);
   for (let i = 0; i < N * 3; i++) p[i] = D.pos[i] * PS;
-  for (const k of D.H.shapes) { const w = sh[k] || 0; if (!w) continue; const d = D.d[k]; for (let i = 0; i < N * 3; i++) p[i] += d[i] * DS * w; }
+  // (v230) past the usual 1.3 the slim shape stays off the head and neck (it squeezed the skull out through the hair)
+  for (const k of D.H.shapes) { const w = sh[k] || 0; if (!w) continue; const d = D.d[k];
+    if (k === 'thin' && w > 1.3) { for (let v = 0; v < N; v++) { const y = D.pos[v * 3 + 1] * PS, f = y < 1.42 ? 1 : y > 1.5 ? 0 : (1.5 - y) / 0.08, wv = 1.3 + (w - 1.3) * f; for (let a = 0; a < 3; a++) p[v * 3 + a] += d[v * 3 + a] * DS * wv; } continue; }
+    for (let i = 0; i < N * 3; i++) p[i] += d[i] * DS * w; }
   for (const k in D.f) { const w = sh[k] || 0; if (!w) continue; const { i: ix, d } = D.f[k]; for (let n = 0; n < ix.length; n++) { const o = ix[n] * 3; p[o] += d[n * 3] * DS * w; p[o + 1] += d[n * 3 + 1] * DS * w; p[o + 2] += d[n * 3 + 2] * DS * w; } }
   if (kA !== 1) mhArmLength(p, D, kA, N);
   const g = new THREE.BufferGeometry();
@@ -10023,6 +10031,20 @@ function mhEyes(look, headG) {
   g.setIndex(new THREE.BufferAttribute(D.eidx, 1)); g.computeVertexNormals();
   const e = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0 })); headG.add(e); return e;
 }
+// (v230) glasses: two thin round frames in front of the eyes, a bridge over the nose and the arms back to the ears
+function mhGlasses(look, headG) {
+  const D = mhData(), hp = [0, 1.604, 0], m = new THREE.MeshStandardMaterial({ color: look.glasses, roughness: 0.35, metalness: 0.2 }), G = new THREE.Group();
+  const lensM = new THREE.MeshStandardMaterial({ color: 0xbfd6e6, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false });
+  for (const s of [-1, 1]) {
+    const e = s > 0 ? D.H.eyeL : D.H.eyeR, x = e[0], y = e[1] - hp[1] - 0.002, z = e[2] + 0.03;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0215, 0.0022, 6, 28), m); ring.position.set(x, y, z); ring.rotation.y = s * 0.12; ring.scale.set(1.08, 0.9, 1); G.add(ring);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.0205, 24), lensM); lens.position.copy(ring.position); lens.rotation.copy(ring.rotation); lens.scale.copy(ring.scale); G.add(lens);
+    const ax = x + s * 0.0232, arm = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.0035, 0.105), m);
+    arm.position.set(ax + s * 0.012, y + 0.004, z - 0.052); arm.rotation.y = -s * 0.23; G.add(arm);
+  }
+  const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.019, 6), m); bridge.rotation.z = Math.PI / 2; bridge.position.set(0, D.H.eyeL[1] - hp[1] + 0.006, D.H.eyeL[2] + 0.033); G.add(bridge);
+  headG.add(G); return G;
+}
 // the head's shape for hair and headwear: a point on the new head in the same (round-from-the-front, latitude) terms
 function headPointMH(al, be, off, out) {
   const H = HEADMAP, cb = Math.cos(be), ux = Math.sin(al) * cb, uy = Math.sin(be), uz = Math.cos(al) * cb;
@@ -10082,7 +10104,7 @@ function makeModel(look, style) {
   const add = (parent, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; parent.add(m); return m; };
   const sph = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
   // head, hair and headwear
-  if (MHB_) { HEADMAP = mhData().map; try { buildHead(look, headG, add); } finally { HEADMAP = null; } mhEyes(look, headG); }
+  if (MHB_) { HEADMAP = mhData().map; try { buildHead(look, headG, add); } finally { HEADMAP = null; } mhEyes(look, headG); if (look.glasses) mhGlasses(look, headG); }
   else buildHead(look, headG, add);
   // hands: a palm, four fingers wrapped round the grip (arcs about the handle) and the thumb across them; the free
   // hand's fingers hang relaxed and slightly curled
