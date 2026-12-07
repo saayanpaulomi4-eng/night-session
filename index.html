@@ -299,7 +299,9 @@ kbd.wide{min-width:52px}
 .mleads{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .mtag{font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding-bottom:3px}
 .mrows{display:grid}
-.mrow{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.6fr) minmax(78px,1fr);align-items:center;column-gap:8px;padding:6px 2px 7px;border-bottom:1px solid rgba(160,185,230,.09);position:relative}
+.mrow{display:grid;grid-template-columns:minmax(78px,1fr) minmax(0,1.6fr) minmax(78px,1fr);align-items:center;column-gap:8px;min-height:34px;padding:7px 2px;border-bottom:1px solid rgba(160,185,230,.08);position:relative}
+.mrow:last-child{border-bottom:0}
+.mrow.rate{border-bottom-color:rgba(160,185,230,.2)}
 .mlab{font-family:var(--body);font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2}
 .mv{font-family:var(--display);font-size:21px;font-weight:400;color:var(--dim);line-height:1;text-align:left}
 .mv.r{text-align:right}
@@ -321,22 +323,22 @@ kbd.wide{min-width:52px}
 .qw{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}.mv.r .qw{align-items:flex-end}
 .mv .qms{font-family:var(--body);font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
 .mv.lead .qms{color:rgba(238,242,234,.7)}
-.mfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:10px}
+.mfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
 .mpill{font-family:var(--body);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:2px 0}
 .mpill b{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.04em;margin:0 3px 0 6px;color:var(--chalk)}
 .mfoot .cxl{width:100%;font-family:var(--body);font-size:11px;color:var(--muted);line-height:1.35}
-@media (max-width:600px){.mrow{grid-template-columns:minmax(66px,1fr) minmax(0,1.5fr) minmax(66px,1fr);padding:5px 0 6px}.mv{font-size:18px}.mlab{font-size:10px;letter-spacing:.07em}.qchip{font-size:13px}.rbadge{font-size:23px}.mname{font-size:18px}.mtag{display:none}}
+@media (max-width:600px){.mrow{grid-template-columns:minmax(66px,1fr) minmax(0,1.5fr) minmax(66px,1fr);padding:6px 0;min-height:32px}.mv{font-size:18px}.mlab{font-size:10px;letter-spacing:.07em}.qchip{font-size:13px}.rbadge{font-size:23px}.mname{font-size:18px}.mtag{display:none}}
 @media (max-height:860px) and (min-width:601px){
   #end .slate{gap:7px;padding:12px 26px 14px}#end h2{font-size:30px}#finalSets{font-size:18px;margin-top:-5px}#endKicker{font-size:11px}
   .mhead{padding-bottom:6px}.mname{font-size:19px}.mleads{font-size:10px}
-  .mrow{padding:2px 2px 3px}.mrow.rate{padding:4px 2px 4px}.mbar{margin-top:2px;height:3px}.mv{font-size:18px}.mlab{font-size:10.5px}
+  .mrow{padding:4px 2px;min-height:29px}.mrow.rate{padding:6px 2px}.mbar{margin-top:2px;height:3px}.mv{font-size:18px}.mlab{font-size:10.5px}
   .rbadge{font-size:22px}
   .qchip{font-size:13.5px}.qw{flex-direction:row;align-items:center;gap:6px}.mv.r .qw{flex-direction:row-reverse;align-items:center}.mv .qms{font-size:10px}
   .mfoot{padding-top:6px}.mpill{padding:3px 11px}.mpill b{font-size:14px}
   #end .btns{gap:6px}#end .btns .cta{font-size:18px;padding:8px 16px}#end .btns .ghost{font-size:13px;padding:8px 12px;line-height:1.15}}
 /* (v225) 720-tall screens: the set score goes beside the title, and the rows tighten a little more */
 @media (max-height:760px) and (min-width:601px){#end .slate{position:relative}#finalSets{position:absolute;right:26px;top:34px;margin:0;font-size:26px}#end h2{padding-right:130px}
-  .mrow{padding:1px 2px 2px}.mrow.rate{padding:3px 2px}.mbar{margin-top:1px}.mhead{padding-bottom:4px}.mfoot{padding-top:4px}}
+  .mrow{padding:2px 2px;min-height:0}.mrow.rate{padding:4px 2px}.mv{font-size:17px}.rbadge{font-size:20px}.qchip{font-size:12.5px}.mlab{font-size:10px;line-height:1.1}.mbar{margin-top:1px}.mhead{padding-bottom:4px}.mfoot{padding-top:4px}}
 /* (v224) the longer sheet still fits a laptop screen with the buttons in view */
 #end .slate{width:min(620px,100%)}
 #end h2{font-size:clamp(30px,4.6vw,52px);line-height:1}
@@ -11656,7 +11658,7 @@ function showEnd(w) {
     let v0 = esc(r[1]), v1 = esc(r[2]);
     if (k === 0) { v0 = `<span class="rbadge">${R0.toFixed(1)}<small>/10</small></span>`; v1 = `<span class="rbadge">${R1.toFixed(1)}<small>/10</small></span>`; }
     if (r[6]) { const q = qx[k - 7]; v0 = qcell(q[0]); v1 = qcell(q[1]); }
-    const [w0, w1] = barW(r, k), bar = r[6] ? '' : `<div class="mbar"><i class="l${c(0)}" style="--w:${Math.max(0, Math.min(100, w0)).toFixed(1)}%"></i><i class="r${c(1)}" style="--w:${Math.max(0, Math.min(100, w1)).toFixed(1)}%"></i></div>`;
+    const bar = ''; // (v227: no bars - just the numbers)
     return `<div class="mrow${k === 0 ? ' rate' : ''}"><div class="mv${c(0)}">${v0}</div><div class="mlab">${esc(r[0])}</div><div class="mv r${c(1)}">${v1}</div>${bar}</div>`;
   }).join('');
   $('mRows').innerHTML = html;
