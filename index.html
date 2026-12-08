@@ -9496,9 +9496,9 @@ const LOOKS = {
           shirt: 0xc8312b, shorts: 0x1b2340, collar: 0xf3f3f0, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1b2340, hair: 0x120d0a, hairStyle: 'crop', headwear: 'none', racket: 0x2a2d33, sleeves: true,
           build: { arm: 0.66, fore: 0.7, leg: 0.72, chest: 0.64, waist: 0.62, thin: 3.2, shorts: 0.4, sleeve: 0.42 } }, // (v229: a lot skinnier - the slim shape at 3.2, past everyone else's 1.3 cap)
   // (v242) Edwin: skinny, narrow-shouldered and fair, with a longer oval face under a black cap; a green shirt
-  edwin: { face: { nose: 1.08, noseW: 0.94, jaw: 0.9, chin: 1.14, brow: 1.0, stubble: 0, eye: 0x5a7488 }, mh: { oval: 0.85, round: 0, rect: 0 }, skin: 0xf2d6c4,
-          shirt: 0x2f6d4f, shorts: 0xf2f2ee, collar: 0xf2f2ee, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x2f6d4f, hair: 0x5a3a22, hairStyle: 'short', headwear: 'cap', cap: 0x1a1b20, racket: 0x1f2a24, height: 1.03, sleeves: true, redEyes: true,
-          build: { arm: 0.8, fore: 0.84, leg: 0.88, chest: 0.78, waist: 0.8, thin: 1.6, shorts: 0.42, sleeve: 0.42 } },
+  edwin: { face: { nose: 1.06, noseW: 0.92, jaw: 0.86, chin: 1.16, brow: 0.95, stubble: 0, eye: 0x55605a }, mh: { oval: 1, round: 0, rect: 0 }, skin: 0xf0c6ab, // (v243: from his photos - dirty-blonde mop with a fringe, fair peachy skin, a long oval face; skinnier and taller - 1.08)
+          shirt: 0x2f6d4f, shorts: 0xf2f2ee, collar: 0xf2f2ee, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x2f6d4f, hair: 0xc9a468, hairStyle: 'mop', headwear: 'none', racket: 0x1f2a24, height: 1.08, sleeves: true, redEyes: true,
+          build: { arm: 0.7, fore: 0.74, leg: 0.8, chest: 0.68, waist: 0.7, thin: 2.4, shorts: 0.4, sleeve: 0.42 } },
   // (v242) Sungye: only in Edwin's cutscene - athletic, black hair, a navy shirt
   sungye: { face: { nose: 0.98, noseW: 1.02, jaw: 1.0, chin: 1.0, brow: 1.0, stubble: 0.04, eye: 0x24160e }, mh: { round: 0.2, oval: 0.2, rect: 0 }, skin: 0xe2b996,
           shirt: 0x1c2f5e, shorts: 0xf2f2ee, collar: 0xf2f2ee, sock: 0xffffff, shoe: 0xf4f4f4, sole: 0x1c2f5e, hair: 0x0e0b09, hairStyle: 'swept', headwear: 'none', racket: 0x15161a, sleeves: true,
@@ -10263,6 +10263,8 @@ const capEdge = (look, al) => look.headwear === 'capback' ? 0.41 + 0.11 * Math.c
 function hairEdge(a, style) {
   let e;
   if (style === 'long') e = lerpPts([[0, 0.62], [0.6, 0.55], [0.9, 0.32], [1.15, -0.1], [1.35, -0.4], [1.6, -0.45], [2.0, -0.75], [3.15, -0.9]], a);
+  // (v243) mop: a full cut with a fringe falling over the forehead to the brows, over the tops of the ears, down to the nape
+  else if (style === 'mop') e = lerpPts([[0, 0.34], [0.35, 0.36], [0.7, 0.33], [1.0, 0.22], [1.22, 0.12], [1.42, 0.1], [1.6, 0.02], [1.9, -0.22], [2.4, -0.46], [3.15, -0.56]], a);
   else if (style === 'medium') e = lerpPts([[0, 0.6], [0.5, 0.56], [0.85, 0.44], [1.15, 0.1], [1.3, -0.14], [1.42, -0.12], [1.52, -0.02], [1.65, 0.0], [1.8, -0.12], [2.0, -0.36], [2.4, -0.6], [3.15, -0.66]], a);
   else e = lerpPts([[0, 0.63], [0.5, 0.6], [0.85, 0.48], [1.15, 0.14], [1.3, -0.12], [1.42, -0.15], [1.5, 0.08], [1.6, 0.17], [1.75, 0.1], [1.95, -0.22], [2.3, -0.48], [3.15, -0.55]], a);
   if (style === 'curly') e -= 0.05 * sstep(1.0, 0.5, a);
@@ -10274,13 +10276,14 @@ function hairInfo(al, uy, uz, look) {
   const style = look.hairStyle, a = Math.abs(al), front = Math.max(0, uz);
   let m = 0, mT = 0;
   // (longer hair ends in uneven locks rather than a straight cut: the edge wanders round the head below the ears)
-  const lock = style === 'long' || style === 'medium' || style === 'curly' ? (0.035 * Math.sin(al * 23 + 0.7) + 0.022 * Math.sin(al * 41 + 2.1) + 0.012 * Math.sin(al * 67)) * sstep(0.2, -0.2, uy) * (style === 'long' ? 1.4 : 0.8) : 0;
+  const lock = style === 'long' || style === 'medium' || style === 'curly' ? (0.035 * Math.sin(al * 23 + 0.7) + 0.022 * Math.sin(al * 41 + 2.1) + 0.012 * Math.sin(al * 67)) * sstep(0.2, -0.2, uy) * (style === 'long' ? 1.4 : 0.8) : style === 'mop' ? (0.03 * Math.sin(al * 29 + 0.4) + 0.02 * Math.sin(al * 53 + 1.3) + 0.012 * Math.sin(al * 83)) + 0.05 * Math.sin(al * 0.9 + 0.6) * sstep(0.9, 0, Math.abs(al)) : 0; // (v243: the mop's fringe ends in uneven strands, a little longer on one side)
   for (const da of [-0.07, 0, 0.07]) { const e = hairEdge(Math.min(Math.PI, Math.abs(a + da)), style) + lock; m += sstep(e - 0.04, e + 0.07, uy) / 3; mT += sstep(e - 0.06, e + 0.3, uy) / 3; }
   const nz = 1 - sstep(0.8, 0.97, uy); // no ripples at the crown
   let T;
   if (style === 'medium') T = 0.008 + 0.016 * sstep(-0.1, 0.85, uy) + 0.006 * Math.max(0, -uz) + 0.003 * nz * Math.sin(a * 9 + uy * 7);
   else if (style === 'curly') { const be = Math.asin(uy); const cb = look.curlBig || 0; T = 0.015 + 0.007 * cb + (0.017 + 0.009 * cb) * sstep(-0.1, 0.85, uy) + (0.008 + 0.004 * cb) * nz * Math.abs(Math.sin(al * 13) * Math.sin(be * 15) + Math.sin(al * 7 + 1) * Math.sin(be * 9 + 2)) * 0.5; }
   else if (style === 'long') T = 0.008 + 0.012 * sstep(0, 0.9, uy) + 0.004 * Math.max(0, -uz) + 0.003 * nz * Math.sin(a * 11 + uy * 5) + 0.004 * sstep(-0.1, -0.6, uy) * sstep(0.9, 1.5, a); // (lies close to the head and neck: thicker read as a helmet)
+  else if (style === 'mop') T = 0.006 + 0.017 * sstep(0.15, 0.75, uy) + 0.011 * front * sstep(0.28, 0.62, uy) - 0.004 * sstep(0.9, 1, uy) * (1 - front) + 0.0025 * nz * Math.sin(al * 19 + uy * 5); // (thick on top, the fringe standing off the forehead)
   else if (style === 'crop') T = 0.003 + 0.009 * sstep(0.35, 0.75, uy) - 0.0025 * sstep(0.85, 1, uy) + 0.005 * sstep(0.55, 0.85, uy) * front;   // faded at the sides, fuller on top
   // curltop: tight and short at the sides and back, a scruffy mop of curls on top falling a little toward the front
   else if (style === 'curltop') { const be = Math.asin(uy); T = 0.004 + 0.016 * sstep(0.38, 0.75, uy) - 0.004 * sstep(0.85, 1, uy) + 0.007 * sstep(0.45, 0.8, uy) * sstep(0.1, 0.8, front) + 0.009 * nz * sstep(0.35, 0.7, uy) * Math.abs(Math.sin(al * 11) * Math.sin(be * 13) + Math.sin(al * 6 + 1) * Math.sin(be * 8 + 2)) * 0.5; }
@@ -10511,7 +10514,7 @@ function buildHead(look, headG, add) {
     const k = 0.35 + 0.65 * c;
     return [sk.r + (hr.r * s - sk.r) * k, sk.g + (hr.g * s - sk.g) * k, sk.b + (hr.b * s - sk.b) * k, Math.min(1, c * 1.15)];
   });
-  const HT2 = hairTextures(look.hairStyle === 'curly' || look.hairStyle === 'curltop' ? 'curly' : look.hairStyle === 'long' || look.hairStyle === 'medium' ? 'wavy' : 'straight');
+  const HT2 = hairTextures(look.hairStyle === 'curly' || look.hairStyle === 'curltop' ? 'curly' : look.hairStyle === 'long' || look.hairStyle === 'medium' || look.hairStyle === 'mop' ? 'wavy' : 'straight');
   const hairM = new THREE.MeshStandardMaterial({ vertexColors: true, map: HT2.map, normalMap: HT2.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.6, metalness: 0, side: THREE.DoubleSide, alphaTest: POST.on ? 0.14 : 0.5 });
   hairM.vertexAlphas = true; hairM.alphaToCoverage = true; // (a soft, anti-aliased hairline with multisampling; v163 high graphics: the hairline fades over a wider band instead of a cut edge)
   add(headG, hairGeo, hairM, 0, 0, 0);
