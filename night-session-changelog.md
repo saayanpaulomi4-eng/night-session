@@ -2,6 +2,48 @@
 
 Game: https://claude.ai/artifact/DoEPww8UGhFNTtjxJLd8Q2 · Website (online play): https://saayanpaulomi4-eng.github.io/night-session/ · Old versions archive: https://claude.ai/artifact/YbzdonpCqyYwxsQmNwPbdf · Source: github.com/saayanpaulomi4-eng/night-session
 
+## v247 — Cutscenes online for both players (skip by vote), proper poses, bigger cutscenes, Victor's new Jackpot
+**Online cutscenes:**
+- When a custom player's power switches on in an online match (Sungye, Jehan, Victor, Edwin), **both players see the cutscene**. It plays a moment after the current point ends, because a ball frozen mid-flight on two screens would come apart. The power itself switches on straight away.
+- **Skipping:** H (or a tap) votes to skip. The bar shows "Vote to skip · 0/2", then "1/2", and it skips once both players have voted. Otherwise it plays out on both screens together.
+- The match stands still on both screens while it plays, and the connection keeps going both ways so nobody gets dropped.
+- Each cutscene now works with either player as the hero, so the other player's cutscene plays correctly on your screen.
+- Everything both players' cutscenes draw is compiled when the online match starts.
+
+**Poses fixed:**
+- In cutscenes, players now stand naturally: upright, legs straight, arms relaxed, racket hanging at their side.
+- Before, the match's ready crouch was left on, so the free hand kept reaching for the racket's throat (with the racket held up, that put a hand over the face).
+- Sungye sits with his forearms on his thighs, and his racket is put down for his whole cutscene. Jehan does his gesture with his free hand. Victor holds the coin in his fingers and pulls the lever with his free hand.
+- Edwin stands properly once he gets up with his phone, and Sungye stands still in Edwin's cutscene once the rally freezes.
+- **Sungye's build:** a flatter chest, so no pecs show through his shirt.
+
+**Cutscene upgrades:**
+- **Sungye:**
+  - A dolly zoom on his face at "...the worst?".
+  - Lightning strikes down from the sky into him as the stadium lights burst, and again through the scream.
+  - Speed lines rush in on the scream. Bigger stones swirl round him.
+  - His hair lights up violet from within when his eyes do, and it keeps a faint glow in the match.
+- **Jehan:**
+  - Stars rush into the single point of light before the domain opens.
+  - He rises off the ground in his domain.
+  - Rings of light lock round his opponent's ankles while their legs get heavy.
+- **Victor:**
+  - A near miss: the last reel stops one short, on the diamond. The heartbeat slows, and it clicks on to the 7.
+  - The spotlights all swing onto him after the jackpot.
+  - He catches the coin and puts on gold-framed shades, which he keeps for the match.
+- **Edwin:** speed lines on the phone's summon tap and on the Titan's roar.
+
+**Victor's Jackpot, reworked.** Every shot still spins three reels, but each three of a kind now has its own power:
+- **7 7 7 JACKPOT:** MEGA PERFECT, and the ball turns gold and flies 25% quicker.
+- **Cherries · Cherry Bomb:** MEGA PERFECT, 12% quicker.
+- **Bells · Ring the Bell:** ULTRA PERFECT, and his stamina back to full.
+- **Stars · Lucky Streak:** ULTRA PERFECT, and his next 3 shots are never worse than PERFECT.
+- **Diamonds:** ULTRA PERFECT, and +20 to every rating for his next 6 shots.
+- **A pair:** one step better, never worse than PERFECT.
+- **No match:** a lucky coin. The 5th coin makes the next spin a guaranteed JACKPOT.
+
+The reels panel shows each result's name and a row of five lucky coins.
+
 ## v246 — Sungye, Jehan and Victor join (each with a cutscene), and Custom Random online
 **Three new players**, each with an original cutscene at 80% stamina (H skips it). They play offline 1v1 and in Custom Random.
 
