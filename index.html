@@ -140,10 +140,13 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 .cut .csub.hit{animation:csubhit .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes csubhit{0%{transform:scale(1.35);letter-spacing:.6em;opacity:0}100%{transform:scale(1);opacity:1}}
 .cut .csub.lyric{text-transform:lowercase;font-family:var(--body);font-weight:500;letter-spacing:.34em;color:#dff2ff;text-shadow:0 0 10px rgba(110,190,255,.95),0 0 28px rgba(70,150,255,.6)}
+.cut .cred{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ff3a1a 0,#c00a00 45%,#3a0000 100%);opacity:0;pointer-events:none;z-index:3}
+.cut.tight .cbar{height:17vh}
+.cut .cglowb{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 105%,rgba(150,195,255,.55),rgba(90,140,255,.18) 55%,transparent 80%);mix-blend-mode:screen;opacity:0;transition:opacity .3s;pointer-events:none}
 .cut .cphone{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .35s}
 .cut .cphone.on{opacity:1}
 .cut .pdev{position:relative;height:74vh;width:35.5vh;border-radius:5.6vh;background:linear-gradient(160deg,#2a2b30,#0b0b0d);padding:1.1vh;box-shadow:0 0 0 .35vh #44464d,0 3vh 8vh rgba(0,0,0,.7);transform:translateY(30vh) scale(.92);transition:transform .55s cubic-bezier(.2,.9,.2,1)}
-.cut .cphone.on .pdev{transform:none}
+.cut .cphone.on .pdev{transform:none;transition:transform .1s linear}
 .cut .pisland{position:absolute;left:50%;top:2.2vh;width:9.5vh;height:2.8vh;margin-left:-4.75vh;border-radius:2vh;background:#000;z-index:5}
 .cut .pscreen{position:relative;width:100%;height:100%;border-radius:4.6vh;overflow:hidden;background:#000;font-family:-apple-system,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;font-size:1.6vh;color:#111;-webkit-font-smoothing:antialiased}
 .cut .pstat{position:absolute;left:0;right:0;top:0;height:5.6vh;display:flex;align-items:center;justify-content:space-between;padding:0 3.6vh 0 4.2vh;font-size:1.6vh;z-index:4;color:#fff}
@@ -787,10 +790,10 @@ kbd.wide{min-width:52px}
   <div class="cbar top"></div><div class="cbar bot"></div>
   <div class="ccold"></div>
   <div class="cbokeh" id="cutBokeh"></div><div class="cblack" id="cutBlack"></div><div class="clines" id="cutLines"></div><div class="cpoint" id="cutPoint"></div>
-  <div class="cphone" id="cutPhone"><div class="pdev"><div class="pisland"></div><div class="pscreen">
+  <div class="cred" id="cutRed"></div><div class="cglowb" id="cutGlow"></div><div class="cphone" id="cutPhone"><div class="pdev"><div class="pisland"></div><div class="pscreen">
     <div class="pstat"><b>9:41</b><span>&#9602;&#9604;&#9606; 5G <u></u></span></div>
     <div class="phome"><div class="pgrid">
-      <div class="papp" id="pIcon"><i style="background:linear-gradient(160deg,#2fd3be,#0c8496)">&#128172;</i><span>Courier</span></div>
+      <div class="papp" id="pIcon"><i style="background:linear-gradient(160deg,#9a6bff,#4b23c9)">&#128172;</i><span>Tele-Goon</span></div>
       <div class="papp"><i style="background:linear-gradient(160deg,#e9f06a,#b8cc12)">&#127934;</i><span>Night Session</span></div>
       <div class="papp"><i style="background:#f4f4f6">&#128197;</i><span>Calendar</span></div>
       <div class="papp"><i style="background:linear-gradient(160deg,#ffffff,#e6e6ea)">&#127804;</i><span>Photos</span></div>
@@ -804,7 +807,7 @@ kbd.wide{min-width:52px}
       <div class="papp"><i style="background:linear-gradient(160deg,#ff9a3c,#ff5e1a)">&#127918;</i><span>Games</span></div>
     </div><div class="pdock"><i style="background:linear-gradient(160deg,#6ee07c,#1fae3c)">&#128222;</i><i style="background:linear-gradient(160deg,#5ac8fa,#147efb)">&#9993;</i><i style="background:linear-gradient(160deg,#fff,#e4e4e8)">&#129517;</i><i style="background:linear-gradient(160deg,#ff6b6b,#d92b2b)">&#127911;</i></div></div>
     <div class="pcour">
-      <div class="phead"><span class="pback">&#8249; Back</span><b>Courier</b><span class="pedit">&#9998;</span></div>
+      <div class="phead"><span class="pback">&#8249; Back</span><b>Tele-Goon</b><span class="pedit">&#9998;</span></div>
       <div class="psb" id="pSearch"><span class="pmag">&#9906;</span><em class="pph">Search</em><em class="pq">Summon Shadow Titan</em><s class="pcar"></s></div>
       <div class="pchats">
         <div class="pchat"><i style="background:linear-gradient(160deg,#ffb35a,#ff7a2a)">TS</i><div><b>Tennis Squad</b><span>court 3 at 6? bring balls</span></div><time>8:12</time></div>
@@ -4645,29 +4648,27 @@ const TITAN = (() => {
   };
   return api;
 })();
-// (v244) Edwin's cutscene - the SHADOW TITAN. The match freezes and it plays in cuts (~26 s, H skips):
-//   E1 0.0   wide from the corner: Edwin and SUNGYE - the one who beat him - in a rally
-//   E2 2.0   low near Sungye as he drives a backhand back
-//   E3 3.1   behind Edwin's forehand
-//   E4 3.9   Sungye winds up - slow motion - and hits the shot of his life: a flash, a shockwave, the camera shakes
-//   E5 4.85  Edwin throws himself at it and barely gets it back - a weak pop-up - and goes down on his knees
-//   E6 6.1   everything stops. The ball hangs in the air. The colour drains. His eyes
-//   E7 7.6   over his shoulder at Sungye: "Sungye... I can't beat you alone."
-//   E8 9.6   low in front: he gets up - "This treasure will fix that." - and takes out his phone
-//   E9 11.2  his phone: the home screen; he opens his chat app, taps search, and from his recent searches taps
-//            "Summon Shadow Titan". The screen bleeds red... and cracks to black
-//   E10 15.2 the phone in his hand, glowing red, black smoke pouring out of it: "Rise... Shadow Titan."
-//   E11 16.2 from high above: a pool of darkness spreads across the court; the stadium lights die; everything goes red
-//   E12 17.6 at ground level: two burning eyes open just above the black pool
-//   E13 18.9 low in front of Edwin: the Titan rises out of the pool behind him, throws its arms wide and ROARS -
-//            fire bursts from its shoulders
-//   E14 21.0 a long lens from behind Sungye: the giant towering over Edwin across the court - SHADOW TITAN has risen
-//   E15 23.2 the camera swings round the two of them
-//   E16 24.6 Edwin's eyes turn red; a white flash and the match goes on where it stopped, the Titan beside him
+// (v245) Edwin's cutscene - the SHADOW TITAN, more cinematic: the phone taken out slowly and read slowly (a push-in, an
+//  unsteady hand, a buzz at each tap, a cut to his face lit by the screen as the heartbeat races, then his finger over
+//  "Summon Shadow Titan" - silence - red floods the whole screen); the stadium lights die in three hard steps; a dolly
+//  zoom on the eyes opening in the pool; the rise in slow motion with a shockwave as it breaks free; a lens punch on the
+//  roar. ~31 s, H skips:
+//   E1-E7 0-9.6  the rally, Sungye's shot of his life, Edwin's fall, the freeze, his eyes, "Sungye... I can't beat you alone."
+//   E8  9.6   he gets up - "This treasure will fix that." - and slowly takes out his phone
+//   E9  11.8  his phone: the home screen; he opens Tele-Goon; its chat list; he taps search
+//   E10 14.5  his face, lit by the screen
+//   E11 15.4  his recent searches; his finger finds "Summon Shadow Titan"; the screen bleeds red, floods out, cracks
+//   E12 18.4  the phone glowing red in his hand, black smoke pouring out: "Rise... Shadow Titan."
+//   E13 19.6  from high above: the lights die - one, two, three - and a pool of darkness spreads across the court
+//   E14 21.4  the eyes open just above the pool (a dolly zoom)
+//   E15 23.0  it rises in slow motion; a shockwave as it breaks free; it throws its arms wide and ROARS
+//   E16 25.6  the long lens from behind Sungye - SHADOW TITAN has risen
+//   E17 27.8  round the two of them
+//   E18 29.2  Edwin's eyes turn red; a white flash and the match goes on
 const CUTE = (() => {
-  const D = 26.5, $c = () => $('cut');
+  const D = 31.1, $c = () => $('cut');
   let on = false, t = 0, E = null, SG = null, built = false, ball = null, halo = null, phone = null, shock = null, keepE = null, keepTS = 1, keepInc = null, keepPl = null, sav = null, shot = -1;
-  let lit = null, fogS = null, fovK = null, flashT = -1, flashC = '#fff', shake = 0, typed = '', kneel = 0, phoneK = 0, look = 0, restored = false, hitDone = {}, frozenB = null, oppVis = true, hb = 0, rumble = null, pst = '';
+  let punchT = -1, lit = null, fogS = null, fovK = null, flashT = -1, flashC = '#fff', shake = 0, typed = '', kneel = 0, phoneK = 0, look = 0, restored = false, hitDone = {}, frozenB = null, oppVis = true, hb = 0, rumble = null, pst = '';
   const tmp = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3(), V2 = new THREE.Vector3(), BP = new THREE.Vector3();
   const q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'XZY'), RED = new THREE.Color(0xff2a10), NIGHT = new THREE.Color(0x160406);
   const sm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), seg = (x, a0, a1) => sm((x - a0) / (a1 - a0));
@@ -4710,7 +4711,7 @@ const CUTE = (() => {
     if (tt < 2.0) return [0.2, 12.3]; if (tt < 3.0) return [lerp(0.2, 2.6, seg(tt, 2.0, 2.95)), 12.35]; if (tt < 4.6) return [lerp(2.6, 0.0, seg(tt, 3.25, 4.4)), 12.3];
     if (tt < 5.25) return [lerp(0.0, -3.95, seg(tt, 4.62, 5.2)), lerp(12.3, 12.75, seg(tt, 4.62, 5.2))]; return [-3.95 - 0.25 * seg(tt, 5.2, 5.6), 12.75 + 0.1 * seg(tt, 5.2, 5.6)];
   }
-  function sungAt(tt) { if (tt < 1.4) return [-1.3, -12.4]; if (tt < 3.2) return [lerp(-1.3, -2.2, seg(tt, 1.4, 1.9)), -12.4]; if (tt < 21.2) return [lerp(-2.2, -2.5, seg(tt, 3.3, 4.2)), -12.5]; return [lerp(-2.5, -2.65, seg(tt, 21.3, 22.1)), lerp(-12.5, -13.3, seg(tt, 21.3, 22.1))]; } // (he backs away from it)
+  function sungAt(tt) { if (tt < 1.4) return [-1.3, -12.4]; if (tt < 3.2) return [lerp(-1.3, -2.2, seg(tt, 1.4, 1.9)), -12.4]; if (tt < 25.8) return [lerp(-2.2, -2.5, seg(tt, 3.3, 4.2)), -12.5]; return [lerp(-2.5, -2.65, seg(tt, 25.9, 26.7)), lerp(-12.5, -13.3, seg(tt, 25.9, 26.7))]; } // (he backs away from it)
   // ---- sound ----
   const A = () => (AU && AU.ctx && AU.master && settings.sound) ? AU.ctx : null;
   const boom = g => { try { CUTSND.boom && CUTSND.boom(g); } catch (e) {} }, thump = (g, f) => { try { CUTSND.thump && CUTSND.thump(g, f); } catch (e) {} };
@@ -4738,20 +4739,29 @@ const CUTE = (() => {
     if (lit) { hemi.intensity = lit.hemi; key.intensity = lit.key; fill.intensity = lit.fill; rim.intensity = lit.rim; rim.color.setHex(lit.rimC); lit = null; }
     if (fogS && scene.fog) { scene.fog.near = fogS.near; scene.fog.far = fogS.far; scene.fog.color.setHex(fogS.col); if (fogS.bg !== null && scene.background && scene.background.isColor) scene.background.setHex(fogS.bg); fogS = null; }
     if (fovK !== null) { camera.fov = fovK; camera.updateProjectionMatrix(); fovK = null; }
-    renderer.domElement.style.filter = '';
+    renderer.domElement.style.filter = ''; renderer.domElement.style.transform = '';
   }
   function fov(f) { if (fovK === null) fovK = camera.fov; const w = f || fovK; if (Math.abs(camera.fov - w) > 0.01) { camera.fov = w; camera.updateProjectionMatrix(); } }
-  // ---- the phone, drawn on the screen (an original chat app, "Courier") ----
+  // ---- the phone, drawn on the screen (an original chat app, "Tele-Goon") ----
   function phoneUI(tt) {
     const ph = $('cutPhone'); if (!ph) return;
-    const st = tt < 11.2 || tt > 15.15 ? '' : tt < 12.2 ? 'home' : tt < 12.75 ? 'app' : tt < 13.95 ? 'search' : tt < 14.75 ? 'sum' : 'dead';
-    const tapAt = tt < 11.6 ? null : tt < 12.2 ? 'pIcon' : tt < 12.75 ? 'pSearch' : tt < 13.95 ? (tt < 13.25 ? null : 'pRow3') : null;
+    const show = (tt >= 11.8 && tt < 14.5) || (tt >= 15.4 && tt < 18.35);
+    const st = !show ? '' : tt < 13.5 ? 'home' : tt < 14.5 ? 'app' : tt < 16.85 ? 'search' : tt < 17.95 ? 'sum' : 'dead';
+    const tapAt = !show ? null : tt < 12.5 ? null : tt < 13.45 ? 'pIcon' : tt < 13.75 ? null : tt < 14.4 ? 'pSearch' : tt < 15.85 ? null : tt < 16.8 ? 'pRow3' : null;
     if (st !== pst) { pst = st; ph.className = 'cphone' + (st ? ' on ' + st : ''); }
-    ph.classList.toggle('typed', tt > 13.75);
-    const tp = $('pTap'); if (tp) { const el = tapAt && $(tapAt); if (el) { const fr = ph.querySelector('.pscreen').getBoundingClientRect(), r = el.getBoundingClientRect(); tp.style.left = (r.left - fr.left + r.width * (tapAt === 'pRow3' ? 0.35 : 0.5)) + 'px'; tp.style.top = (r.top - fr.top + r.height / 2) + 'px'; tp.style.opacity = '1'; } else tp.style.opacity = '0';
-      const down = (tt > 11.95 && tt < 12.1) || (tt > 12.5 && tt < 12.65) || (tt > 13.6 && tt < 13.78); tp.classList.toggle('down', down); }
-    if (tt > 12.0 && !hitDone.t1) { hitDone.t1 = 1; tap(); } if (tt > 12.55 && !hitDone.t2) { hitDone.t2 = 1; tap(); } if (tt > 13.65 && !hitDone.t3) { hitDone.t3 = 1; tap(); }
-    if (tt > 13.95 && !hitDone.sum) { hitDone.sum = 1; boom(0.8); growl(1.1, 60, 44, 0.25); } if (tt > 14.75 && !hitDone.crack) { hitDone.crack = 1; boom(0.6); }
+    ph.classList.toggle('typed', tt > 16.62);
+    // the phone pushes in slowly, held in a hand that isn't quite steady; it buzzes at each tap
+    const dev = ph.querySelector('.pdev');
+    if (dev && show) { const u = tt < 14.5 ? seg(tt, 11.8, 14.5) : seg(tt, 15.4, 18.3), buzz = [13.22, 14.27, 16.62].some(x => tt > x && tt < x + 0.14) ? 1 : 0;
+      dev.style.transform = `translate(${(Math.sin(tt * 2.3) * 0.25 + buzz * (Math.random() - 0.5) * 0.8).toFixed(2)}vh, ${(Math.sin(tt * 1.7 + 1) * 0.3).toFixed(2)}vh) scale(${(1 + 0.1 * u).toFixed(3)}) rotate(${(Math.sin(tt * 0.9) * 0.6).toFixed(2)}deg)`; }
+    else if (dev) dev.style.transform = '';
+    const tp = $('pTap'); if (tp) { const el = tapAt && $(tapAt); if (el) { const fr = ph.querySelector('.pscreen').getBoundingClientRect(), r = el.getBoundingClientRect(), sc = fr.width / ph.querySelector('.pscreen').offsetWidth || 1; tp.style.left = ((r.left - fr.left) / sc + r.width / sc * (tapAt === 'pRow3' ? 0.35 : 0.5)) + 'px'; tp.style.top = ((r.top - fr.top) / sc + r.height / sc / 2) + 'px'; tp.style.opacity = '1'; } else tp.style.opacity = '0';
+      const down = (tt > 13.15 && tt < 13.32) || (tt > 14.2 && tt < 14.37) || (tt > 16.55 && tt < 16.75); tp.classList.toggle('down', down); }
+    if (tt > 13.22 && !hitDone.t1) { hitDone.t1 = 1; tap(); } if (tt > 14.27 && !hitDone.t2) { hitDone.t2 = 1; tap(); } if (tt > 16.62 && !hitDone.t3) { hitDone.t3 = 1; tap(); }
+    if (tt > 16.85 && !hitDone.sum) { hitDone.sum = 1; boom(0.9); growl(1.2, 60, 44, 0.28); }
+    // the tap: red floods out of the phone and fills the whole screen
+    const rd = $('cutRed'); if (rd) rd.style.opacity = (tt > 17.9 && tt < 18.6 ? Math.max(0, 1 - (tt - 17.9) / 0.7) : tt > 16.85 && tt < 17.05 ? 0.45 * (1 - (tt - 16.85) / 0.2) : 0).toFixed(3);
+    if (tt > 17.9 && !hitDone.flood) { hitDone.flood = 1; boom(1); shake = 0.6; } if (tt > 17.95 && !hitDone.crack) { hitDone.crack = 1; thump(0.9, 80); }
   }
   function restore() {
     if (restored) return; restored = true;
@@ -4770,7 +4780,7 @@ const CUTE = (() => {
     get on() { return on; }, get t() { return t; }, build,
     warmObjects() { build(); return [ball, halo, phone, shock, ...TITAN.objects(), SUMFX.G]; },
     start(h) {
-      if (on) return; build(); on = true; t = 0; E = h; SG = sim.P4[3]; restored = false; hitDone = {}; frozenB = null; hb = 0; pst = '';
+      if (on) return; build(); on = true; t = 0; punchT = -1; E = h; SG = sim.P4[3]; restored = false; hitDone = {}; frozenB = null; hb = 0; pst = '';
       flashT = 0; flashC = '#ffffff'; shake = 0; typed = ''; shot = -1; kneel = phoneK = look = 0;
       sz = Math.sign(E.pos.z) || 1;
       keepE = Object.assign({}, E.anim); keepTS = sim.S.timeScale; sav = [E.pos.x, E.pos.z, E.vel.x, E.vel.z];
@@ -4791,7 +4801,7 @@ const CUTE = (() => {
     },
     stop() {
       if (on || lit) unlook();
-      if (!on) return; on = false; $('cut').hidden = true; $('cut').classList.remove('red'); $('hud').style.visibility = '';
+      if (!on) return; on = false; $('cut').hidden = true; $('cut').classList.remove('red', 'tight'); { const rd = $('cutRed'); if (rd) rd.style.opacity = '0'; const gl = $('cutGlow'); if (gl) gl.style.opacity = '0'; } $('hud').style.visibility = '';
       if (phone) phone.visible = false; if (ball) ball.visible = false; if (halo) halo.visible = false; if (shock) shock.visible = false;
       SUMFX.hide(); SUMUI.reset(); phoneUI(0); rumbleOn(false);
       const vg = $c().querySelector('.cvig'); if (vg) vg.style.transform = '';
@@ -4825,10 +4835,10 @@ const CUTE = (() => {
       Mo.root.updateMatrixWorld(true);
     },
     tick(dt0) {
-      const slo = t > 3.95 && t < 5.35 ? 0.36 : 1, dt = dt0 * slo; t += dt;
+      const slo = t > 3.95 && t < 5.35 ? 0.36 : t > 23.25 && t < 24.7 ? 0.55 : 1, dt = dt0 * slo; t += dt;
       const c = $c(), sub = $('cutSub'), line = $('cutLine'), lt = $('cutLineT');
-      const ns = t < 2.0 ? 1 : t < 3.1 ? 2 : t < 3.9 ? 3 : t < 4.85 ? 4 : t < 6.1 ? 5 : t < 7.6 ? 6 : t < 9.6 ? 7 : t < 11.2 ? 8 : t < 15.2 ? 9 : t < 16.2 ? 10 : t < 17.6 ? 11 : t < 18.9 ? 12 : t < 21.0 ? 13 : t < 23.2 ? 14 : t < 24.6 ? 15 : 16;
-      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 6 || shot === 14) boom(0.8); else if (shot === 11) { boom(0.9); rumbleOn(true); } else if (shot > 1 && shot !== 9 && shot !== 10 && shot !== 12) try { AU.whoosh(0); } catch (e) {} }
+      const B = [2.0, 3.1, 3.9, 4.85, 6.1, 7.6, 9.6, 11.8, 14.5, 15.4, 18.4, 19.6, 21.4, 23.0, 25.6, 27.8, 29.2]; let ns = 1; while (ns <= B.length && t >= B[ns - 1]) ns++;
+      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 6 || shot === 16) boom(0.8); else if (shot === 13) { boom(0.9); rumbleOn(true); } else if (shot > 1 && shot !== 9 && shot !== 10 && shot !== 11 && shot !== 12 && shot !== 14) try { AU.whoosh(0); } catch (e) {} }
       const e6 = edwinAt(6), TPx = e6[0] + 0.4, TPz = e6[1] + 2.6;
       if (!restored) {
         sim.S.timeScale = slo;
@@ -4846,62 +4856,73 @@ const CUTE = (() => {
         }
         if (cutNow && models[0]) models[0].rpos = null; if (cutNow && models[3]) models[3].rpos = null;
         for (const [i, tc, who, pw] of [[0, 0.9, 0, 0.7], [1, 2.0, 1, 0.65], [2, 3.1, 0, 0.75], [3, 4.6, 1, 1.0], [4, 5.2, 0, 0.35]]) if (t >= tc && !hitDone[i]) { hitDone[i] = 1; try { AU.hit(pw, false, 0, who === 1, 'fh', 0); } catch (e) {}
-          if (i === 3) { flashT = 0; flashC = '#fff3d0'; shake = 0.7; boom(1); ballAt(4.6, BP); shock.visible = true; shock.position.copy(BP); shock.userData.t = 0; shock.lookAt(C(0, 12, 1, V2)); } }
+          if (i === 3) { flashT = 0; flashC = '#fff3d0'; shake = 0.7; boom(1); ballAt(4.6, BP); shock.visible = true; shock.position.copy(BP); shock.userData.t = 0; shock.userData.big = 0; shock.lookAt(C(0, 12, 1, V2)); } }
         for (const [i, tb] of [[10, 1.55], [11, 2.6], [12, 3.95], [13, 5.0]]) if (t >= tb && !hitDone[i]) { hitDone[i] = 1; try { AU.bounce(i === 13 ? 1 : 0.6, 0); } catch (e) {} }
-        if (frozen) { if (!frozenB) { frozenB = new THREE.Vector3(); ballAt(6.1, frozenB); } ball.position.copy(frozenB); ball.visible = shot <= 8; }
+        if (frozen) { if (!frozenB) { frozenB = new THREE.Vector3(); ballAt(6.1, frozenB); } ball.position.copy(frozenB); ball.visible = shot <= 12; }
         else { ball.visible = ballAt(t, BP); ball.position.copy(BP); }
         halo.visible = !frozen && t > 4.6 && t < 5.25; if (halo.visible) halo.position.copy(ball.position);
-        if (shock.visible) { shock.userData.t += dt0; const st = shock.userData.t; shock.scale.setScalar(0.3 + st * 9); shock.material.opacity = Math.max(0, 0.85 * (1 - st / 0.7)); if (st > 0.7) shock.visible = false; }
-        // getting up, the phone
+        if (shock.visible) { shock.userData.t += dt0; const st = shock.userData.t, big = shock.userData.big; shock.scale.setScalar(big ? 0.5 + st * 16 : 0.3 + st * 9); shock.material.opacity = Math.max(0, 0.85 * (1 - st / (big ? 1.1 : 0.7))); if (st > (big ? 1.1 : 0.7)) shock.visible = false; }
+        // getting up, slowly taking out the phone
         if (shot >= 8) kneel = 1 - seg(t, 9.75, 10.35);
         look = shot === 7 ? 0.6 : shot === 8 ? 0.6 * (1 - seg(t, 9.75, 10.35)) : 0;
-        phoneK = shot === 8 ? seg(t, 10.5, 11.0) : shot === 9 || shot === 10 ? 1 : shot === 11 ? 1 - seg(t, 16.3, 16.9) : 0;
+        phoneK = shot === 8 ? seg(t, 10.6, 11.6) : shot >= 9 && shot <= 12 ? 1 : shot === 13 ? 1 - seg(t, 19.7, 20.3) : 0;
         const M0 = models[0];
         if (phoneK > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (phone.parent !== Ar.hand) { Ar.hand.add(phone); phone.position.set(0, -0.09, 0.035); phone.rotation.set(-1.25, 0, 0); } phone.visible = true;
-          const red = seg(t, 13.95, 14.3), g = phone.userData.glow; phone.userData.scr.material.color.setRGB(0.62 + 0.38 * red, 0.72 - 0.62 * red, 0.85 - 0.8 * red); g.material.opacity = red * (0.55 + 0.25 * Math.sin(t * 13)) * (shot === 11 ? 1 - seg(t, 16.3, 16.9) : 1);
-          if (shot === 10 || (shot === 11 && t < 16.8)) { Ar.hand.getWorldPosition(V2); if (Math.random() < 0.9) TITAN.puff(V2.x, V2.y, V2.z, 2, 0.1, 0.9, 0.3); if (Math.random() < 0.6) TITAN.sparkle(V2.x, V2.y, V2.z, 1, 1.2); } }
+          const red = seg(t, 16.85, 17.2), g = phone.userData.glow; phone.userData.scr.material.color.setRGB(0.62 + 0.38 * red, 0.72 - 0.62 * red, 0.85 - 0.8 * red); g.material.opacity = (shot === 10 ? 0.25 : red * (0.55 + 0.25 * Math.sin(t * 13))) * (shot === 13 ? 1 - seg(t, 19.7, 20.3) : 1);
+          if (shot === 12 || (shot === 13 && t < 20.2)) { Ar.hand.getWorldPosition(V2); if (Math.random() < 0.95) TITAN.puff(V2.x, V2.y, V2.z, 2, 0.1, 0.9, 0.3); if (Math.random() < 0.7) TITAN.sparkle(V2.x, V2.y, V2.z, 1, 1.2); } }
         else if (phone.visible) phone.visible = false;
-        // the pool, the eyes, the rise, the roar
-        C(TPx, TPz, 0, V2); const poolR = shot >= 11 ? (shot === 11 ? 0.3 + 9.5 * seg(t, 16.35, 17.45) : shot <= 13 ? 9.8 : 9.8 - 6.8 * seg(t, 21.0, 22.5)) : 0;
-        TITAN.pool(V2.x, V2.z, poolR, shot >= 11 ? 0.96 : 0);
-        if (shot === 11 && Math.random() < 0.7) { const a = Math.random() * 6.28, r = Math.random() * poolR * 0.9; TITAN.puff(V2.x + Math.cos(a) * r, 0.05, V2.z + Math.sin(a) * r, 1, 0.4, 0.8, 0.8); }
-        if (shot >= 12) {
-          const riseY = shot === 12 ? -3.55 : shot === 13 ? -3.55 + 3.55 * (1 - Math.pow(1 - seg(t, 19.0, 20.2), 2)) : 0;
+        // the darkness: the lights die in three steps, red strobes, the pool spreads
+        C(TPx, TPz, 0, V2); const poolR = shot >= 13 ? (shot === 13 ? 0.3 + 9.5 * seg(t, 19.75, 21.2) : shot <= 15 ? 9.8 : 9.8 - 6.8 * seg(t, 25.6, 27.2)) : 0;
+        TITAN.pool(V2.x, V2.z, poolR, shot >= 13 ? 0.96 * (shot === 13 ? 0.75 + 0.25 * Math.abs(Math.sin(t * 23)) : 1) : 0);
+        for (const [i, tl] of [[20, 19.9], [21, 20.4], [22, 20.9]]) if (t > tl && !hitDone[i]) { hitDone[i] = 1; thump(1, 46); boom(0.45); flashT = 0; flashC = '#ff2a10'; shake = Math.max(shake, 0.25); }
+        if (shot === 13 && Math.random() < 0.8) { const a = Math.random() * 6.28, r = Math.random() * poolR * 0.9; TITAN.puff(V2.x + Math.cos(a) * r, 0.05, V2.z + Math.sin(a) * r, 1, 0.4, 0.8, 0.8); }
+        if (shot >= 14) {
+          const riseY = shot === 14 ? -3.55 : shot === 15 ? -3.55 + 3.55 * (1 - Math.pow(1 - seg(t, 23.15, 24.6), 2)) : 0;
           TITAN.place(V2.x, riseY, V2.z, sz > 0 ? Math.PI : 0, 1); TITAN.show(true);
-          TITAN.pose.eyes = shot === 12 ? seg(t, 17.9, 18.4) : 1;
-          TITAN.pose.roar = shot === 13 ? seg(t, 20.0, 20.4) : shot === 14 ? 1 - 0.7 * seg(t, 21.6, 22.6) : 0.3 * (1 - seg(t, 23.2, 24.4));
-          TITAN.pose.fire = shot === 12 ? 0.15 : shot === 13 ? (t > 20.2 ? 1.6 : 0.4) : 1;
-          if (shot === 12 && t > 17.95 && !hitDone.growl) { hitDone.growl = 1; growl(1.6, 52, 40, 0.3); }
-          if (shot === 13 && t > 20.2 && !hitDone.roar) { hitDone.roar = 1; growl(2.4, 92, 46, 0.42); boom(1); shake = 1.0; flashT = 0; flashC = '#ff9070';
-            TITAN.G.updateMatrixWorld(true); for (const s of [-1, 1]) { TITAN.parts.chest.localToWorld(tmp.set(s * 1.3, 4.0, 0)); TITAN.sparkle(tmp.x, tmp.y, tmp.z, 40, 5); } }
-          if (shot === 13 && Math.random() < 0.9) TITAN.puff(V2.x + (Math.random() - 0.5) * 2, 0.05, V2.z + (Math.random() - 0.5) * 2, 2, 1.2, 1.6, 1.3);
-          TITAN.animate(dt0, t, 1);
+          TITAN.pose.eyes = shot === 14 ? seg(t, 21.9, 22.4) : 1;
+          TITAN.pose.roar = shot === 15 ? seg(t, 24.85, 25.25) : shot === 16 ? 1 - 0.7 * seg(t, 26.2, 27.2) : 0.3 * (1 - seg(t, 27.8, 29.0));
+          TITAN.pose.fire = shot === 14 ? 0.15 : shot === 15 ? (t > 25.0 ? 1.8 : 0.45) : 1;
+          if (shot === 14 && t > 21.95 && !hitDone.growl) { hitDone.growl = 1; growl(1.8, 50, 38, 0.32); }
+          if (shot === 15 && t > 24.6 && !hitDone.emerge) { hitDone.emerge = 1; boom(0.9); shake = 0.6; shock.visible = true; shock.userData.t = 0; shock.userData.big = 1; shock.position.set(V2.x, 0.06, V2.z); shock.rotation.set(-Math.PI / 2, 0, 0);
+            for (let k = 0; k < 40; k++) { const a = k / 40 * 6.28; TITAN.puff(V2.x + Math.cos(a) * 1.2, 0.1, V2.z + Math.sin(a) * 1.2, 1, 0.2, 0.6, 1.2); } }
+          if (shot === 15 && t > 25.0 && !hitDone.roar) { hitDone.roar = 1; growl(2.6, 92, 44, 0.45); boom(1); shake = 1.2; flashT = 0; flashC = '#ff9070'; punchT = 0;
+            TITAN.G.updateMatrixWorld(true); for (const s of [-1, 1]) { TITAN.parts.chest.localToWorld(tmp.set(s * 1.3, 4.0, 0)); TITAN.sparkle(tmp.x, tmp.y, tmp.z, 50, 5.5); } }
+          if (shot === 15 && t < 24.7 && Math.random() < 0.95) TITAN.puff(V2.x + (Math.random() - 0.5) * 2, 0.05, V2.z + (Math.random() - 0.5) * 2, 2, 1.2, 1.6, 1.3);
+          TITAN.animate(dt0 * (slo < 1 && shot === 15 ? 0.6 : 1), t, 1);
         } else { TITAN.show(t > 11); if (t > 11) TITAN.stepOnly(dt0); TITAN.G.visible = false; }
-        if (shot >= 14) { const k = seg(t, 21.0, 21.5); C(TPx, TPz + 0.4, 5.6, tmp); SUMFX.rays(tmp, 0.55 * k, 12, t); } else SUMFX.hide();
-        if (shot >= 13) { C(e6[0], e6[1], 0, tmp); SUMFX.sparks(tmp, 2.4, seg(t, 20.2, 20.6), t, 0.7); }
-        if (shot === 16 && t > 24.85 && !hitDone.eyes) { hitDone.eyes = 1; TITAN.eyes(true); boom(0.7); flashT = 0; flashC = '#ff3020'; }
+        if (shot >= 16) { const k = seg(t, 25.6, 26.1); C(TPx, TPz + 0.4, 5.6, tmp); SUMFX.rays(tmp, 0.55 * k, 12, t); } else SUMFX.hide();
+        if (shot >= 15) { C(e6[0], e6[1], 0, tmp); SUMFX.sparks(tmp, 2.4, seg(t, 25.0, 25.4), t, 0.7); }
+        if (shot === 18 && t > 29.45 && !hitDone.eyes) { hitDone.eyes = 1; TITAN.eyes(true); boom(0.8); flashT = 0; flashC = '#ff3020'; }
       }
       // ---- the screen ----
       phoneUI(t);
       SUMUI.bokeh(shot === 6 ? seg(t, 6.4, 6.8) * (1 - seg(t, 7.3, 7.6)) : 0);
-      const bpm = t > 6.1 && t < 16.2 ? 58 : t > 16.2 && t < 18.9 ? 44 : 0;
-      if (bpm > 0) { hb += dt0 * bpm / 60; if (hb >= 1) { hb -= 1; thump(0.7); setTimeout(() => thump(0.32, 54), 150); } }
-      const dim = (t < 0.5 ? seg(t, 0, 0.5) : 1) * (1 - seg(t, 25.4, 26.0)), night = seg(t, 16.3, 17.4) * (1 - seg(t, 25.4, 26.0));
-      const drain = seg(t, 6.1, 6.5) * (1 - seg(t, 10.8, 11.2)), red = Math.max(0.5 * seg(t, 13.95, 14.4), 0.6 * seg(t, 16.3, 17.4)) * (1 - seg(t, 25.4, 26.0));
+      c.classList.toggle('tight', shot >= 15 && shot <= 16);
+      { const gl = $('cutGlow'); if (gl) gl.style.opacity = shot === 10 ? (0.85 + 0.1 * Math.sin(t * 9)).toFixed(3) : '0'; } // (his face lit by the phone)
+      // the heartbeat: steady while the world is stopped, racing through the phone, gone the moment he taps
+      const bpm = t > 6.1 && t < 11.8 ? 58 : t >= 11.8 && t < 16.62 ? 70 + 70 * seg(t, 11.8, 16.5) : t > 19.6 && t < 23.0 ? 44 : 0;
+      if (bpm > 0) { hb += dt0 * bpm / 60; if (hb >= 1) { hb -= 1; thump(0.75); setTimeout(() => thump(0.34, 54), 140); const vg = c.querySelector('.cvig'); if (vg) { vg.style.transition = 'none'; vg.style.transform = 'scale(0.94)'; requestAnimationFrame(() => { vg.style.transition = 'transform .3s ease-out'; vg.style.transform = 'scale(1)'; }); } } }
+      const dim = (t < 0.5 ? seg(t, 0, 0.5) : 1) * (1 - seg(t, 29.9, 30.5));
+      const night = (t < 19.9 ? 0 : t < 20.4 ? 0.35 : t < 20.9 ? 0.7 : 1) * (1 - seg(t, 29.9, 30.5));
+      const drain = seg(t, 6.1, 6.5) * (1 - seg(t, 11.4, 11.8)), red = Math.max(0.5 * seg(t, 16.85, 17.3), 0.6 * seg(t, 19.9, 20.9)) * (1 - seg(t, 29.9, 30.5));
       look_({ dim: dim * 0.6, night, drain, red });
-      fov(shot === 14 ? 15 : shot === 13 ? 58 : 0); // (a long lens across the court; a wide one, low, for the rise)
-      const ly = t > 0.3 && t < 1.9 ? 'sungye' : t > 2.1 && t < 3.0 ? 'the one who beat him' : t > 6.5 && t < 7.5 ? 'he can’t win this alone' : t > 16.5 && t < 17.5 ? 'the darkness answers' : '';
+      // lenses: a long one across the court, a wide one low for the rise, a dolly zoom on the eyes, a punch on the roar
+      let f = shot === 16 ? 15 : shot === 15 ? 58 : 0;
+      if (shot === 14) { const d = 3.8 - 2.2 * seg(t, 21.4, 23.0); f = 2 * Math.atan(0.877 / d) * 180 / Math.PI; }
+      if (punchT >= 0) { punchT += dt0; const p = punchT; f = (f || 58) * (p < 0.08 ? 1 - 1.6 * p : p < 0.5 ? 0.87 + 0.2 * Math.sin((p - 0.08) / 0.42 * Math.PI) : 1); renderer.domElement.style.transform = p < 0.4 ? `scale(${(1 + 0.04 * Math.sin(p / 0.4 * Math.PI)).toFixed(3)})` : ''; if (p > 0.6) punchT = -1; }
+      fov(f);
+      const ly = t > 0.3 && t < 1.9 ? 'sungye' : t > 2.1 && t < 3.0 ? 'the one who beat him' : t > 6.5 && t < 7.5 ? 'he can’t win this alone' : t > 20.0 && t < 21.3 ? 'the darkness answers' : '';
       if (ly !== typed) { typed = ly; sub.textContent = ly; sub.classList.remove('hit'); if (ly) { void sub.offsetWidth; sub.classList.add('hit'); } }
       sub.classList.toggle('on', !!ly); sub.classList.add('lyric');
       const L1 = 'Sungye... I can’t beat you alone.', L2 = 'This treasure will fix that.', L3 = 'Rise... Shadow Titan.';
-      const say = t > 7.8 && t < 9.55 ? [L1, 7.9] : t > 10.2 && t < 11.15 ? [L2, 10.25] : t > 15.25 && t < 16.2 ? [L3, 15.3] : null;
+      const say = t > 7.8 && t < 9.55 ? [L1, 7.9] : t > 10.2 && t < 11.75 ? [L2, 10.25] : t > 18.5 && t < 19.55 ? [L3, 18.55] : null;
       line.classList.toggle('on', !!say);
-      if (say) { const n = Math.max(0, Math.min(say[0].length, Math.floor((t - say[1]) * 34))); if (lt.textContent !== say[0].slice(0, n)) lt.textContent = say[0].slice(0, n); }
-      const ti = $('cutTitle'); ti.classList.toggle('on', t > 21.4 && t < 23.1); if (t > 21.4 && t - dt <= 21.4) ti.classList.add('slam');
-      if (t > 25.6) c.classList.remove('bars', 'dark');
+      if (say) { const n = Math.max(0, Math.min(say[0].length, Math.floor((t - say[1]) * 30))); if (lt.textContent !== say[0].slice(0, n)) lt.textContent = say[0].slice(0, n); }
+      const ti = $('cutTitle'); ti.classList.toggle('on', t > 26.0 && t < 27.7); if (t > 26.0 && t - dt <= 26.0) ti.classList.add('slam');
+      if (t > 30.2) c.classList.remove('bars', 'dark');
       const fl = c.querySelector('.cflash');
-      if (t > 25.75 && t < 26.0) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 25.75, 26.0).toFixed(3); }
-      else if (t >= 26.0) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 26.0, D)).toFixed(3); }
+      if (t > 30.4 && t < 30.65) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 30.4, 30.65).toFixed(3); }
+      else if (t >= 30.65) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 30.65, D)).toFixed(3); }
       else if (flashT >= 0) { flashT += dt0; fl.style.background = flashC; fl.style.opacity = Math.max(0, (flashC === '#ffffff' ? 1 : 0.8) - flashT * 2.4).toFixed(3); if (flashT > 0.5) { flashT = -1; fl.style.opacity = '0'; } }
       shake = Math.max(0, shake - dt0);
       if (t >= D) api.end();
@@ -4915,15 +4936,16 @@ const CUTE = (() => {
       else if (shot === 3) { C(e[0] + 1.4, e[1] + 3.4, 1.05, P); C(e[0] * 0.3, -6, 1.0, T); }
       else if (shot === 4) { const k = seg(t, 3.9, 4.85); C(s[0] - 1.7 + 0.3 * k, s[1] + 2.3 - 0.4 * k, 0.75, P); C(s[0], s[1], 1.3, T); roll = -0.03; }
       else if (shot === 5) { const k = seg(t, 4.85, 6.1); C(e[0] + 3.6 - 0.6 * k, e[1] - 2.2, 0.75, P); C(e[0] - 0.3, e[1], 0.95 - 0.3 * kneel, T); }
-      else if ((shot === 6 || shot === 16) && M0) { M0.root.updateMatrixWorld(true); const k = shot === 6 ? seg(t, 6.1, 7.6) : seg(t, 24.6, 25.9); M0.headG.localToWorld(P.set(0.03, 0.06, 0.5 - 0.13 * k)); M0.headG.localToWorld(T.set(0, 0.07, 0.07)); }
+      else if ((shot === 6 || shot === 18) && M0) { M0.root.updateMatrixWorld(true); const k = shot === 6 ? seg(t, 6.1, 7.6) : seg(t, 29.2, 30.4); M0.headG.localToWorld(P.set(0.03, 0.06, 0.5 - 0.13 * k)); M0.headG.localToWorld(T.set(0, 0.07, 0.07)); }
+      else if (shot === 10 && M0) { M0.root.updateMatrixWorld(true); const k = seg(t, 14.5, 15.4); M0.headG.localToWorld(P.set(-0.04, -0.06, 0.46 - 0.08 * k)); M0.headG.localToWorld(T.set(0, 0.06, 0.05)); roll = 0.04 * Math.sin(t * 1.3); } // (his face, lit by the screen)
       else if (shot === 7) { const k = seg(t, 7.6, 9.6); C(e[0] + 0.55, e[1] + 1.5 - 0.2 * k, 1.55, P); C(s[0], s[1], 1.1, T); }
-      else if (shot === 8 || shot === 9) { const k = seg(t, 9.6, 11.2); C(e[0] - 0.5, e[1] - 2.5 + 0.3 * k, 0.55, P); C(e[0], e[1], 1.3, T); roll = 0.03; }
-      else if (shot === 10 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; M0.root.updateMatrixWorld(true); Ar.hand.getWorldPosition(T); C(-0.5, -0.72, 0.3, V2); P.set(T.x + V2.x, T.y + V2.y, T.z + V2.z); }
-      else if (shot === 11) { const k = seg(t, 16.2, 17.6); C(e[0] + 2.4 - 0.6 * k, e[1] - 5.5 + 1.0 * k, 15 - 2 * k, P); C(e[0] + 0.2, e[1] + 1.2, 0, T); }
-      else if (shot === 12) { const k = seg(t, 17.6, 18.9); C(TPx + 2.5 - 0.25 * k, TPz - 3.3 + 0.2 * k, 0.32, P); C(TPx, TPz - 0.3, 0.62, T); }
-      else if (shot === 13) { const k = seg(t, 18.9, 21.0); C(e[0] - 0.7, e[1] - 5.0 - 0.5 * k, 0.4, P); C(e[0] + 0.3, e[1] + 2.2, 1.9 + 1.6 * seg(t, 19.0, 20.3), T); roll = 0.02; }
-      else if (shot === 14) { const k = seg(t, 21.0, 23.2); C(s[0] + 1.3, s[1] - 3.0 - 0.3 * k, 1.5, P); C(TPx - 0.1, TPz - 0.6, 2.6 + 0.25 * k, T); }
-      else if (shot === 15) { const k = seg(t, 23.2, 24.6), a = -1.05 + 1.5 * k, mx = (e[0] + TPx) / 2, mz = (e[1] + TPz) / 2; C(mx + Math.sin(a) * 7.5, mz - Math.cos(a) * 7.5, 1.1 + 0.8 * k, P); C(mx, mz, 2.3, T); }
+      else if (shot === 8 || shot === 9 || shot === 11) { const k = seg(t, 9.6, 11.8); C(e[0] - 0.5, e[1] - 2.5 + 0.3 * k, 0.55, P); C(e[0], e[1], 1.3, T); roll = 0.03; }
+      else if (shot === 12 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; M0.root.updateMatrixWorld(true); Ar.hand.getWorldPosition(T); C(-0.5, -0.72, 0.3, V2); P.set(T.x + V2.x, T.y + V2.y, T.z + V2.z); }
+      else if (shot === 13) { const k = seg(t, 19.6, 21.4); C(e[0] + 2.4 - 0.6 * k, e[1] - 5.5 + 1.0 * k, 15 - 2.5 * k, P); C(e[0] + 0.2, e[1] + 1.2, 0, T); roll = 0.05 * k; }
+      else if (shot === 14) { const d = 3.8 - 2.2 * seg(t, 21.4, 23.0); C(TPx + d * 0.62, TPz - d * 0.78, 0.32, P); C(TPx, TPz - 0.3, 0.62, T); } // (dolly zoom: in close as the lens widens)
+      else if (shot === 15) { const k = seg(t, 23.0, 25.6); C(e[0] - 0.7, e[1] - 5.0 - 0.5 * k, 0.4, P); C(e[0] + 0.3, e[1] + 2.2, 1.9 + 1.6 * seg(t, 23.2, 24.6), T); roll = 0.02; }
+      else if (shot === 16) { const k = seg(t, 25.6, 27.8); C(s[0] + 1.3, s[1] - 3.0 - 0.3 * k, 1.5, P); C(TPx - 0.1, TPz - 0.6, 2.6 + 0.25 * k, T); }
+      else if (shot === 17) { const k = seg(t, 27.8, 29.2), a = -1.05 + 1.5 * k, mx = (e[0] + TPx) / 2, mz = (e[1] + TPz) / 2; C(mx + Math.sin(a) * 7.5, mz - Math.cos(a) * 7.5, 1.1 + 0.8 * k, P); C(mx, mz, 2.3, T); }
       if (shake > 0) { const s2 = shake * 0.3; P.x += (Math.random() - 0.5) * s2; P.y += (Math.random() - 0.5) * s2; P.z += (Math.random() - 0.5) * s2; }
       camera.position.copy(P); camera.lookAt(T); if (roll) camera.rotateZ(roll);
     },
