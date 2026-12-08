@@ -140,6 +140,62 @@ body.touch #tut p{font-size:13px;line-height:1.4}
 .cut .csub.hit{animation:csubhit .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes csubhit{0%{transform:scale(1.35);letter-spacing:.6em;opacity:0}100%{transform:scale(1);opacity:1}}
 .cut .csub.lyric{text-transform:lowercase;font-family:var(--body);font-weight:500;letter-spacing:.34em;color:#dff2ff;text-shadow:0 0 10px rgba(110,190,255,.95),0 0 28px rgba(70,150,255,.6)}
+.cut .cphone{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .35s}
+.cut .cphone.on{opacity:1}
+.cut .pdev{position:relative;height:74vh;width:35.5vh;border-radius:5.6vh;background:linear-gradient(160deg,#2a2b30,#0b0b0d);padding:1.1vh;box-shadow:0 0 0 .35vh #44464d,0 3vh 8vh rgba(0,0,0,.7);transform:translateY(30vh) scale(.92);transition:transform .55s cubic-bezier(.2,.9,.2,1)}
+.cut .cphone.on .pdev{transform:none}
+.cut .pisland{position:absolute;left:50%;top:2.2vh;width:9.5vh;height:2.8vh;margin-left:-4.75vh;border-radius:2vh;background:#000;z-index:5}
+.cut .pscreen{position:relative;width:100%;height:100%;border-radius:4.6vh;overflow:hidden;background:#000;font-family:-apple-system,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;font-size:1.6vh;color:#111;-webkit-font-smoothing:antialiased}
+.cut .pstat{position:absolute;left:0;right:0;top:0;height:5.6vh;display:flex;align-items:center;justify-content:space-between;padding:0 3.6vh 0 4.2vh;font-size:1.6vh;z-index:4;color:#fff}
+.cut .pstat u{display:inline-block;width:2.4vh;height:1.15vh;border:.18vh solid currentColor;border-radius:.4vh;margin-left:.4vh;vertical-align:-.1vh;background:linear-gradient(90deg,currentColor 70%,transparent 70%)}
+.cut .cphone.app .pstat,.cut .cphone.search .pstat{color:#111}
+.cut .phome,.cut .pcour,.cut .psum,.cut .pdead{position:absolute;inset:0;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1)}
+.cut .phome{background:radial-gradient(120% 70% at 20% 10%,#6a4bd6 0,transparent 60%),radial-gradient(100% 80% at 90% 90%,#d2457a 0,transparent 55%),linear-gradient(170deg,#1c1f4a,#0d0f24);padding:7.4vh 2.3vh 0}
+.cut .cphone.home .phome{opacity:1}
+.cut .pgrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:2.2vh;column-gap:1vh}
+.cut .papp{display:flex;flex-direction:column;align-items:center;gap:.6vh}
+.cut .papp i,.cut .pdock i{display:flex;align-items:center;justify-content:center;width:6.6vh;height:6.6vh;border-radius:1.6vh;font-style:normal;font-size:3.3vh;box-shadow:0 .3vh .8vh rgba(0,0,0,.3)}
+.cut .papp span{font-size:1.15vh;color:#fff;white-space:nowrap;text-shadow:0 .1vh .3vh rgba(0,0,0,.5)}
+.cut .pdock{position:absolute;left:1.6vh;right:1.6vh;bottom:1.8vh;height:9.6vh;border-radius:3.4vh;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-around}
+.cut .pcour{background:#fff;padding-top:5.6vh;transform:scale(.9)}
+.cut .cphone.app .pcour,.cut .cphone.search .pcour{opacity:1;transform:none}
+.cut .phead{display:flex;align-items:center;justify-content:space-between;padding:.6vh 2vh 1vh;font-size:1.75vh}
+.cut .phead b{font-size:1.9vh}.cut .pback,.cut .pedit{color:#0e9c8c;font-size:1.6vh}
+.cut .psb{display:flex;align-items:center;gap:.8vh;margin:0 1.8vh 1.2vh;height:4.2vh;border-radius:1.2vh;background:#eef0f3;padding:0 1.3vh;color:#8a8f98}
+.cut .pmag{font-size:1.9vh;transform:rotate(-45deg)}
+.cut .psb em{font-style:normal;font-size:1.65vh}.cut .psb .pq{display:none;color:#111}
+.cut .cphone.typed .psb .pph{display:none}.cut .cphone.typed .psb .pq{display:inline}
+.cut .pcar{display:none;width:.2vh;height:2.2vh;background:#0e9c8c;animation:pcar 1s steps(2) infinite}
+.cut .cphone.search .pcar{display:inline-block}
+@keyframes pcar{50%{opacity:0}}
+.cut .pchat{display:flex;align-items:center;gap:1.3vh;padding:1.1vh 2vh;border-bottom:.1vh solid #eceef1}
+.cut .pchat i{display:flex;align-items:center;justify-content:center;width:5.4vh;height:5.4vh;border-radius:50%;color:#fff;font-style:normal;font-weight:600;font-size:1.7vh;flex:none}
+.cut .pchat div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3vh}.cut .pchat b{font-size:1.7vh}.cut .pchat span{font-size:1.45vh;color:#7c818a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cut .pchat time{font-size:1.25vh;color:#9aa0a8;align-self:flex-start;margin-top:.6vh}
+.cut .precent{position:absolute;left:0;right:0;top:12.6vh;bottom:0;background:#fff;opacity:0;transition:opacity .2s}
+.cut .cphone.search .precent{opacity:1}.cut .cphone.search .pchats{opacity:0}
+.cut .ptabs{display:flex;gap:2.2vh;padding:0 2vh;border-bottom:.1vh solid #e6e8ec;font-size:1.5vh;color:#8a8f98}
+.cut .ptabs b,.cut .ptabs span{padding:.9vh 0}.cut .ptabs b{color:#0e9c8c;border-bottom:.3vh solid #0e9c8c}
+.cut .psec{display:flex;justify-content:space-between;padding:1.6vh 2vh .8vh;font-size:1.2vh;letter-spacing:.08em;color:#8a8f98}.cut .psec span{color:#0e9c8c;letter-spacing:0}
+.cut .prow{display:flex;align-items:center;gap:1.4vh;padding:1.25vh 2vh;font-size:1.7vh;transition:background .15s}
+.cut .prow i{font-style:normal;font-size:1.7vh;opacity:.55}.cut .prow b{font-weight:500}
+.cut .cphone.typed #pRow3{background:#dff3f0}
+.cut .pkbd{position:absolute;left:0;right:0;bottom:0;height:24vh;background:#d1d4da;display:flex;flex-direction:column;justify-content:center;gap:1.6vh;align-items:center;font-size:2vh;color:#222;letter-spacing:1.35vh;transform:translateY(100%);transition:transform .3s}
+.cut .cphone.search .pkbd{transform:none}
+.cut .psum{background:radial-gradient(circle at 50% 45%,#5a0000 0,#120000 45%,#000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;color:#ff3a26}
+.cut .cphone.sum .psum{opacity:1}
+.cut .pring{width:16vh;height:16vh;border-radius:50%;border:.5vh solid #ff2a10;box-shadow:0 0 3vh #ff2a10,inset 0 0 3vh #ff2a10;animation:pring .7s ease-in-out infinite alternate}
+@keyframes pring{from{transform:scale(.86);opacity:.6}to{transform:scale(1.08);opacity:1}}
+.cut .psum b{position:relative;font-family:var(--display);font-weight:900;font-size:3.6vh;letter-spacing:.18em;text-shadow:0 0 1.5vh #ff2a10;animation:pglitch .18s steps(2) infinite}
+@keyframes pglitch{0%{transform:translate(0,0);text-shadow:.3vh 0 #00e5ff,-.3vh 0 #ff2a10}50%{transform:translate(-.3vh,.15vh);text-shadow:-.4vh 0 #00e5ff,.4vh 0 #ff2a10}100%{transform:translate(.2vh,-.1vh)}}
+.cut .psum span{font-size:1.6vh;letter-spacing:.3em;color:#ff8a7a}
+.cut .ppbar{width:20vh;height:.5vh;border-radius:.3vh;background:#3a0000;overflow:hidden}.cut .ppbar i{display:block;height:100%;width:0;background:#ff2a10;box-shadow:0 0 1vh #ff2a10}
+.cut .cphone.sum .ppbar i{animation:ppbar .8s linear forwards}
+@keyframes ppbar{to{width:100%}}
+.cut .pdead{background:#000}.cut .pdead svg{width:100%;height:100%}
+.cut .cphone.dead .pdead{opacity:1}
+.cut .ptap{position:absolute;width:5vh;height:5vh;margin:-2.5vh 0 0 -2.5vh;border-radius:50%;background:rgba(255,255,255,.35);border:.25vh solid rgba(255,255,255,.85);box-shadow:0 0 1.5vh rgba(0,0,0,.35);opacity:0;transition:left .38s cubic-bezier(.3,.8,.3,1),top .38s cubic-bezier(.3,.8,.3,1),opacity .2s,transform .12s;z-index:6;pointer-events:none}
+.cut .ptap.down{transform:scale(.72);background:rgba(255,255,255,.6)}
 .cut .cblack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .cut .cpoint{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px rgba(255,236,190,.95),0 0 70px 26px rgba(255,190,90,.55);opacity:0;transform:scale(0);pointer-events:none}
 .cut.red .cpoint{box-shadow:0 0 18px 6px rgba(255,120,100,.95),0 0 70px 26px rgba(255,30,20,.6)}
@@ -731,6 +787,44 @@ kbd.wide{min-width:52px}
   <div class="cbar top"></div><div class="cbar bot"></div>
   <div class="ccold"></div>
   <div class="cbokeh" id="cutBokeh"></div><div class="cblack" id="cutBlack"></div><div class="clines" id="cutLines"></div><div class="cpoint" id="cutPoint"></div>
+  <div class="cphone" id="cutPhone"><div class="pdev"><div class="pisland"></div><div class="pscreen">
+    <div class="pstat"><b>9:41</b><span>&#9602;&#9604;&#9606; 5G <u></u></span></div>
+    <div class="phome"><div class="pgrid">
+      <div class="papp" id="pIcon"><i style="background:linear-gradient(160deg,#2fd3be,#0c8496)">&#128172;</i><span>Courier</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#e9f06a,#b8cc12)">&#127934;</i><span>Night Session</span></div>
+      <div class="papp"><i style="background:#f4f4f6">&#128197;</i><span>Calendar</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#ffffff,#e6e6ea)">&#127804;</i><span>Photos</span></div>
+      <div class="papp"><i style="background:#2b2c30">&#128247;</i><span>Camera</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#59b7ff,#1f6fe0)">&#9925;</i><span>Weather</span></div>
+      <div class="papp"><i style="background:#111">&#9200;</i><span>Clock</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#ffde5a,#f5b800)">&#128221;</i><span>Notes</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#ff5f6d,#e0245e)">&#127925;</i><span>Music</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#7be08a,#2fae4a)">&#129517;</i><span>Maps</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#9aa0a8,#5f646c)">&#9881;</i><span>Settings</span></div>
+      <div class="papp"><i style="background:linear-gradient(160deg,#ff9a3c,#ff5e1a)">&#127918;</i><span>Games</span></div>
+    </div><div class="pdock"><i style="background:linear-gradient(160deg,#6ee07c,#1fae3c)">&#128222;</i><i style="background:linear-gradient(160deg,#5ac8fa,#147efb)">&#9993;</i><i style="background:linear-gradient(160deg,#fff,#e4e4e8)">&#129517;</i><i style="background:linear-gradient(160deg,#ff6b6b,#d92b2b)">&#127911;</i></div></div>
+    <div class="pcour">
+      <div class="phead"><span class="pback">&#8249; Back</span><b>Courier</b><span class="pedit">&#9998;</span></div>
+      <div class="psb" id="pSearch"><span class="pmag">&#9906;</span><em class="pph">Search</em><em class="pq">Summon Shadow Titan</em><s class="pcar"></s></div>
+      <div class="pchats">
+        <div class="pchat"><i style="background:linear-gradient(160deg,#ffb35a,#ff7a2a)">TS</i><div><b>Tennis Squad</b><span>court 3 at 6? bring balls</span></div><time>8:12</time></div>
+        <div class="pchat"><i style="background:linear-gradient(160deg,#7cc7ff,#3b8df0)">M</i><div><b>Mom</b><span>dinner's ready</span></div><time>7:40</time></div>
+        <div class="pchat"><i style="background:linear-gradient(160deg,#c8a2ff,#8457e6)">C</i><div><b>Coach</b><span>footwork drills tomorrow</span></div><time>Mon</time></div>
+        <div class="pchat"><i style="background:linear-gradient(160deg,#6be3b3,#1fae7c)">NS</i><div><b>Night Session</b><span>New challenge unlocked</span></div><time>Sun</time></div>
+      </div>
+      <div class="precent">
+        <div class="ptabs"><b>Chats</b><span>Channels</span><span>Media</span><span>Links</span><span>Files</span></div>
+        <div class="psec">RECENT SEARCHES<span>Clear all</span></div>
+        <div class="prow"><i>&#128339;</i><b>how to beat sungye</b></div>
+        <div class="prow"><i>&#128339;</i><b>sungye tennis weaknesses</b></div>
+        <div class="prow" id="pRow3"><i>&#128339;</i><b>Summon Shadow Titan</b></div>
+        <div class="pkbd"><span>q w e r t y u i o p</span><span>a s d f g h j k l</span><span>z x c v b n m</span></div>
+      </div>
+    </div>
+    <div class="psum"><div class="pring"></div><b data-t="SHADOW TITAN">SHADOW TITAN</b><span>summoning&hellip;</span><div class="ppbar"><i></i></div></div>
+    <div class="pdead"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M52 0 L47 38 L58 61 L44 92 L55 120 L41 151 L50 200 M47 38 L20 52 L4 49 M58 61 L83 70 L100 64 M44 92 L18 108 L0 104 M55 120 L79 133 L96 150 M41 151 L22 170 L8 200" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="0.7"/></svg></div>
+    <div class="ptap" id="pTap"></div>
+  </div></div></div>
   <div class="csub" id="cutSub"></div>
   <div class="cline" id="cutLine"><b>SAAYAN</b><span id="cutLineT"></span></div>
   <div class="ctitle" id="cutTitle"><small>2 v 1</small><b>ANSH</b><span>has joined the fight</span><i>Powered up · 120 at everything</i></div>
@@ -1579,7 +1673,7 @@ function createSim(H, cfg) {
     mur: { name: 'Lob genius', desc: 'Below 50% stamina every lob is MEGA PERFECT.' },
     fri: { name: 'Serve plus one', desc: 'The first forehand after his own serve plays at 115.' },
     she: { name: 'Overhead hammer', desc: 'Every overhead is struck GOOD or better, whatever the timing, and with a 95 volley rating (other volleys stay at 75).' },
-    edwin: { name: 'The Warden', desc: 'At 80% stamina he summons the Warden, a stone giant that stands beside him for the rest of the match: his eyes turn red and he plays at 150 at everything (movement 110).' },
+    edwin: { name: 'Shadow Titan', desc: 'At 80% stamina he summons the Shadow Titan, a giant of smoke and fire that stands beside him for the rest of the match: his eyes turn red and he plays at 150 at everything (movement 110).' },
     saayan: { name: 'Summon Ansh', desc: 'When he drops to 90% stamina, Ansh is summoned onto his side as a CPU partner - 75 at everything - for the rest of the match: 2 v 1.' },
     med: { name: 'Deep wall', desc: 'From 2 m or more behind the baseline his forehand and backhand both play at 118, and his returns of serve are never worse than GOOD.' },
   };
@@ -4369,85 +4463,145 @@ const CUTA = (() => {
   };
   return api;
 })();
-// (v242) Edwin's Warden: an original stone colossus about 3.4 m tall - hooded, with a red visor slit, bronze-trimmed
-//  armour plates, a long dark cloak, a glowing core in its chest and a giant racket held point-down like a greatsword.
-//  Summoned in Edwin's cutscene, then it stands beside him (just outside the court, level with him) for the rest of the
-//  match, breathing, embers drifting off it. Edwin's eyes glow red while it's there.
-const WARDEN = (() => {
-  let built = false, G = null, parts = {}, glowMs = [], emb = null, embP = null, embG = null, on = false, pos = null, vis = 0, sz0 = 0, flashT = -1;
-  const NE = 70;
-  const api = { get G() { return G; }, get on() { return on; }, parts };
+// (v244) Edwin's SHADOW TITAN: an original giant of black smoke and fire, about 4.5 m tall. A hulking dark body with no
+//  legs - from the waist down it pours away into smoke - spiked shoulders, long heavy arms ending in clawed fists,
+//  veins of fire, a burning heart in its chest, a small head with two burning red eyes, a slit of fire for a mouth and
+//  flame-tipped horns. Smoke rolls off it and fire licks up from its shoulders, horns and arms (two particle systems
+//  with their own soft round points, each particle fading in and out). It rises out of a pool of darkness in Edwin's
+//  cutscene, then stands beside him (just outside the court, level with him, a little smaller) for the rest of the
+//  match. Edwin's eyes glow red while it's there.
+const TITAN = (() => {
+  let built = false, root = null, body = null, parts = {}, glowMs = [], smoke = null, fire = null, pool = null, on = false, pos = null, sz0 = 0, vis = 0, emitAcc = [0, 0], tLast = 0;
+  const api = { get G() { return root; }, get on() { return on; }, parts, scale: 1, pose: { roar: 0, rise: 1, eyes: 1, fire: 1, smoke: 1, smokeSize: 1, smokeA: 1, driftX: 0 } };
+  const V = new THREE.Vector3(), V2 = new THREE.Vector3();
+  // ---- soft particles: a point per particle, with its own size, alpha and colour; faded out close to the camera ----
+  const PV = `attribute float size; attribute float alpha; attribute vec3 col; uniform float uScale; varying float vA; varying vec3 vC;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float d = -mv.z; vA = alpha * smoothstep(0.3, 1.5, d); vC = col;
+      gl_PointSize = min(size * uScale / max(d, 0.1), 700.0); gl_Position = projectionMatrix * mv; }`;
+  const PF = `varying float vA; varying vec3 vC; void main() { vec2 c = gl_PointCoord - 0.5; float r = length(c); float a = smoothstep(0.5, 0.05, r); a *= a; gl_FragColor = vec4(vC, a * vA); }`;
+  function mkParts(N, additive) {
+    const g = new THREE.BufferGeometry(), P = { N, pos: new Float32Array(N * 3), siz: new Float32Array(N), alp: new Float32Array(N), col: new Float32Array(N * 3), vel: new Float32Array(N * 3), life: new Float32Array(N).fill(1), max: new Float32Array(N).fill(1), s0: new Float32Array(N), a0: new Float32Array(N), next: 0 };
+    g.setAttribute('position', new THREE.BufferAttribute(P.pos, 3)); g.setAttribute('size', new THREE.BufferAttribute(P.siz, 1)); g.setAttribute('alpha', new THREE.BufferAttribute(P.alp, 1)); g.setAttribute('col', new THREE.BufferAttribute(P.col, 3));
+    const m = new THREE.ShaderMaterial({ uniforms: { uScale: { value: 500 } }, vertexShader: PV, fragmentShader: PF, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+    P.pts = new THREE.Points(g, m); P.pts.frustumCulled = false; P.pts.renderOrder = additive ? 3 : 2; P.g = g; P.m = m; P.add = additive;
+    return P;
+  }
+  function emit(P, x, y, z, vx, vy, vz, life, size, a0, r, g, b) {
+    const i = P.next; P.next = (i + 1) % P.N;
+    P.pos[i * 3] = x; P.pos[i * 3 + 1] = y; P.pos[i * 3 + 2] = z; P.vel[i * 3] = vx; P.vel[i * 3 + 1] = vy; P.vel[i * 3 + 2] = vz;
+    P.life[i] = 0; P.max[i] = life; P.s0[i] = size; P.a0[i] = a0; P.col[i * 3] = r; P.col[i * 3 + 1] = g; P.col[i * 3 + 2] = b;
+  }
+  function stepParts(P, dt, lift, drag, grow, fireCol) {
+    const k = Math.exp(-drag * dt);
+    for (let i = 0; i < P.N; i++) {
+      if (P.life[i] >= P.max[i]) { P.alp[i] = 0; continue; }
+      P.life[i] += dt; const u = Math.min(1, P.life[i] / P.max[i]);
+      P.vel[i * 3 + 1] += lift * dt; P.vel[i * 3] *= k; P.vel[i * 3 + 1] *= k; P.vel[i * 3 + 2] *= k;
+      P.pos[i * 3] += P.vel[i * 3] * dt; P.pos[i * 3 + 1] += P.vel[i * 3 + 1] * dt; P.pos[i * 3 + 2] += P.vel[i * 3 + 2] * dt;
+      P.alp[i] = P.a0[i] * Math.min(1, u * 6) * (1 - u) * (1 - u) * 1.3; P.siz[i] = P.s0[i] * (1 + grow * u);
+      if (fireCol) { P.col[i * 3] = 1; P.col[i * 3 + 1] = Math.max(0.05, 0.75 - 1.1 * u); P.col[i * 3 + 2] = Math.max(0.02, 0.3 - 0.6 * u); }
+    }
+    P.g.attributes.position.needsUpdate = true; P.g.attributes.alpha.needsUpdate = true; P.g.attributes.size.needsUpdate = true; if (fireCol) P.g.attributes.col.needsUpdate = true;
+  }
+  // a soft round texture for the pool of darkness: black in the middle, a ring of red at the rim
+  function poolTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(0,0,0,0.96)'); gr.addColorStop(0.62, 'rgba(2,0,0,0.9)'); gr.addColorStop(0.8, 'rgba(60,4,0,0.75)'); gr.addColorStop(0.88, 'rgba(255,50,10,0.75)'); gr.addColorStop(0.95, 'rgba(120,10,0,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); return t;
+  }
+  // where smoke and fire come off it (its own frame)
+  const SMOKE_AT = [], FIRE_AT = [];
   function build() {
-    if (built) return G; built = true;
-    G = new THREE.Group(); G.visible = false; scene.add(G); CUT_ROOTS.push(G);
-    const stone = new THREE.MeshStandardMaterial({ color: 0x3a3840, roughness: 0.82, metalness: 0.12 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x1c1b21, roughness: 0.9, metalness: 0.05 });
-    const bronze = new THREE.MeshStandardMaterial({ color: 0x7a6440, roughness: 0.42, metalness: 0.65 });
-    const cloth = new THREE.MeshStandardMaterial({ color: 0x241417, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
-    const glow = () => { const m = new THREE.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 1 }); glowMs.push(m); return m; };
-    const add = (p, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = true; p.add(m); return m; };
+    if (built) return root; built = true;
+    root = new THREE.Group(); root.visible = false; scene.add(root); CUT_ROOTS.push(root);
+    body = new THREE.Group(); root.add(body); parts.body = body;
+    const black = new THREE.MeshStandardMaterial({ color: 0x0a090c, roughness: 1, metalness: 0, emissive: 0x0b0000 });
+    const glowM = (c, o) => { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }); m.userData.base = o; glowMs.push(m); return m; };
+    const add = (p, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.castShadow = mat === black; p.add(m); return m; };
     const grp = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
-    const body = grp(G, 0, 0, 0); parts.body = body;
-    // legs: armoured, with knee plates and heavy boots
+    const chest = grp(body, 0, 0, 0); parts.chest = chest;
+    add(chest, new THREE.SphereGeometry(1, 22, 16), black, 0, 3.0, 0, 1.3, 0.98, 0.82);
+    add(chest, new THREE.CylinderGeometry(0.9, 0.32, 1.8, 16), black, 0, 1.75, 0, 1, 1, 0.8);
+    add(chest, new THREE.ConeGeometry(0.32, 1.1, 12), black, 0, 0.45, 0).rotation.x = Math.PI;
+    add(chest, new THREE.CylinderGeometry(0.3, 0.42, 0.45, 12), black, 0, 3.9, 0.1);
+    // the burning heart, and veins of fire across the chest
+    add(chest, new THREE.SphereGeometry(0.2, 14, 10), glowM(0xffa040, 1), 0, 3.05, 0.74);
+    add(chest, new THREE.SphereGeometry(0.42, 14, 10), glowM(0xff3010, 0.35), 0, 3.05, 0.7);
+    for (const [x, y, rz, l] of [[-0.45, 3.38, 0.3, 0.5], [-0.22, 3.55, -0.9, 0.32], [0.42, 3.32, -0.25, 0.55], [0.58, 2.95, 0.65, 0.4], [-0.52, 2.82, -0.4, 0.45], [0.16, 2.62, 0.15, 0.5], [-0.12, 2.36, -0.35, 0.34], [0.3, 3.55, 0.5, 0.25]]) { // (cracks of fire, not a pattern)
+      const m = add(chest, new THREE.BoxGeometry(0.035, l, 0.03), glowM(0xff5a1a, 0.9), x, y, 0.79 - Math.abs(x) * 0.18); m.rotation.z = rz; }
+    // head: small for the body, hunched forward; burning eyes, a slit of fire for a mouth, horns
+    const head = grp(chest, 0, 4.18, 0.22); parts.head = head;
+    add(head, new THREE.SphereGeometry(0.42, 18, 14), black, 0, 0, 0, 0.95, 1.05, 1.1);
+    add(head, new THREE.BoxGeometry(0.62, 0.1, 0.22), black, 0, 0.1, 0.3).rotation.x = -0.25;
+    parts.eyes = [];
     for (const s of [-1, 1]) {
-      add(body, new THREE.CylinderGeometry(0.2, 0.17, 0.9, 10), stone, s * 0.28, 1.35, 0);
-      add(body, new THREE.SphereGeometry(0.17, 10, 8), bronze, s * 0.28, 0.93, 0.07, 1, 0.9, 0.8);
-      add(body, new THREE.CylinderGeometry(0.17, 0.14, 0.82, 10), stone, s * 0.28, 0.52, 0);
-      add(body, new THREE.BoxGeometry(0.34, 0.22, 0.52), dark, s * 0.28, 0.11, 0.07);
+      const e = add(head, new THREE.SphereGeometry(0.065, 12, 10), glowM(0xff2a10, 1), s * 0.15, 0.02, 0.4); parts.eyes.push(e);
+      const h = add(head, new THREE.SphereGeometry(0.2, 12, 10), glowM(0xff1a08, 0.45), s * 0.15, 0.02, 0.38); parts.eyes.push(h);
+      const horn = add(head, new THREE.ConeGeometry(0.09, 0.95, 10), black, s * 0.26, 0.38, -0.08); horn.rotation.set(-0.55, 0, -s * 0.45);
+      FIRE_AT.push(['head', s * 0.52, 0.78, -0.35, 1.2]);
     }
-    // hips and an armoured skirt
-    add(body, new THREE.BoxGeometry(0.82, 0.34, 0.46), dark, 0, 1.86, 0);
-    add(body, new THREE.CylinderGeometry(0.48, 0.64, 0.6, 12, 1, true), cloth, 0, 1.6, 0);
-    // torso, chest plate, the core and a sigil of three lines
-    const torso = grp(body, 0, 2.05, 0); parts.torso = torso;
-    add(torso, new THREE.CylinderGeometry(0.58, 0.42, 0.95, 12), stone, 0, 0.42, 0, 1, 1, 0.72);
-    add(torso, new THREE.BoxGeometry(0.86, 0.58, 0.12), bronze, 0, 0.5, 0.33);
-    add(torso, new THREE.SphereGeometry(0.085, 12, 10), glow(), 0, 0.5, 0.4);
-    for (const [x, y, rz, l] of [[-0.14, 0.42, 1.05, 0.34], [0.14, 0.42, -1.05, 0.34], [0, 0.29, 0, 0.36]]) { const m = add(torso, new THREE.BoxGeometry(l, 0.022, 0.02), glow(), x, y, 0.4); m.rotation.z = rz; m.castShadow = false; }
-    // shoulders: big plated pauldrons
-    for (const s of [-1, 1]) { add(torso, new THREE.SphereGeometry(0.34, 14, 10), bronze, s * 0.72, 0.84, 0, 1.15, 0.78, 1); add(torso, new THREE.BoxGeometry(0.5, 0.06, 0.5), dark, s * 0.74, 0.7, 0); }
-    // arms: a group at each shoulder (swinging from there), elbow group below, a gauntlet at the end
+    const mouth = add(head, new THREE.BoxGeometry(0.26, 0.03, 0.03), glowM(0xff6a20, 0.9), 0, -0.2, 0.43); parts.mouth = mouth;
+    // shoulders: huge, with jagged spikes
     for (const s of [-1, 1]) {
-      const sh = grp(torso, s * 0.74, 0.78, 0); parts[s < 0 ? 'shR' : 'shL'] = sh;
-      add(sh, new THREE.CylinderGeometry(0.14, 0.13, 0.7, 10), stone, 0, -0.38, 0);
-      const el = grp(sh, 0, -0.74, 0); parts[s < 0 ? 'elR' : 'elL'] = el;
-      add(el, new THREE.SphereGeometry(0.14, 10, 8), bronze, 0, 0, 0);
-      add(el, new THREE.CylinderGeometry(0.13, 0.16, 0.62, 10), stone, 0, -0.33, 0);
-      const hd = grp(el, 0, -0.7, 0); parts[s < 0 ? 'handR' : 'handL'] = hd;
-      add(hd, new THREE.BoxGeometry(0.26, 0.28, 0.26), dark, 0, -0.04, 0);
+      add(chest, new THREE.SphereGeometry(0.64, 16, 12), black, s * 1.22, 3.38, 0, 1, 0.82, 0.95);
+      for (const [a, b, l] of [[0.2, 0.0, 0.7], [0.55, 0.25, 0.55], [-0.1, -0.3, 0.5]]) { const sp = add(chest, new THREE.ConeGeometry(0.12, l, 8), black, s * (1.3 + a * 0.3), 3.85 + b * 0.2, b * 0.35); sp.rotation.set(b * 0.6, 0, -s * (0.35 + a)); }
+      FIRE_AT.push(['chest', s * 1.3, 4.0, 0, 1.6], ['chest', s * 1.1, 3.75, -0.25, 1.0]);
+      SMOKE_AT.push(['chest', s * 1.25, 3.4, -0.2]);
+      // arms: shoulder, elbow and fist groups, so it can throw them wide
+      const sh = grp(chest, s * 1.3, 3.3, 0); parts[s < 0 ? 'shR' : 'shL'] = sh;
+      add(sh, new THREE.CylinderGeometry(0.36, 0.3, 1.35, 12), black, 0, -0.68, 0);
+      const el = grp(sh, 0, -1.35, 0); parts[s < 0 ? 'elR' : 'elL'] = el;
+      add(el, new THREE.SphereGeometry(0.32, 12, 10), black, 0, 0, 0);
+      add(el, new THREE.CylinderGeometry(0.3, 0.44, 1.25, 12), black, 0, -0.62, 0);
+      for (const [y, rz] of [[-0.35, 0.3], [-0.8, -0.25]]) { const m = add(el, new THREE.BoxGeometry(0.03, 0.5, 0.03), glowM(0xff5a1a, 0.85), s * 0.0, y, 0.38); m.rotation.z = rz; }
+      const fist = grp(el, 0, -1.32, 0.05); parts[s < 0 ? 'fistR' : 'fistL'] = fist;
+      add(fist, new THREE.SphereGeometry(0.46, 14, 12), black, 0, 0, 0, 1, 0.9, 1.12);
+      for (let c = 0; c < 4; c++) { const cl = add(fist, new THREE.ConeGeometry(0.07, 0.5, 8), black, -0.24 + c * 0.16, -0.42, 0.22); cl.rotation.x = Math.PI + 0.45; }
+      FIRE_AT.push([s < 0 ? 'elR' : 'elL', 0, -0.6, 0.3, 0.9]);
+      SMOKE_AT.push([s < 0 ? 'fistR' : 'fistL', 0, 0, 0]);
     }
-    // head: a deep hood over a dark face, a crest ridge, and the visor slit
-    const head = grp(torso, 0, 1.12, 0.02); parts.head = head;
-    add(head, new THREE.SphereGeometry(0.3, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66), cloth, 0, 0.04, -0.02, 1, 1.18, 1.12);
-    add(head, new THREE.SphereGeometry(0.23, 14, 10), new THREE.MeshStandardMaterial({ color: 0x060606, roughness: 1 }), 0, 0.0, 0.04);
-    add(head, new THREE.BoxGeometry(0.05, 0.16, 0.5), bronze, 0, 0.33, -0.02);
-    const visor = add(head, new THREE.BoxGeometry(0.28, 0.036, 0.02), glow(), 0, 0.02, 0.25); visor.castShadow = false; parts.visor = visor;
-    // the cloak, open at the front, hanging from the shoulders
-    const cloak = add(body, new THREE.CylinderGeometry(0.62, 1.08, 2.55, 16, 1, true, Math.PI * 0.18, Math.PI * 1.64), cloth, 0, 1.62, -0.06); cloak.rotation.y = Math.PI; parts.cloak = cloak;
-    // the giant racket in the right gauntlet, point-down like a greatsword: grip, throat, a bronze frame and strings of red light
-    const rk = grp(parts.handR, 0, -0.06, 0.05); parts.racket = rk; rk.rotation.x = 0.12;
-    add(rk, new THREE.CylinderGeometry(0.055, 0.06, 0.75, 10), dark, 0, -0.3, 0);
-    for (const s of [-1, 1]) { const m = add(rk, new THREE.CylinderGeometry(0.035, 0.035, 0.6, 8), bronze, s * 0.13, -0.88, 0); m.rotation.z = s * 0.24; }
-    const frame = add(rk, new THREE.TorusGeometry(0.42, 0.04, 8, 40), bronze, 0, -1.52, 0, 1, 1.32, 1);
-    const str = add(rk, new THREE.CircleGeometry(0.4, 32), new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), 0, -1.52, 0, 1, 1.32, 1); str.castShadow = false; glowMs.push(str.material); str.material.userData.base = 0.28;
-    void frame;
-    // embers drifting up off it
-    embG = new THREE.BufferGeometry(); embP = new Float32Array(NE * 3); embG.setAttribute('position', new THREE.BufferAttribute(embP, 3));
-    emb = new THREE.Points(embG, new THREE.PointsMaterial({ color: 0xff4a2a, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 })); emb.frustumCulled = false; G.add(emb);
-    return G;
+    for (const [x, y, z] of [[0, 1.1, 0], [0.5, 1.6, 0], [-0.5, 1.6, 0], [0, 0.4, 0], [0.35, 0.8, 0.2], [-0.35, 0.8, -0.2], [0, 2.2, -0.5]]) SMOKE_AT.push(['chest', x, y, z]);
+    smoke = mkParts(420, false); fire = mkParts(360, true); scene.add(smoke.pts); scene.add(fire.pts); CUT_ROOTS.push(smoke.pts, fire.pts);
+    pool = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ map: poolTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    pool.rotation.x = -Math.PI / 2; pool.visible = false; pool.renderOrder = 1; scene.add(pool); CUT_ROOTS.push(pool);
+    return root;
   }
   api.build = build;
-  api.glow = k => { for (const m of glowMs) m.opacity = (m.userData.base || 1) * k; };
-  // its idle: breathing, the cloak stirring, the visor flickering, embers rising
-  api.idle = (t, k) => {
-    if (!built) return;
-    parts.torso.scale.set(1, 1 + 0.012 * Math.sin(t * 1.4), 1); parts.head.rotation.x = 0.04 * Math.sin(t * 0.7); parts.cloak.rotation.z = 0.015 * Math.sin(t * 0.9);
-    parts.shL.rotation.set(0.05 * Math.sin(t * 0.8), 0, 0.12); parts.shR.rotation.set(-0.08, 0, -0.1); parts.elR.rotation.x = -0.18; parts.elL.rotation.x = -0.12;
-    api.glow(k * (0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 3.1)));
-    for (let i = 0; i < NE; i++) { const ph = i * 2.39996, y = ((i * 0.173 + t * 0.22) % 1) * 3.6, r = 0.7 + 0.35 * Math.sin(ph * 3 + t * 0.6); embP[i * 3] = Math.cos(ph + t * 0.5) * r; embP[i * 3 + 1] = y; embP[i * 3 + 2] = Math.sin(ph + t * 0.5) * r * 0.7; }
-    embG.attributes.position.needsUpdate = true; emb.material.opacity = 0.85 * k;
+  api.objects = () => { build(); return [root, smoke.pts, fire.pts, pool]; };
+  // the pool of darkness: centre, radius, strength
+  api.pool = (x, z, r, k) => { build(); pool.visible = k > 0.01 && r > 0.05; if (!pool.visible) return; pool.position.set(x, 0.025, z); pool.scale.setScalar(r); pool.material.opacity = k; };
+  api.place = (x, y, z, ry, sc) => { build(); root.position.set(x, y, z); root.rotation.y = ry; api.scale = sc || 1; root.scale.setScalar(api.scale); };
+  api.show = v => { build(); root.visible = !!v; if (!v) { smoke.pts.visible = fire.pts.visible = false; } else { smoke.pts.visible = fire.pts.visible = true; } };
+  // its pose and life: breathing, the roar (arms thrown wide, head back), burning eyes, smoke and fire
+  api.animate = (dt, t, k) => {
+    if (!built) return; const P = api.pose, r = P.roar;
+    parts.chest.scale.set(1 + 0.03 * r, 1 + 0.012 * Math.sin(t * 1.3) + 0.03 * r, 1);
+    parts.head.rotation.set(0.12 - 0.5 * r + 0.04 * Math.sin(t * 0.7), 0.06 * Math.sin(t * 0.43), 0);
+    for (const [sh, el, s] of [[parts.shL, parts.elL, 1], [parts.shR, parts.elR, -1]]) {
+      sh.rotation.set(0.1 * Math.sin(t * 0.8 + s) - 0.35 * r, 0, s * (0.18 + 1.05 * r));
+      el.rotation.set(-0.25 - 0.55 * r, 0, 0);
+    }
+    const flick = 0.85 + 0.15 * Math.sin(t * 11) * Math.sin(t * 3.7);
+    for (const m of glowMs) m.opacity = m.userData.base * k * flick;
+    for (const e of parts.eyes) e.material.opacity = e.material.userData.base * k * P.eyes * (0.9 + 0.1 * Math.sin(t * 17));
+    parts.mouth.material.opacity = parts.mouth.material.userData.base * k * (0.5 + 0.5 * r);
+    // smoke and fire, given off in the world
+    root.updateMatrixWorld(true); const sc = api.scale, rate = Math.min(0.05, dt);
+    emitAcc[0] += dt * 150 * P.smoke * k; emitAcc[1] += dt * (110 + 160 * r) * P.fire * k;
+    while (emitAcc[0] >= 1) { emitAcc[0] -= 1; const s = SMOKE_AT[(Math.random() * SMOKE_AT.length) | 0]; parts[s[0]].localToWorld(V.set(s[1] + (Math.random() - 0.5) * 0.6, s[2] + (Math.random() - 0.5) * 0.5, s[3] + (Math.random() - 0.5) * 0.5));
+      emit(smoke, V.x, V.y, V.z, (Math.random() - 0.5) * 0.9 * sc + P.driftX, (0.3 + Math.random() * 0.6) * sc, (Math.random() - 0.5) * 0.9 * sc, (1.6 + Math.random() * 1.4) * P.smokeSize, (0.9 + Math.random() * 0.9) * sc * P.smokeSize, 0.55 * P.smokeA, 0.035, 0.028, 0.04); }
+    while (emitAcc[1] >= 1) { emitAcc[1] -= 1; const s = FIRE_AT[(Math.random() * FIRE_AT.length) | 0]; parts[s[0]].localToWorld(V.set(s[1] + (Math.random() - 0.5) * 0.35, s[2] + (Math.random() - 0.5) * 0.2, s[3] + (Math.random() - 0.5) * 0.35));
+      emit(fire, V.x, V.y, V.z, (Math.random() - 0.5) * 0.5 * sc, (1.2 + Math.random() * 1.6 + 2 * r) * sc, (Math.random() - 0.5) * 0.5 * sc, 0.45 + Math.random() * 0.5, (0.35 + Math.random() * 0.35) * s[4] * sc, 0.9, 1, 0.75, 0.3); }
+    stepParts(smoke, rate, 0.25, 0.6, 1.6, false); stepParts(fire, rate, 1.5, 1.2, -0.5, true);
+    const us = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); smoke.m.uniforms.uScale.value = us; fire.m.uniforms.uScale.value = us;
   };
-  // ---- Edwin's red eyes: the irises recoloured and a small red glow over each eye ----
+  // smoke pouring out of a point (Edwin's fist, the pool)
+  api.puff = (x, y, z, n, spread, up, size) => { build(); for (let i = 0; i < n; i++) emit(smoke, x + (Math.random() - 0.5) * spread, y, z + (Math.random() - 0.5) * spread, (Math.random() - 0.5) * 0.8, up * (0.5 + Math.random()), (Math.random() - 0.5) * 0.8, 1.2 + Math.random(), size * (0.7 + Math.random() * 0.6), 0.6, 0.03, 0.025, 0.035); };
+  api.sparkle = (x, y, z, n, up) => { build(); for (let i = 0; i < n; i++) emit(fire, x + (Math.random() - 0.5) * 0.2, y, z + (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 1.6, up * (0.5 + Math.random()), (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 0.4, 0.12 + Math.random() * 0.15, 1, 1, 0.6, 0.2); };
+  // particles keep moving even when the body is hidden (they finish their lives)
+  api.stepOnly = (dt) => { if (!built) return; stepParts(smoke, Math.min(0.05, dt), 0.25, 0.6, 1.6, false); stepParts(fire, Math.min(0.05, dt), 1.5, 1.2, -0.5, true); };
+  // ---- Edwin's red eyes: the irises recoloured, and a small red glow over each eye ----
   let eyeKeep = null, eyeMesh = null, eyeGlow = null;
   api.eyes = (on1) => {
     const Mo = models[0]; if (!Mo || !Mo.headG) return;
@@ -4455,16 +4609,16 @@ const WARDEN = (() => {
     if (eyeMesh) {
       const c = eyeMesh.geometry.attributes.color;
       if (!eyeKeep) eyeKeep = c.array.slice();
-      for (let i = 0; i < c.count; i++) { const r = eyeKeep[i * 3], g = eyeKeep[i * 3 + 1], b = eyeKeep[i * 3 + 2], white = r > 0.75 && g > 0.75, black = r < 0.05 && g < 0.05;
-        if (on1 && !white) { c.array[i * 3] = black ? 0.35 : 1.0; c.array[i * 3 + 1] = black ? 0.0 : 0.08; c.array[i * 3 + 2] = black ? 0.0 : 0.05; } else { c.array[i * 3] = r; c.array[i * 3 + 1] = g; c.array[i * 3 + 2] = b; } }
+      for (let i = 0; i < c.count; i++) { const r = eyeKeep[i * 3], g = eyeKeep[i * 3 + 1], b = eyeKeep[i * 3 + 2], white = r > 0.75 && g > 0.75, blk = r < 0.05 && g < 0.05;
+        if (on1 && !white) { c.array[i * 3] = blk ? 0.35 : 1.0; c.array[i * 3 + 1] = blk ? 0.0 : 0.08; c.array[i * 3 + 2] = blk ? 0.0 : 0.05; } else { c.array[i * 3] = r; c.array[i * 3 + 1] = g; c.array[i * 3 + 2] = b; } }
       c.needsUpdate = true;
     }
     if (on1) api.prepEyes();
     if (eyeGlow) eyeGlow.visible = !!on1 && eyeGlow.parent === Mo.headG;
   };
-  // (the glow is made - and compiled - at the start of Edwin's matches, not when the Warden arrives)
+  // (the glow is made - and compiled - at the start of Edwin's matches, not when the Titan arrives)
   api.prepEyes = () => {
-    const Mo = models[0]; if (!Mo || !Mo.headG || !Mo.headG.userData.eyes) return null; // (MakeHuman heads only - they have these eyes)
+    const Mo = models[0]; if (!Mo || !Mo.headG || !Mo.headG.userData.eyes) return null;
     if (!eyeGlow || eyeGlow.parent !== Mo.headG) {
       const D = mhData(), gm = new THREE.MeshBasicMaterial({ color: 0xff1a10, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
       eyeGlow = new THREE.Group(); for (const e of [D.H.eyeL, D.H.eyeR]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), gm); m.position.set(e[0], e[1] - 1.604, e[2] + 0.022); eyeGlow.add(m); }
@@ -4472,43 +4626,50 @@ const WARDEN = (() => {
     }
     return eyeGlow;
   };
-  // ---- in the match ----
-  api.start = () => { build(); on = true; vis = 0; pos = null; sz0 = 0; G.visible = true; api.eyes(true); };
-  api.reset = () => { on = false; if (G) G.visible = false; try { api.eyes(false); } catch (e) {} eyeMesh = null; eyeKeep = null; };
-  api.place = (x, z, ry) => { build(); G.position.set(x, 0, z); G.rotation.y = ry; };
-  // follows Edwin along his baseline, just outside the court on his backhand side, facing the net
+  // ---- in the match: beside Edwin, just outside the court on his backhand side, facing the net ----
+  api.clear = () => { if (!built) return; for (const P of [smoke, fire]) { P.life.fill(1); P.max.fill(1); P.alp.fill(0); P.g.attributes.alpha.needsUpdate = true; } };
+  api.start = () => { build(); api.clear(); on = true; vis = 0; pos = null; sz0 = 0; api.pose.roar = 0; api.pose.eyes = 1; api.pose.fire = 0.55; api.pose.smoke = 0.32; api.pose.smokeSize = 0.42; api.pose.smokeA = 0.7; /* (in the match its smoke stays small and close to it - none drifting over the court) */ api.show(true); api.eyes(true); pool.visible = false; };
+  api.reset = () => { on = false; if (root) { api.show(false); pool.visible = false; } try { api.eyes(false); } catch (e) {} eyeMesh = null; eyeKeep = null; };
   api.update = (dt, t) => {
-    if (!on || !G) return;
+    if (!on || !root) return;
     const E = sim.P[0]; if (!E) return;
-    const sz = Math.sign(E.pos.z) || 1, tx = -6.3 * sz, tz = sz * Math.max(8.5, Math.min(14.5, Math.abs(E.pos.z)));
+    // (v244: beside the court on his half, 7.4 m out - beyond the doubles alley - level with the service line, and a little
+    //  smaller, its smoke drifting away from the court: in view, but never between the camera and the court or the players)
+    const sz = Math.sign(E.pos.z) || 1, tx = -7.4 * sz, tz = sz * Math.max(6.8, Math.min(8.8, Math.abs(E.pos.z) - 4.6));
+    api.pose.driftX = -0.7 * sz;
     if (!pos || sz !== sz0) { pos = { x: tx, z: tz }; sz0 = sz; vis = 0; }
-    const k = 1 - Math.exp(-dt * 2.2), mx = (tx - pos.x) * k, mz = (tz - pos.z) * k, lim = 5 * dt, l = Math.hypot(mx, mz); const f = l > lim ? lim / l : 1; pos.x += mx * f; pos.z += mz * f;
+    const k = 1 - Math.exp(-dt * 2.0), mx = (tx - pos.x) * k, mz = (tz - pos.z) * k, lim = 5 * dt, l = Math.hypot(mx, mz), f = l > lim ? lim / l : 1; pos.x += mx * f; pos.z += mz * f;
     vis = Math.min(1, vis + dt * 1.5);
-    G.visible = true; G.position.set(pos.x, 0, pos.z); G.rotation.y = sz > 0 ? Math.PI : 0;
-    api.idle(t, vis);
+    api.place(pos.x, 0, pos.z, sz > 0 ? Math.PI * 0.94 : -Math.PI * 0.06, 0.6); api.show(true);
+    api.animate(dt, t, vis);
   };
   return api;
 })();
-// (v242) Edwin's cutscene. The match freezes; the court goes dark and still, and it plays out in cuts (~20 s, H skips):
-//   E1 0.0  wide from the sideline: Edwin and SUNGYE - the one who beat him - in a rally
-//   E2 2.0  low near Sungye as he drives a backhand back
-//   E3 3.1  behind Edwin's forehand
-//   E4 3.9  Sungye winds up - slow motion - and hits the shot of his life: a flash, a shockwave, the camera shakes
-//   E5 4.85 Edwin throws himself at it and barely gets it back - a weak pop-up - and goes down on his knees
-//   E6 6.1  everything stops. The ball hangs in the air. The colour drains. His eyes, under the cap
-//   E7 7.6  over his shoulder at Sungye: "Sungye... I can't beat you alone."
-//   E8 9.6  low in front: he gets up and raises his treasure - an old tennis ball glowing red: "This treasure will fix that. Rise... Warden."
-//   E9 11.6 his hand closes round it - BOOM
-//   E10 12.6 black; a red point of light; lines rushing in
-//   E11 13.7 a cocoon of red light swells behind him... and bursts
-//   E12 15.5 from low in front: the Warden towering behind Edwin, rays of red light, embers - THE WARDEN has been summoned
-//   E13 18.0 Edwin's eyes, glowing red; then a white flash and the match goes on where it stopped
+// (v244) Edwin's cutscene - the SHADOW TITAN. The match freezes and it plays in cuts (~26 s, H skips):
+//   E1 0.0   wide from the corner: Edwin and SUNGYE - the one who beat him - in a rally
+//   E2 2.0   low near Sungye as he drives a backhand back
+//   E3 3.1   behind Edwin's forehand
+//   E4 3.9   Sungye winds up - slow motion - and hits the shot of his life: a flash, a shockwave, the camera shakes
+//   E5 4.85  Edwin throws himself at it and barely gets it back - a weak pop-up - and goes down on his knees
+//   E6 6.1   everything stops. The ball hangs in the air. The colour drains. His eyes
+//   E7 7.6   over his shoulder at Sungye: "Sungye... I can't beat you alone."
+//   E8 9.6   low in front: he gets up - "This treasure will fix that." - and takes out his phone
+//   E9 11.2  his phone: the home screen; he opens his chat app, taps search, and from his recent searches taps
+//            "Summon Shadow Titan". The screen bleeds red... and cracks to black
+//   E10 15.2 the phone in his hand, glowing red, black smoke pouring out of it: "Rise... Shadow Titan."
+//   E11 16.2 from high above: a pool of darkness spreads across the court; the stadium lights die; everything goes red
+//   E12 17.6 at ground level: two burning eyes open just above the black pool
+//   E13 18.9 low in front of Edwin: the Titan rises out of the pool behind him, throws its arms wide and ROARS -
+//            fire bursts from its shoulders
+//   E14 21.0 a long lens from behind Sungye: the giant towering over Edwin across the court - SHADOW TITAN has risen
+//   E15 23.2 the camera swings round the two of them
+//   E16 24.6 Edwin's eyes turn red; a white flash and the match goes on where it stopped, the Titan beside him
 const CUTE = (() => {
-  const D = 19.8, $c = () => $('cut');
-  let on = false, t = 0, E = null, SG = null, built = false, ball = null, halo = null, relic = null, shock = null, keepE = null, keepTS = 1, keepInc = null, keepPl = null, sav = null, shot = -1;
-  let lit = null, flashT = -1, flashC = '#fff', shake = 0, typed = '', kneel = 0, raise = 0, look = 0, restored = false, hitDone = {}, burst = false, burstT = -1, frozenB = null, oppVis = true, flare = 0, hb = 0;
+  const D = 26.5, $c = () => $('cut');
+  let on = false, t = 0, E = null, SG = null, built = false, ball = null, halo = null, phone = null, shock = null, keepE = null, keepTS = 1, keepInc = null, keepPl = null, sav = null, shot = -1;
+  let lit = null, fogS = null, fovK = null, flashT = -1, flashC = '#fff', shake = 0, typed = '', kneel = 0, phoneK = 0, look = 0, restored = false, hitDone = {}, frozenB = null, oppVis = true, hb = 0, rumble = null, pst = '';
   const tmp = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3(), V2 = new THREE.Vector3(), BP = new THREE.Vector3();
-  const q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'XZY');
+  const q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'XZY'), RED = new THREE.Color(0xff2a10), NIGHT = new THREE.Color(0x160406);
   const sm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), seg = (x, a0, a1) => sm((x - a0) / (a1 - a0));
   let sz = 1;
   const C = (xN, zN, y, out) => (out || tmp).set(xN * sz, y, zN * sz); // (court terms: Edwin's side is +zN, his forehand side +xN)
@@ -4516,16 +4677,17 @@ const CUTE = (() => {
     if (built) return; built = true;
     ball = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd8f04a, roughness: 0.6 })); ball.visible = false; ball.castShadow = true; scene.add(ball);
     halo = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); halo.visible = false; scene.add(halo);
-    relic = new THREE.Group(); relic.visible = false;
-    relic.add(new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), new THREE.MeshStandardMaterial({ color: 0x8a3a20, roughness: 0.7, emissive: 0x5a0a00 })));
-    relic.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff3018, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })));
-    scene.add(relic);
+    // his phone: a black slab, its screen, and a glow for when it bleeds red
+    phone = new THREE.Group(); phone.visible = false;
+    phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({ color: 0x111215, roughness: 0.4, metalness: 0.3 })));
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.142), new THREE.MeshBasicMaterial({ color: 0x9fb8d8 })); scr.position.z = 0.0052; phone.add(scr); phone.userData.scr = scr;
+    const pg = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff2010, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); phone.add(pg); phone.userData.glow = pg;
+    scene.add(phone);
     shock = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 64), new THREE.MeshBasicMaterial({ color: 0xffe6c0, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); shock.visible = false; scene.add(shock);
-    CUT_ROOTS.push(ball, halo, relic, shock);
-    WARDEN.build(); SUMFX.build();
+    CUT_ROOTS.push(ball, halo, phone, shock);
+    TITAN.build(); SUMFX.build();
   }
   // ---- the rally: where the ball is at time t (bounce, then contact), and the strokes ----
-  // each: [t0 contact, from (xN, zN, y), t1 bounce at (xN, zN), t2 next contact at (xN, zN, y)]
   const R = [
     [0.9, [0.9, 11.9, 0.95], 1.55, [-1.2, -8.0], 2.0, [-1.6, -12.0, 0.95]],
     [2.0, [-1.6, -12.0, 0.95], 2.6, [2.6, 7.5], 3.1, [3.3, 12.0, 0.9]],
@@ -4538,27 +4700,58 @@ const CUTE = (() => {
       else { const u = (tt - t1) / (t2 - t1); C(b[0] + (c[0] - b[0]) * u, b[1] + (c[1] - b[1]) * u, c[2] * u + 3.2 * (t2 - t1) * u * (1 - u), out); }
       return true;
     }
-    // Edwin's desperate pop-up: up high off his racket, held at the top when the world stops
     if (tt >= 5.2) { const u = Math.min(1, (tt - 5.2) / 0.9), e = 1 - (1 - u) * (1 - u); C(-4.7 + 2.6 * e, 12.6 - 9.5 * e, 0.62 + 4.6 * (1 - (1 - u) * (1 - u) * (1 - u)), out); return true; }
     return false;
   }
-  // a stroke by hand: the swing clock runs over `dur`, the ball met at 42% of it
   function swing(h, kind, tc, dur) { const s = (t - (tc - 0.42 * dur)) / dur; if (s <= 0 || s >= 1) { if (h.anim.active) { h.anim.active = false; h.anim.s = 0; } return; } Object.assign(h.anim, { kind, s, active: true, cap: 1, rate: 0, prep: false }); }
   function moveTo(h, xN, zN, vx, vz) { C(xN, zN, 0); h.pos.x = tmp.x; h.pos.z = tmp.z; h.vel.x = vx * sz; h.vel.z = vz * sz; }
   const lerp = (a, b, u) => a + (b - a) * u;
-  // where Edwin and Sungye are, by time
-  function edwinAt(tt) { // [xN, zN]
+  function edwinAt(tt) {
     if (tt < 2.0) return [0.2, 12.3]; if (tt < 3.0) return [lerp(0.2, 2.6, seg(tt, 2.0, 2.95)), 12.35]; if (tt < 4.6) return [lerp(2.6, 0.0, seg(tt, 3.25, 4.4)), 12.3];
     if (tt < 5.25) return [lerp(0.0, -3.95, seg(tt, 4.62, 5.2)), lerp(12.3, 12.75, seg(tt, 4.62, 5.2))]; return [-3.95 - 0.25 * seg(tt, 5.2, 5.6), 12.75 + 0.1 * seg(tt, 5.2, 5.6)];
   }
-  function sungAt(tt) { if (tt < 1.4) return [-1.3, -12.4]; if (tt < 3.2) return [lerp(-1.3, -2.2, seg(tt, 1.4, 1.9)), -12.4]; return [lerp(-2.2, -2.5, seg(tt, 3.3, 4.2)), -12.5]; }
+  function sungAt(tt) { if (tt < 1.4) return [-1.3, -12.4]; if (tt < 3.2) return [lerp(-1.3, -2.2, seg(tt, 1.4, 1.9)), -12.4]; if (tt < 21.2) return [lerp(-2.2, -2.5, seg(tt, 3.3, 4.2)), -12.5]; return [lerp(-2.5, -2.65, seg(tt, 21.3, 22.1)), lerp(-12.5, -13.3, seg(tt, 21.3, 22.1))]; } // (he backs away from it)
+  // ---- sound ----
   const A = () => (AU && AU.ctx && AU.master && settings.sound) ? AU.ctx : null;
   const boom = g => { try { CUTSND.boom && CUTSND.boom(g); } catch (e) {} }, thump = (g, f) => { try { CUTSND.thump && CUTSND.thump(g, f); } catch (e) {} };
-  function look_(k) { // the court goes dark and still: the stadium lights down, the picture drained (and red at the end)
-    if (!lit) lit = { hemi: hemi.intensity, key: key.intensity, fill: fill.intensity, rim: rim.intensity };
-    hemi.intensity = lit.hemi * (1 - 0.45 * k.dark); key.intensity = lit.key * (1 - 0.55 * k.dark); fill.intensity = lit.fill * (1 - 0.3 * k.dark); rim.intensity = lit.rim * (1 + 0.8 * k.dark);
+  function tap() { const c = A(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(1900, t0); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04); o.connect(g); g.connect(AU.master); o.start(t0); o.stop(t0 + 0.05); }
+  function growl(dur, f0, f1, gain) { const c = A(); if (!c) return; const t0 = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur); o2.frequency.setValueAtTime(f0 * 1.51, t0); o2.frequency.exponentialRampToValueAtTime(f1 * 1.49, t0 + dur);
+    f.type = 'lowpass'; f.frequency.value = 420; lfo.frequency.value = 23; lg.gain.value = gain * 0.35; lfo.connect(lg); lg.connect(g.gain);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + 0.15); g.gain.setValueAtTime(gain, t0 + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(AU.master); for (const x of [o, o2, lfo]) { x.start(t0); x.stop(t0 + dur + 0.05); }
+    const n = c.createBufferSource(), bf = c.createBiquadFilter(), ng = c.createGain(); n.buffer = AU.noise; bf.type = 'bandpass'; bf.frequency.value = 380; bf.Q.value = 0.8; ng.gain.setValueAtTime(gain * 0.6, t0); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); n.connect(bf); bf.connect(ng); ng.connect(AU.master); n.start(t0); n.stop(t0 + dur); }
+  function rumbleOn(on1) { const c = A(); if (on1) { if (!c || rumble) return; const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = AU.noise; n.loop = true; f.type = 'lowpass'; f.frequency.value = 90; g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 1.2); n.connect(f); f.connect(g); g.connect(AU.master); n.start(); rumble = { n, g }; }
+    else if (rumble) { try { const c2 = AU.ctx; rumble.g.gain.cancelScheduledValues(c2.currentTime); rumble.g.gain.setValueAtTime(Math.max(0.0001, rumble.g.gain.value), c2.currentTime); rumble.g.gain.exponentialRampToValueAtTime(0.0001, c2.currentTime + 0.6); rumble.n.stop(c2.currentTime + 0.65); } catch (e) {} rumble = null; } }
+  // ---- the light: the court darkened for the rally, then night - near-black and red - when the Titan comes ----
+  function look_(k) {
+    if (!lit) lit = { hemi: hemi.intensity, key: key.intensity, fill: fill.intensity, rim: rim.intensity, rimC: rim.color.getHex() };
+    if (!fogS && scene.fog) fogS = { near: scene.fog.near, far: scene.fog.far, col: scene.fog.color.getHex(), bg: scene.background && scene.background.isColor ? scene.background.getHex() : null };
+    const n = k.night;
+    hemi.intensity = lit.hemi * (1 - 0.35 * k.dim) * (1 - 0.82 * n); key.intensity = lit.key * (1 - 0.45 * k.dim) * (1 - 0.9 * n); fill.intensity = lit.fill * (1 - 0.25 * k.dim) * (1 - 0.75 * n);
+    rim.intensity = lit.rim * (1 + 0.6 * k.dim + 4.5 * n); rim.color.setHex(lit.rimC).lerp(RED, n);
+    if (fogS) { scene.fog.near = fogS.near + (6 - fogS.near) * n; scene.fog.far = fogS.far + (46 - fogS.far) * n; scene.fog.color.setHex(fogS.col).lerp(NIGHT, n); if (fogS.bg !== null) scene.background.setHex(fogS.bg).lerp(NIGHT, n); }
     const cv = renderer.domElement, sat = 1 - 0.85 * k.drain, red = k.red;
-    cv.style.filter = (k.drain > 0.01 || red > 0.01 || k.dark > 0.01) ? `saturate(${(sat + 0.9 * red).toFixed(3)}) contrast(${(1 + 0.12 * k.dark).toFixed(3)}) brightness(${(1 - 0.08 * k.dark).toFixed(3)})${red > 0.01 ? ` sepia(${(0.35 * red).toFixed(3)}) hue-rotate(${(-28 * red).toFixed(1)}deg)` : ''}` : '';
+    cv.style.filter = (k.drain > 0.01 || red > 0.01 || k.dim > 0.01) ? `saturate(${(sat + 0.7 * red).toFixed(3)}) contrast(${(1 + 0.12 * k.dim + 0.1 * n).toFixed(3)}) brightness(${(1 - 0.06 * k.dim).toFixed(3)})${red > 0.01 ? ` sepia(${(0.3 * red).toFixed(3)}) hue-rotate(${(-25 * red).toFixed(1)}deg)` : ''}` : '';
+  }
+  function unlook() {
+    if (lit) { hemi.intensity = lit.hemi; key.intensity = lit.key; fill.intensity = lit.fill; rim.intensity = lit.rim; rim.color.setHex(lit.rimC); lit = null; }
+    if (fogS && scene.fog) { scene.fog.near = fogS.near; scene.fog.far = fogS.far; scene.fog.color.setHex(fogS.col); if (fogS.bg !== null && scene.background && scene.background.isColor) scene.background.setHex(fogS.bg); fogS = null; }
+    if (fovK !== null) { camera.fov = fovK; camera.updateProjectionMatrix(); fovK = null; }
+    renderer.domElement.style.filter = '';
+  }
+  function fov(f) { if (fovK === null) fovK = camera.fov; const w = f || fovK; if (Math.abs(camera.fov - w) > 0.01) { camera.fov = w; camera.updateProjectionMatrix(); } }
+  // ---- the phone, drawn on the screen (an original chat app, "Courier") ----
+  function phoneUI(tt) {
+    const ph = $('cutPhone'); if (!ph) return;
+    const st = tt < 11.2 || tt > 15.15 ? '' : tt < 12.2 ? 'home' : tt < 12.75 ? 'app' : tt < 13.95 ? 'search' : tt < 14.75 ? 'sum' : 'dead';
+    const tapAt = tt < 11.6 ? null : tt < 12.2 ? 'pIcon' : tt < 12.75 ? 'pSearch' : tt < 13.95 ? (tt < 13.25 ? null : 'pRow3') : null;
+    if (st !== pst) { pst = st; ph.className = 'cphone' + (st ? ' on ' + st : ''); }
+    ph.classList.toggle('typed', tt > 13.75);
+    const tp = $('pTap'); if (tp) { const el = tapAt && $(tapAt); if (el) { const fr = ph.querySelector('.pscreen').getBoundingClientRect(), r = el.getBoundingClientRect(); tp.style.left = (r.left - fr.left + r.width * (tapAt === 'pRow3' ? 0.35 : 0.5)) + 'px'; tp.style.top = (r.top - fr.top + r.height / 2) + 'px'; tp.style.opacity = '1'; } else tp.style.opacity = '0';
+      const down = (tt > 11.95 && tt < 12.1) || (tt > 12.5 && tt < 12.65) || (tt > 13.6 && tt < 13.78); tp.classList.toggle('down', down); }
+    if (tt > 12.0 && !hitDone.t1) { hitDone.t1 = 1; tap(); } if (tt > 12.55 && !hitDone.t2) { hitDone.t2 = 1; tap(); } if (tt > 13.65 && !hitDone.t3) { hitDone.t3 = 1; tap(); }
+    if (tt > 13.95 && !hitDone.sum) { hitDone.sum = 1; boom(0.8); growl(1.1, 60, 44, 0.25); } if (tt > 14.75 && !hitDone.crack) { hitDone.crack = 1; boom(0.6); }
   }
   function restore() {
     if (restored) return; restored = true;
@@ -4569,27 +4762,27 @@ const CUTE = (() => {
     E.cheer = 0; E.slump = 0;
     const M0 = models[0]; if (M0) { M0.rpos = null; M0.cutYaw = undefined; M0.cutSnap = false; }
     if (models[1]) models[1].root.visible = oppVis; if (models[3]) models[3].root.visible = false;
-    if (relic) { relic.visible = false; } if (ball) ball.visible = false; if (halo) halo.visible = false; if (shock) shock.visible = false;
-    kneel = raise = look = 0; SUMFX.hide(); SUMUI.reset();
-    WARDEN.start(); // (now it stands beside him)
+    if (phone) phone.visible = false; if (ball) ball.visible = false; if (halo) halo.visible = false; if (shock) shock.visible = false;
+    kneel = phoneK = look = 0; SUMFX.hide(); SUMUI.reset(); phoneUI(0); unlook(); rumbleOn(false);
+    TITAN.pool(0, 0, 0, 0); TITAN.start(); // (now it stands beside him)
   }
   const api = {
     get on() { return on; }, get t() { return t; }, build,
-    warmObjects() { build(); return [ball, halo, relic, shock, WARDEN.G, SUMFX.G]; },
+    warmObjects() { build(); return [ball, halo, phone, shock, ...TITAN.objects(), SUMFX.G]; },
     start(h) {
-      if (on) return; build(); on = true; t = 0; E = h; SG = sim.P4[3]; restored = false; hitDone = {}; burst = false; burstT = -1; frozenB = null; flare = 0; hb = 0;
-      flashT = 0; flashC = '#ffffff'; shake = 0; typed = ''; shot = -1; kneel = raise = look = 0;
+      if (on) return; build(); on = true; t = 0; E = h; SG = sim.P4[3]; restored = false; hitDone = {}; frozenB = null; hb = 0; pst = '';
+      flashT = 0; flashC = '#ffffff'; shake = 0; typed = ''; shot = -1; kneel = phoneK = look = 0;
       sz = Math.sign(E.pos.z) || 1;
       keepE = Object.assign({}, E.anim); keepTS = sim.S.timeScale; sav = [E.pos.x, E.pos.z, E.vel.x, E.vel.z];
       keepInc = sim.incomingTo; keepPl = E.plan; sim.incomingTo = () => false; E.plan = null;
       E.anim.active = false; E.anim.s = 0; E.anim.prep = false;
-      // Sungye takes the far side for the cutscene (the CPU opponent steps out of sight)
       setSlotModel(3, 'sungye'); oppVis = models[1] ? models[1].root.visible : true; if (models[1]) models[1].root.visible = false;
       Object.assign(SG, { hand: 1, prof: sim.PROFILES.sungye, plan: null, slump: 0, cheer: 0, summoned: false, summonT: 0 }); SG.anim = { kind: 'fh', s: 0, cap: 0, rate: 0, active: false };
       { const [x, z] = sungAt(0); moveTo(SG, x, z, 0, 0); } if (models[3]) { models[3].root.visible = true; models[3].rpos = null; }
+      TITAN.show(false); TITAN.pose.roar = 0; TITAN.pose.eyes = 0; TITAN.pose.fire = 0.2; TITAN.pose.smoke = 1.3; TITAN.pose.smokeSize = 1; TITAN.pose.smokeA = 1; TITAN.pose.driftX = 0;
       SUMFX.tint(0xff3018, 0xffb0a0, 0xff6a50, 0xff4a30, 0xff4a2a); SUMFX.hide(); SUMUI.reset();
       const c = $c(); c.hidden = false; c.classList.remove('bars', 'dark', 'cold'); c.classList.add('red'); $('cutTitle').classList.remove('on', 'slam'); $('cutSub').classList.remove('on', 'lyric', 'hit'); $('cutSub').textContent = '';
-      $('cutTitle').classList.add('low'); $('cutTitle').innerHTML = '<small>Edwin summons</small><b>THE WARDEN</b><span>has been summoned</span><i>Red eyes · 150 at everything · movement 110</i>';
+      $('cutTitle').classList.add('low'); $('cutTitle').innerHTML = '<small>Edwin summons</small><b>SHADOW TITAN</b><span>has risen</span><i>Red eyes · 150 at everything · movement 110</i>';
       $('cutLine').classList.remove('on'); $('cutLineT').textContent = ''; $('cutLine').querySelector('b').textContent = 'EDWIN';
       c.querySelector('.cflash').style.background = '#ffffff'; c.querySelector('.cflash').style.opacity = '1';
       requestAnimationFrame(() => { c.classList.add('bars', 'dark'); });
@@ -4597,11 +4790,10 @@ const CUTE = (() => {
       boom(0.5);
     },
     stop() {
-      if (lit) { hemi.intensity = lit.hemi; key.intensity = lit.key; fill.intensity = lit.fill; rim.intensity = lit.rim; lit = null; }
-      if (on) renderer.domElement.style.filter = '';
+      if (on || lit) unlook();
       if (!on) return; on = false; $('cut').hidden = true; $('cut').classList.remove('red'); $('hud').style.visibility = '';
-      if (relic) relic.visible = false; if (ball) ball.visible = false; if (halo) halo.visible = false; if (shock) shock.visible = false;
-      SUMFX.hide(); SUMUI.reset();
+      if (phone) phone.visible = false; if (ball) ball.visible = false; if (halo) halo.visible = false; if (shock) shock.visible = false;
+      SUMFX.hide(); SUMUI.reset(); phoneUI(0); rumbleOn(false);
       const vg = $c().querySelector('.cvig'); if (vg) vg.style.transform = '';
     },
     end() { if (!on) return; restore(); api.stop(); },
@@ -4620,28 +4812,27 @@ const CUTE = (() => {
         const pant = 0.05 * Math.sin(t * 7) * (1 - look);
         Mo.torso.rotation.x += k * (0.3 - 0.22 * look) + pant; Mo.chest.rotation.x += k * (0.14 - 0.1 * look) + pant * 0.6;
         Mo.neck.rotation.x += k * (0.3 - 0.55 * look);
-        const Ar = Mo.armL, Rr = Mo.armR;
-        eu.set(-0.5, 0, 0.2, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, k); eu.set(-0.7, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, k);
-        eu.set(-0.35, 0, -0.25, 'XZY'); q.setFromEuler(eu); Rr.sh.quaternion.slerp(q, k); eu.set(-0.5, 0, 0, 'XYZ'); q.setFromEuler(eu); Rr.elbow.quaternion.slerp(q, k);
+        eu.set(-0.5, 0, 0.2, 'XZY'); q.setFromEuler(eu); Mo.armL.sh.quaternion.slerp(q, k); eu.set(-0.7, 0, 0, 'XYZ'); q.setFromEuler(eu); Mo.armL.elbow.quaternion.slerp(q, k);
+        eu.set(-0.35, 0, -0.25, 'XZY'); q.setFromEuler(eu); Mo.armR.sh.quaternion.slerp(q, k); eu.set(-0.5, 0, 0, 'XYZ'); q.setFromEuler(eu); Mo.armR.elbow.quaternion.slerp(q, k);
       }
-      // the treasure raised high in his free hand
-      if (raise > 0.001) {
+      // the phone held up in front of him, his head down over it
+      if (phoneK > 0.001) {
         const Ar = (E.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1;
-        eu.set(-2.85, 0, sd * 0.18, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, raise);
-        eu.set(-0.12, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, raise); Ar.hand.quaternion.slerp(q.identity(), raise);
-        Mo.neck.rotation.x -= 0.25 * raise; Mo.chest.rotation.x -= 0.06 * raise;
+        eu.set(-0.95, 0, -sd * 0.3, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, phoneK);
+        eu.set(-1.45, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, phoneK); eu.set(0.2, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.hand.quaternion.slerp(q, phoneK);
+        Mo.neck.rotation.x += 0.32 * phoneK;
       }
       Mo.root.updateMatrixWorld(true);
     },
     tick(dt0) {
       const slo = t > 3.95 && t < 5.35 ? 0.36 : 1, dt = dt0 * slo; t += dt;
       const c = $c(), sub = $('cutSub'), line = $('cutLine'), lt = $('cutLineT');
-      const ns = t < 2.0 ? 1 : t < 3.1 ? 2 : t < 3.9 ? 3 : t < 4.85 ? 4 : t < 6.1 ? 5 : t < 7.6 ? 6 : t < 9.6 ? 7 : t < 11.6 ? 8 : t < 12.6 ? 9 : t < 13.7 ? 10 : t < 15.5 ? 11 : t < 18.0 ? 12 : 13;
-      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 6) boom(0.8); else if (shot > 1 && shot !== 11 && shot !== 10) try { AU.whoosh(0); } catch (e) {} }
+      const ns = t < 2.0 ? 1 : t < 3.1 ? 2 : t < 3.9 ? 3 : t < 4.85 ? 4 : t < 6.1 ? 5 : t < 7.6 ? 6 : t < 9.6 ? 7 : t < 11.2 ? 8 : t < 15.2 ? 9 : t < 16.2 ? 10 : t < 17.6 ? 11 : t < 18.9 ? 12 : t < 21.0 ? 13 : t < 23.2 ? 14 : t < 24.6 ? 15 : 16;
+      const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 6 || shot === 14) boom(0.8); else if (shot === 11) { boom(0.9); rumbleOn(true); } else if (shot > 1 && shot !== 9 && shot !== 10 && shot !== 12) try { AU.whoosh(0); } catch (e) {} }
+      const e6 = edwinAt(6), TPx = e6[0] + 0.4, TPz = e6[1] + 2.6;
       if (!restored) {
         sim.S.timeScale = slo;
         const frozen = t >= 6.1;
-        // the players
         if (!frozen) {
           const e0 = edwinAt(t), e1 = edwinAt(t + 0.05), s0 = sungAt(t), s1 = sungAt(t + 0.05);
           moveTo(E, e0[0], e0[1], (e1[0] - e0[0]) / 0.05, (e1[1] - e0[1]) / 0.05); moveTo(SG, s0[0], s0[1], (s1[0] - s0[0]) / 0.05, (s1[1] - s0[1]) / 0.05);
@@ -4649,83 +4840,90 @@ const CUTE = (() => {
           if (t < 2.6) swing(SG, 'bh', 2.0, 0.85); if (t > 3.3) swing(SG, 'fh', 4.6, 1.0);
           kneel = t < 5.35 ? 0 : t < 5.7 ? Math.pow((t - 5.35) / 0.35, 1.5) : 1;
           if (kneel > 0 && E.anim.active && E.anim.s > 0.7) { E.anim.active = false; E.anim.s = 0; }
-        } else { E.vel.x = E.vel.z = 0; SG.vel.x = SG.vel.z = 0; if (SG.anim.active) { SG.anim.active = false; SG.anim.s = 0; } }
+        } else {
+          E.vel.x = E.vel.z = 0; if (SG.anim.active) { SG.anim.active = false; SG.anim.s = 0; }
+          const s0 = sungAt(t), s1 = sungAt(t + 0.05); moveTo(SG, s0[0], s0[1], (s1[0] - s0[0]) / 0.05, (s1[1] - s0[1]) / 0.05);
+        }
         if (cutNow && models[0]) models[0].rpos = null; if (cutNow && models[3]) models[3].rpos = null;
-        // hit sounds, and Sungye's shot of his life
         for (const [i, tc, who, pw] of [[0, 0.9, 0, 0.7], [1, 2.0, 1, 0.65], [2, 3.1, 0, 0.75], [3, 4.6, 1, 1.0], [4, 5.2, 0, 0.35]]) if (t >= tc && !hitDone[i]) { hitDone[i] = 1; try { AU.hit(pw, false, 0, who === 1, 'fh', 0); } catch (e) {}
           if (i === 3) { flashT = 0; flashC = '#fff3d0'; shake = 0.7; boom(1); ballAt(4.6, BP); shock.visible = true; shock.position.copy(BP); shock.userData.t = 0; shock.lookAt(C(0, 12, 1, V2)); } }
         for (const [i, tb] of [[10, 1.55], [11, 2.6], [12, 3.95], [13, 5.0]]) if (t >= tb && !hitDone[i]) { hitDone[i] = 1; try { AU.bounce(i === 13 ? 1 : 0.6, 0); } catch (e) {} }
-        // the ball (held in the air once the world stops)
-        if (frozen) { if (!frozenB) { frozenB = new THREE.Vector3(); ballAt(6.1, frozenB); } ball.position.copy(frozenB); ball.visible = shot <= 9; }
+        if (frozen) { if (!frozenB) { frozenB = new THREE.Vector3(); ballAt(6.1, frozenB); } ball.position.copy(frozenB); ball.visible = shot <= 8; }
         else { ball.visible = ballAt(t, BP); ball.position.copy(BP); }
-        halo.visible = !frozen && t > 4.6 && t < 5.25; if (halo.visible) { halo.position.copy(ball.position); halo.material.opacity = 0.6; }
+        halo.visible = !frozen && t > 4.6 && t < 5.25; if (halo.visible) halo.position.copy(ball.position);
         if (shock.visible) { shock.userData.t += dt0; const st = shock.userData.t; shock.scale.setScalar(0.3 + st * 9); shock.material.opacity = Math.max(0, 0.85 * (1 - st / 0.7)); if (st > 0.7) shock.visible = false; }
-        // getting up, the treasure, the look up
+        // getting up, the phone
         if (shot >= 8) kneel = 1 - seg(t, 9.75, 10.35);
         look = shot === 7 ? 0.6 : shot === 8 ? 0.6 * (1 - seg(t, 9.75, 10.35)) : 0;
-        raise = shot === 8 ? seg(t, 10.3, 10.9) : shot === 9 ? 1 : shot >= 10 && shot <= 11 ? 1 - seg(t, 13.7, 14.2) : 0;
+        phoneK = shot === 8 ? seg(t, 10.5, 11.0) : shot === 9 || shot === 10 ? 1 : shot === 11 ? 1 - seg(t, 16.3, 16.9) : 0;
         const M0 = models[0];
-        if (raise > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (relic.parent !== Ar.hand) { Ar.hand.add(relic); relic.position.set(0, -0.085, 0.03); } relic.visible = true; relic.children[1].material.opacity = 0.4 + 0.25 * Math.sin(t * 9) + (shot === 9 ? 0.3 * seg(t, 11.9, 12.1) : 0); }
-        else if (relic.visible) relic.visible = false;
-        if (shot === 9 && t > 12.1 && !hitDone.fist) { hitDone.fist = 1; boom(0.9); shake = 0.35; }
-        // the cocoon behind him, its burst, and the Warden
-        const wx = edwinAt(6)[0], wz = edwinAt(6)[1] + 1.7;
-        if (shot === 11) {
-          const k = seg(t, 13.7, 14.1), r = 0.9 + 1.0 * seg(t, 13.7, 15.0) + 0.06 * Math.sin(t * 18);
-          if (t > 15.15 && !burst) { burst = true; burstT = 0; flashT = 0; flashC = '#ffd0c0'; shake = 0.9; boom(1); try { AU.ooh(1); } catch (e) {} }
-          if (burst) burstT += dt0;
-          C(wx, wz, 1.75, V2); SUMFX.cocoon(V2, r, k, burst ? burstT : -1);
-        } else if (shot > 11 && burst) { burstT += dt0; C(wx, wz, 1.75, V2); SUMFX.cocoon(V2, 1.9, 1, burstT); }
-        if (shot < 11) SUMFX.hide();
-        if (burst) { C(wx, wz, 0, V2); WARDEN.place(V2.x, V2.z, sz > 0 ? Math.PI : 0); WARDEN.G.visible = true; WARDEN.idle(t, seg(t, 15.2, 15.9)); }
-        else if (WARDEN.G) WARDEN.G.visible = false;
-        if (shot >= 12) { const k = seg(t, 15.5, 16.0); C(wx, wz, 4.6, V2); SUMFX.rays(V2, k, 11, t); C(edwinAt(6)[0], edwinAt(6)[1], 0, V2); SUMFX.sparks(V2, 2.6, k, t, 0.7); }
-        if (shot >= 12 && !hitDone.eyes) { hitDone.eyes = 1; WARDEN.eyes(true); }
+        if (phoneK > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (phone.parent !== Ar.hand) { Ar.hand.add(phone); phone.position.set(0, -0.09, 0.035); phone.rotation.set(-1.25, 0, 0); } phone.visible = true;
+          const red = seg(t, 13.95, 14.3), g = phone.userData.glow; phone.userData.scr.material.color.setRGB(0.62 + 0.38 * red, 0.72 - 0.62 * red, 0.85 - 0.8 * red); g.material.opacity = red * (0.55 + 0.25 * Math.sin(t * 13)) * (shot === 11 ? 1 - seg(t, 16.3, 16.9) : 1);
+          if (shot === 10 || (shot === 11 && t < 16.8)) { Ar.hand.getWorldPosition(V2); if (Math.random() < 0.9) TITAN.puff(V2.x, V2.y, V2.z, 2, 0.1, 0.9, 0.3); if (Math.random() < 0.6) TITAN.sparkle(V2.x, V2.y, V2.z, 1, 1.2); } }
+        else if (phone.visible) phone.visible = false;
+        // the pool, the eyes, the rise, the roar
+        C(TPx, TPz, 0, V2); const poolR = shot >= 11 ? (shot === 11 ? 0.3 + 9.5 * seg(t, 16.35, 17.45) : shot <= 13 ? 9.8 : 9.8 - 6.8 * seg(t, 21.0, 22.5)) : 0;
+        TITAN.pool(V2.x, V2.z, poolR, shot >= 11 ? 0.96 : 0);
+        if (shot === 11 && Math.random() < 0.7) { const a = Math.random() * 6.28, r = Math.random() * poolR * 0.9; TITAN.puff(V2.x + Math.cos(a) * r, 0.05, V2.z + Math.sin(a) * r, 1, 0.4, 0.8, 0.8); }
+        if (shot >= 12) {
+          const riseY = shot === 12 ? -3.55 : shot === 13 ? -3.55 + 3.55 * (1 - Math.pow(1 - seg(t, 19.0, 20.2), 2)) : 0;
+          TITAN.place(V2.x, riseY, V2.z, sz > 0 ? Math.PI : 0, 1); TITAN.show(true);
+          TITAN.pose.eyes = shot === 12 ? seg(t, 17.9, 18.4) : 1;
+          TITAN.pose.roar = shot === 13 ? seg(t, 20.0, 20.4) : shot === 14 ? 1 - 0.7 * seg(t, 21.6, 22.6) : 0.3 * (1 - seg(t, 23.2, 24.4));
+          TITAN.pose.fire = shot === 12 ? 0.15 : shot === 13 ? (t > 20.2 ? 1.6 : 0.4) : 1;
+          if (shot === 12 && t > 17.95 && !hitDone.growl) { hitDone.growl = 1; growl(1.6, 52, 40, 0.3); }
+          if (shot === 13 && t > 20.2 && !hitDone.roar) { hitDone.roar = 1; growl(2.4, 92, 46, 0.42); boom(1); shake = 1.0; flashT = 0; flashC = '#ff9070';
+            TITAN.G.updateMatrixWorld(true); for (const s of [-1, 1]) { TITAN.parts.chest.localToWorld(tmp.set(s * 1.3, 4.0, 0)); TITAN.sparkle(tmp.x, tmp.y, tmp.z, 40, 5); } }
+          if (shot === 13 && Math.random() < 0.9) TITAN.puff(V2.x + (Math.random() - 0.5) * 2, 0.05, V2.z + (Math.random() - 0.5) * 2, 2, 1.2, 1.6, 1.3);
+          TITAN.animate(dt0, t, 1);
+        } else { TITAN.show(t > 11); if (t > 11) TITAN.stepOnly(dt0); TITAN.G.visible = false; }
+        if (shot >= 14) { const k = seg(t, 21.0, 21.5); C(TPx, TPz + 0.4, 5.6, tmp); SUMFX.rays(tmp, 0.55 * k, 12, t); } else SUMFX.hide();
+        if (shot >= 13) { C(e6[0], e6[1], 0, tmp); SUMFX.sparks(tmp, 2.4, seg(t, 20.2, 20.6), t, 0.7); }
+        if (shot === 16 && t > 24.85 && !hitDone.eyes) { hitDone.eyes = 1; TITAN.eyes(true); boom(0.7); flashT = 0; flashC = '#ff3020'; }
       }
       // ---- the screen ----
+      phoneUI(t);
       SUMUI.bokeh(shot === 6 ? seg(t, 6.4, 6.8) * (1 - seg(t, 7.3, 7.6)) : 0);
-      if (shot === 10) { SUMUI.black(1); const u = seg(t, 12.85, 13.55); SUMUI.point(seg(t, 12.85, 13.05), t > 13.5 ? seg(t, 13.5, 13.7) : 0); SUMUI.lines(seg(t, 12.85, 13.0) * (1 - seg(t, 13.5, 13.65)), u);
-        if (t > 12.85 && !flare) { flare = 1; thump(0.9, 70); } if (t > 13.5 && flare !== 2) { flare = 2; boom(0.7); } }
-      else if (shot === 11) { SUMUI.black(1 - seg(t, 13.7, 13.95)); SUMUI.point(0); SUMUI.lines(0, 1); }
-      else { SUMUI.black(0); SUMUI.point(0); SUMUI.lines(0, 0); }
-      // the heartbeat once the world has stopped
-      const bpm = t > 6.1 && t < 12.6 ? 56 : 0;
+      const bpm = t > 6.1 && t < 16.2 ? 58 : t > 16.2 && t < 18.9 ? 44 : 0;
       if (bpm > 0) { hb += dt0 * bpm / 60; if (hb >= 1) { hb -= 1; thump(0.7); setTimeout(() => thump(0.32, 54), 150); } }
-      const dark = (t < 0.5 ? seg(t, 0, 0.5) : 1) * (1 - seg(t, 18.6, 19.3)), drain = seg(t, 6.1, 6.5) * (1 - seg(t, 11.9, 12.3)), red = Math.max(0.55 * seg(t, 11.9, 12.3), seg(t, 15.15, 15.6)) * (1 - seg(t, 18.6, 19.3));
-      look_({ dark: dark * 0.8, drain, red });
-      // captions and Edwin's lines
-      const ly = t > 0.3 && t < 1.9 ? 'sungye' : t > 2.1 && t < 3.0 ? 'the one who beat him' : t > 6.5 && t < 7.5 ? 'he can’t win this alone' : '';
+      const dim = (t < 0.5 ? seg(t, 0, 0.5) : 1) * (1 - seg(t, 25.4, 26.0)), night = seg(t, 16.3, 17.4) * (1 - seg(t, 25.4, 26.0));
+      const drain = seg(t, 6.1, 6.5) * (1 - seg(t, 10.8, 11.2)), red = Math.max(0.5 * seg(t, 13.95, 14.4), 0.6 * seg(t, 16.3, 17.4)) * (1 - seg(t, 25.4, 26.0));
+      look_({ dim: dim * 0.6, night, drain, red });
+      fov(shot === 14 ? 15 : shot === 13 ? 58 : 0); // (a long lens across the court; a wide one, low, for the rise)
+      const ly = t > 0.3 && t < 1.9 ? 'sungye' : t > 2.1 && t < 3.0 ? 'the one who beat him' : t > 6.5 && t < 7.5 ? 'he can’t win this alone' : t > 16.5 && t < 17.5 ? 'the darkness answers' : '';
       if (ly !== typed) { typed = ly; sub.textContent = ly; sub.classList.remove('hit'); if (ly) { void sub.offsetWidth; sub.classList.add('hit'); } }
       sub.classList.toggle('on', !!ly); sub.classList.add('lyric');
-      const L1 = 'Sungye... I can’t beat you alone.', L2 = 'This treasure will fix that. Rise... Warden.';
-      const say = t > 7.8 && t < 9.55 ? [L1, 7.9] : t > 10.4 && t < 11.75 ? [L2, 10.45] : null;
+      const L1 = 'Sungye... I can’t beat you alone.', L2 = 'This treasure will fix that.', L3 = 'Rise... Shadow Titan.';
+      const say = t > 7.8 && t < 9.55 ? [L1, 7.9] : t > 10.2 && t < 11.15 ? [L2, 10.25] : t > 15.25 && t < 16.2 ? [L3, 15.3] : null;
       line.classList.toggle('on', !!say);
       if (say) { const n = Math.max(0, Math.min(say[0].length, Math.floor((t - say[1]) * 34))); if (lt.textContent !== say[0].slice(0, n)) lt.textContent = say[0].slice(0, n); }
-      const ti = $('cutTitle'); ti.classList.toggle('on', t > 15.8 && t < 17.9); if (t > 15.8 && t - dt <= 15.8) ti.classList.add('slam');
-      if (t > 19.0) c.classList.remove('bars', 'dark');
+      const ti = $('cutTitle'); ti.classList.toggle('on', t > 21.4 && t < 23.1); if (t > 21.4 && t - dt <= 21.4) ti.classList.add('slam');
+      if (t > 25.6) c.classList.remove('bars', 'dark');
       const fl = c.querySelector('.cflash');
-      if (t > 19.05 && t < 19.3) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 19.05, 19.3).toFixed(3); }
-      else if (t >= 19.3) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 19.3, D)).toFixed(3); }
-      else if (flashT >= 0) { flashT += dt0; fl.style.background = flashC; fl.style.opacity = Math.max(0, (flashC === '#ffffff' ? 1 : 0.85) - flashT * 2.4).toFixed(3); if (flashT > 0.5) { flashT = -1; fl.style.opacity = '0'; } }
+      if (t > 25.75 && t < 26.0) { fl.style.background = '#ffffff'; fl.style.opacity = seg(t, 25.75, 26.0).toFixed(3); }
+      else if (t >= 26.0) { restore(); fl.style.background = '#ffffff'; fl.style.opacity = (1 - seg(t, 26.0, D)).toFixed(3); }
+      else if (flashT >= 0) { flashT += dt0; fl.style.background = flashC; fl.style.opacity = Math.max(0, (flashC === '#ffffff' ? 1 : 0.8) - flashT * 2.4).toFixed(3); if (flashT > 0.5) { flashT = -1; fl.style.opacity = '0'; } }
       shake = Math.max(0, shake - dt0);
       if (t >= D) api.end();
     },
-    // Sungye is moved by the cutscene itself (he isn't one of the match's players)
     draw(vdt) { if (on && !restored && SG && models[3]) { try { syncAthlete(SG, models[3], vdt); } catch (e) {} } },
     camera() {
       if (restored) return;
-      let roll = 0; const M0 = models[0]; const e = edwinAt(Math.min(t, 6)), s = sungAt(Math.min(t, 6));
+      let roll = 0; const M0 = models[0]; const e = edwinAt(Math.min(t, 6)), s = sungAt(t), TPx = edwinAt(6)[0] + 0.4, TPz = edwinAt(6)[1] + 2.6;
       if (shot === 1) { const k = seg(t, 0, 2.0); C(7.8 - 0.8 * k, 18.5 - 1.0 * k, 1.5, P); C(-0.8, -2, 1.0, T); roll = 0.02; }
       else if (shot === 2) { C(s[0] + 2.4, s[1] + 3.0, 1.2, P); C(s[0], s[1], 1.25, T); }
       else if (shot === 3) { C(e[0] + 1.4, e[1] + 3.4, 1.05, P); C(e[0] * 0.3, -6, 1.0, T); }
       else if (shot === 4) { const k = seg(t, 3.9, 4.85); C(s[0] - 1.7 + 0.3 * k, s[1] + 2.3 - 0.4 * k, 0.75, P); C(s[0], s[1], 1.3, T); roll = -0.03; }
       else if (shot === 5) { const k = seg(t, 4.85, 6.1); C(e[0] + 3.6 - 0.6 * k, e[1] - 2.2, 0.75, P); C(e[0] - 0.3, e[1], 0.95 - 0.3 * kneel, T); }
-      else if ((shot === 6 || shot === 13) && M0) { M0.root.updateMatrixWorld(true); const k = shot === 6 ? seg(t, 6.1, 7.6) : seg(t, 18.0, 19.3); M0.headG.localToWorld(P.set(0.03, 0.06, 0.5 - 0.13 * k)); M0.headG.localToWorld(T.set(0, 0.07, 0.07)); }
+      else if ((shot === 6 || shot === 16) && M0) { M0.root.updateMatrixWorld(true); const k = shot === 6 ? seg(t, 6.1, 7.6) : seg(t, 24.6, 25.9); M0.headG.localToWorld(P.set(0.03, 0.06, 0.5 - 0.13 * k)); M0.headG.localToWorld(T.set(0, 0.07, 0.07)); }
       else if (shot === 7) { const k = seg(t, 7.6, 9.6); C(e[0] + 0.55, e[1] + 1.5 - 0.2 * k, 1.55, P); C(s[0], s[1], 1.1, T); }
-      else if (shot === 8) { const k = seg(t, 9.6, 11.6); C(e[0] - 0.5, e[1] - 2.5 + 0.3 * k, 0.55, P); C(e[0], e[1], 1.3 + 0.6 * raise, T); roll = 0.03; }
-      else if (shot === 9 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; M0.root.updateMatrixWorld(true); Ar.hand.getWorldPosition(T); P.copy(T); C(-0.45, -0.75, -0.35, V2); P.x += V2.x; P.y += V2.y + 0.35; P.z += V2.z; }
-      else if (shot === 10 || shot === 11) { const k = seg(t, 12.6, 15.5); C(e[0] + 6.5 - 0.8 * k, e[1] - 1.4, 0.9, P); C(e[0], e[1] + 1.3, 1.7, T); }
-      else if (shot === 12) { const k = seg(t, 15.5, 18.0); C(e[0] - 0.9, e[1] - 5.6 + 0.6 * k, 0.45, P); C(e[0] - 0.2, e[1] + 1.2, 2.0 + 0.15 * k, T); roll = 0.025; }
+      else if (shot === 8 || shot === 9) { const k = seg(t, 9.6, 11.2); C(e[0] - 0.5, e[1] - 2.5 + 0.3 * k, 0.55, P); C(e[0], e[1], 1.3, T); roll = 0.03; }
+      else if (shot === 10 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; M0.root.updateMatrixWorld(true); Ar.hand.getWorldPosition(T); C(-0.5, -0.72, 0.3, V2); P.set(T.x + V2.x, T.y + V2.y, T.z + V2.z); }
+      else if (shot === 11) { const k = seg(t, 16.2, 17.6); C(e[0] + 2.4 - 0.6 * k, e[1] - 5.5 + 1.0 * k, 15 - 2 * k, P); C(e[0] + 0.2, e[1] + 1.2, 0, T); }
+      else if (shot === 12) { const k = seg(t, 17.6, 18.9); C(TPx + 2.5 - 0.25 * k, TPz - 3.3 + 0.2 * k, 0.32, P); C(TPx, TPz - 0.3, 0.62, T); }
+      else if (shot === 13) { const k = seg(t, 18.9, 21.0); C(e[0] - 0.7, e[1] - 5.0 - 0.5 * k, 0.4, P); C(e[0] + 0.3, e[1] + 2.2, 1.9 + 1.6 * seg(t, 19.0, 20.3), T); roll = 0.02; }
+      else if (shot === 14) { const k = seg(t, 21.0, 23.2); C(s[0] + 1.3, s[1] - 3.0 - 0.3 * k, 1.5, P); C(TPx - 0.1, TPz - 0.6, 2.6 + 0.25 * k, T); }
+      else if (shot === 15) { const k = seg(t, 23.2, 24.6), a = -1.05 + 1.5 * k, mx = (e[0] + TPx) / 2, mz = (e[1] + TPz) / 2; C(mx + Math.sin(a) * 7.5, mz - Math.cos(a) * 7.5, 1.1 + 0.8 * k, P); C(mx, mz, 2.3, T); }
       if (shake > 0) { const s2 = shake * 0.3; P.x += (Math.random() - 0.5) * s2; P.y += (Math.random() - 0.5) * s2; P.z += (Math.random() - 0.5) * s2; }
       camera.position.copy(P); camera.lookAt(T); if (roll) camera.rotateZ(roll);
     },
@@ -4744,7 +4942,7 @@ const CUT = {
 //  court, shown and compiled, and drawn for a few frames (so its shadow programs are built too) - then hidden
 const WARM = { n: 0, objs: [] };
 function warmSummon(kind) {
-  const objs = kind === 'edwin' ? [models[3] && models[3].root, WARDEN.prepEyes(), ...CUTE.warmObjects()].filter(Boolean) : models[2] ? [models[2].root, summonFx.build(), ...CUTA.warmObjects()] : null; // (v242: or Edwin's)
+  const objs = kind === 'edwin' ? [models[3] && models[3].root, TITAN.prepEyes(), ...CUTE.warmObjects()].filter(Boolean) : models[2] ? [models[2].root, summonFx.build(), ...CUTA.warmObjects()] : null; // (v242: or Edwin's)
   if (!objs) return;
   WARM.objs = objs.map(o => ({ o, vis: o.visible, y: o.position.y }));
   for (const o of objs) { o.visible = true; o.position.y = -6; }
@@ -4754,11 +4952,11 @@ function warmSummon(kind) {
 function warmEnd() { for (const w of WARM.objs) { w.o.visible = false; w.o.position.y = w.y; } WARM.objs = []; WARM.n = 0; }
 function warmTick() { if (WARM.n > 0 && --WARM.n === 0) warmEnd(); }
 window.__nightCut = CUT; // (for testing)
-window.__warden = WARDEN; Object.defineProperty(window, '__models', { get: () => models }); // (for testing)
+window.__warden = TITAN; Object.defineProperty(window, '__models', { get: () => models }); // (for testing)
 const H = {
   // (v233) Saayan's summon: the prompt, then Ansh's entrance
   summon(a) { warmEnd(); setSlotModel(2, 'ansh'); models[2].root.visible = true; summonFx.start(a, sim.S.t, sim.SUMMON_T); CUTA.start(a); },
-  warden(h) { warmEnd(); CUTE.start(h); }, // (v242: Edwin summons the Warden)
+  warden(h) { warmEnd(); CUTE.start(h); }, // (v242: Edwin's summon - v244: the Shadow Titan)
   board: () => renderBoard(),
   serveReady(server) {
     if (!sim || hintCount >= 5) { hint(null); return; }
@@ -11986,7 +12184,7 @@ const PLAYER_INFO = {
   med: { tag: 'Right-handed · two-handed backhand', sig: 'The flattest two-hander in the game (118), skimmed low over the net. A big, flat first serve (100) from 1.98 m; an odd-looking forehand (90) off a huge, high-elbow takeback. Returns from 4 m behind the baseline; long reach, but not quick about the court (90).' },
   saayan: { tag: 'Right-handed · two-handed backhand', sig: '120 at everything. When he drops to 90% stamina, Ansh is summoned (a cutscene - H skips it) as his CPU partner - 75 at everything - for 2 v 1 the rest of the match.' },
   ansh: { tag: 'Right-handed · two-handed backhand', sig: 'Rated 1 at everything. No special ability.' },
-  edwin: { tag: 'Right-handed · two-handed backhand', sig: 'A huge forehand (130) and a strong backhand (120); serve and volley 100, everything else 95. At 80% stamina he summons the Warden (a cutscene - H skips it): a stone giant stands beside him, his eyes turn red, and he plays at 150 at everything (movement 110) for the rest of the match. Offline matches.' },
+  edwin: { tag: 'Right-handed · two-handed backhand', sig: 'A huge forehand (130) and a strong backhand (120); serve and volley 100, everything else 95. At 80% stamina he summons the Shadow Titan (a cutscene - H skips it): a giant of smoke and fire stands beside him, his eyes turn red, and he plays at 150 at everything (movement 110) for the rest of the match. Offline matches.' },
   cus: { tag: 'Your player · right-handed · two-handed backhand', sig: 'Build your own: drag each rating anywhere from 0 to 250 (most tour players sit between 65 and 130). No special ability.' },
   kyr: { tag: 'Right-handed · two-handed backhand', sig: 'A huge serve (110): a low, quick toss struck on the way up (release a touch earlier). Whippy forehand, great hands, slow feet.' },
 };
@@ -12453,7 +12651,7 @@ function startMatch(e) {
   applyVenue(ep ? ep.venue : 'default');
   setPlayerModel(cfg.player); setOppModel(ep ? ep.opp : 'cpu');
   setDoublesView(cfg.doubles ? [cfg.partner, cfg.opp1, cfg.opp2] : null);
-  WARDEN.reset();
+  TITAN.reset();
   if (!cfg.doubles && cfg.player === 'saayan') { setSlotModel(2, 'ansh'); warmSummon(); }
   if (!cfg.doubles && cfg.player === 'edwin') { setSlotModel(3, 'sungye'); if (models[3]) models[3].root.visible = false; warmSummon('edwin'); } // (v242: Sungye and the Warden ready, compiled now) // (v233: ready, hidden, for the summon; v235: compiled now, not mid-match)
   summonFx.reset(); CUT.stop();
@@ -15139,7 +15337,7 @@ function frameBody(now) {
     updateNet(rdt);
     CUTE.draw(vdt); // (v242: Sungye, in Edwin's cutscene)
   }
-  if (WARDEN.on && !CUT.on) { if (live && S.phase !== 'menu') WARDEN.update(rdt, now / 1000); else if (WARDEN.G) WARDEN.G.visible = false; } // (v242)
+  if (TITAN.on && !CUT.on) { if (live && S.phase !== 'menu') TITAN.update(rdt, now / 1000); else TITAN.show(false); } // (v242 the Warden; v244 the Shadow Titan)
   // the ball turns with its spin (topspin rolls forward over the top, slice backward); on the ground it rolls
   const hv = Math.hypot(b.vx, b.vz);
   if (hv > 0.2 && vdt > 0) {
