@@ -4350,7 +4350,7 @@ const CUTA = (() => {
   const D = 20.2, $c = () => $('cut');
   let on = false, t = 0, a = null, me = null, built = false, snow, snowP, snowV, snowG, shock, shock2, set, ground, trunks, branches, flashT = -1, flashC = '#fff8e0', shake = 0;
   let keepMe = null, keepA = null, keepTS = 1, keepInc = null, keepPl = null, lit = null, fogS = null, skyV = null, typed = '', sav = null, shot = -1, burst = false, restored = false, kneeBoom = false, signBoom = false, flare = false;
-  let uS = 0, uA = 0, uK = 0, vA = 0, kneel = 0, reach = 0, look = 0, tired = 0, lookBack = 0, sign = 0, hb = 0, wind = null, blowT = -1, burstT = -1;
+  let uS = 0, uA = 0, uK = 0, vA = 0, kneel = 0, reach = 0, look = 0, tired = 0, lookBack = 0, sign = 0, hb = 0, wind = null, blowT = -1, burstT = -1, wdt = 0;
   const SX = 150, ZC = 0; // (the forest set: well away from the stadium, hidden from it by the fog)
   const tmp = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3(), V2 = new THREE.Vector3();
   const q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'XZY');
@@ -4465,6 +4465,9 @@ const CUTA = (() => {
     pose(i, h, Mo) {
       if (!on || restored || !Mo || !Mo.legL) return;
       if (h === a || h === me) { Mo.neck.rotation.set(0, 0, 0); Mo.headG.rotation.set(0, 0, 0); }
+      // (v248) running and walking like people - not the match's tennis footwork
+      if (h === a && kneel < 0.999 && shot <= 4) FXK.walk(Mo, h, wdt, 1 - kneel);
+      if (h === me && (shot <= 6 || shot >= 13)) FXK.walk(Mo, h, wdt, 1, false);
       if (h === a) {
         const k = kneel;
         if (lookBack > 0) { Mo.neck.rotation.y += 0.75 * lookBack; Mo.headG.rotation.y += 0.55 * lookBack; Mo.chest.rotation.y += 0.25 * lookBack; }
@@ -4508,7 +4511,7 @@ const CUTA = (() => {
     },
     tick(dt0) {
       // slow motion as he falls
-      const slo = t > 5.45 && t < 6.15 ? 0.32 : 1, dt = dt0 * slo; t += dt;
+      const slo = t > 5.45 && t < 6.15 ? 0.32 : 1, dt = dt0 * slo; t += dt; wdt = dt;
       const c = $c(), sub = $('cutSub'), line = $('cutLine'), lt = $('cutLineT');
       const ns = t < 2.6 ? 1 : t < 3.6 ? 2 : t < 4.5 ? 3 : t < 6.6 ? 4 : t < 7.6 ? 5 : t < 8.8 ? 6 : t < 9.8 ? 7 : t < 12.6 ? 8 : t < 13.5 ? 9 : t < 14.5 ? 10 : t < 15.6 ? 11 : t < 17.0 ? 12 : t < 18.8 ? 13 : 14;
       const cutNow = ns !== shot; if (cutNow) { shot = ns; if (shot === 3 || shot === 6) { boom(0.75); shake = Math.max(shake, 0.25); } else if (shot === 11) { windOn(false); } else if (shot > 1 && shot !== 12) try { AU.whoosh(0); } catch (e) {} }
@@ -4831,7 +4834,7 @@ const CUTE = (() => {
     phone = new THREE.Group(); phone.visible = false;
     phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({ color: 0x111215, roughness: 0.4, metalness: 0.3 })));
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.142), new THREE.MeshBasicMaterial({ color: 0x9fb8d8 })); scr.position.z = 0.0052; phone.add(scr); phone.userData.scr = scr;
-    const pg = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff2010, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); phone.add(pg); phone.userData.glow = pg;
+    const pg = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: 0xff2010, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); phone.add(pg); phone.userData.glow = pg;
     scene.add(phone);
     shock = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 64), new THREE.MeshBasicMaterial({ color: 0xffe6c0, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); shock.visible = false; scene.add(shock);
     CUT_ROOTS.push(ball, halo, phone, shock);
@@ -4957,6 +4960,7 @@ const CUTE = (() => {
     },
     end() { if (!on) return; restore(); api.stop(); },
     skip() { if (on) api.end(); },
+    seek(v) { t = v; }, // (for testing)
     pose(i, h, Mo) {
       if (!on || restored || !Mo || !Mo.legL || h !== E) return;
       Mo.neck.rotation.set(0, 0, 0); Mo.headG.rotation.set(0, 0, 0);
@@ -4979,9 +4983,9 @@ const CUTE = (() => {
       // the phone held up in front of him, his head down over it
       if (phoneK > 0.001) {
         const Ar = (E.hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1;
-        eu.set(-0.95, 0, -sd * 0.3, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, phoneK);
-        eu.set(-1.45, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, phoneK); eu.set(0.2, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.hand.quaternion.slerp(q, phoneK);
-        Mo.neck.rotation.x += 0.32 * phoneK;
+        eu.set(-0.25, 0, -sd * 0.25, 'XZY'); q.setFromEuler(eu); Ar.sh.quaternion.slerp(q, phoneK); // (v248: elbow in at his side, the phone in front of his chest to read, palm up under it)
+        eu.set(-1.9, 0, 0, 'XYZ'); q.setFromEuler(eu); Ar.elbow.quaternion.slerp(q, phoneK); eu.set(0.3, sd * 1.2, 0, 'XYZ'); q.setFromEuler(eu); Ar.hand.quaternion.slerp(q, phoneK);
+        Mo.neck.rotation.x += 0.55 * phoneK;
       }
       Mo.root.updateMatrixWorld(true);
     },
@@ -5018,7 +5022,7 @@ const CUTE = (() => {
         look = shot === 7 ? 0.6 : shot === 8 ? 0.6 * (1 - seg(t, 9.75, 10.35)) : 0;
         phoneK = shot === 8 ? seg(t, 10.6, 11.6) : shot >= 9 && shot <= 12 ? 1 : shot === 13 ? 1 - seg(t, 19.7, 20.3) : 0;
         const M0 = models[HI];
-        if (phoneK > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (phone.parent !== Ar.hand) { Ar.hand.add(phone); phone.position.set(0, -0.09, 0.035); phone.rotation.set(-1.25, 0, 0); } phone.visible = true;
+        if (phoneK > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (phone.parent !== Ar.hand) { Ar.hand.add(phone); phone.position.set(-0.038, -0.095, 0); phone.rotation.set(0, -Math.PI / 2, 0); } /* (v248: in the palm, its screen up to his face) */ phone.visible = true;
           const red = seg(t, 16.85, 17.2), g = phone.userData.glow; phone.userData.scr.material.color.setRGB(0.62 + 0.38 * red, 0.72 - 0.62 * red, 0.85 - 0.8 * red); g.material.opacity = (shot === 10 ? 0.25 : red * (0.55 + 0.25 * Math.sin(t * 13))) * (shot === 13 ? 1 - seg(t, 19.7, 20.3) : 1);
           if (shot === 12 || (shot === 13 && t < 20.2)) { Ar.hand.getWorldPosition(V2); if (Math.random() < 0.95) TITAN.puff(V2.x, V2.y, V2.z, 2, 0.1, 0.9, 0.3); if (Math.random() < 0.7) TITAN.sparkle(V2.x, V2.y, V2.z, 1, 1.2); } }
         else if (phone.visible) phone.visible = false;
@@ -5079,7 +5083,7 @@ const CUTE = (() => {
       shake = Math.max(0, shake - dt0);
       if (t >= D) api.end();
     },
-    draw(vdt) { if (on && !restored && SG && models[3]) { try { syncAthlete(SG, models[3], vdt); if (t > 6.3) { FXK.stand(models[3], seg(t, 6.3, 7.2)); models[3].root.updateMatrixWorld(true); } } catch (e) {} } }, // (v247: Sungye stands once the rally's frozen)
+    draw(vdt) { if (on && !restored && SG && models[3]) { try { syncAthlete(SG, models[3], vdt); if (t > 6.3) { const mv = Math.hypot(SG.vel.x, SG.vel.z) > 0.05; if (mv) FXK.walk(models[3], SG, vdt, 1); else FXK.stand(models[3], seg(t, 6.3, 7.2)); models[3].root.updateMatrixWorld(true); } } catch (e) {} } }, // (v247: Sungye stands once the rally's frozen; v248: and steps back from the Titan with a real walk)
     camera() {
       if (restored) return;
       let roll = 0; const M0 = models[HI]; const e = edwinAt(Math.min(t, 6)), s = sungAt(t), TPx = edwinAt(6)[0] + 0.4, TPz = edwinAt(6)[1] + 2.6;
@@ -5191,8 +5195,9 @@ const FXK = (() => {
     for (const [L, sd] of [[Mo.legL, 1], [Mo.legR, -1]]) { sl(L.hip, -0.06, 0, sd * 0.08, k); sl(L.knee, 1.6, 0, 0, k); sl(L.foot, 0.35, 0, 0, k); }
     Mo.torso.rotation.x += k * (0.3 - 0.22 * (look || 0)); Mo.chest.rotation.x += k * (0.14 - 0.1 * (look || 0)); Mo.neck.rotation.x += k * (0.3 - 0.55 * (look || 0));
   }
-  // holding a phone up in front of the chest, head down over it
-  function phone(Mo, k, hand) { if (k <= 0.001) return; const Ar = (hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1; sl(Ar.sh, -0.95, 0, -sd * 0.3, k, 'XZY'); sl(Ar.elbow, -1.45, 0, 0, k); sl(Ar.hand, 0.2, 0, 0, k); Mo.neck.rotation.x += 0.36 * k; }
+  // holding a phone in front of the chest to read it: upper arm in at the side, forearm up, the hand turned palm-up
+  //  under the phone, head down over it (v248: was the arm up by the face, the phone standing out of the hand)
+  function phone(Mo, k, hand, neck) { if (k <= 0.001) return; const Ar = (hand || 1) === 1 ? Mo.armL : Mo.armR, sd = Ar === Mo.armL ? 1 : -1; sl(Ar.sh, -0.58, 0, -sd * 0.38, k, 'XZY'); sl(Ar.elbow, -1.72, 0, 0, k); sl(Ar.hand, 0.2, sd * 1.2, 0, k); Mo.neck.rotation.x += (neck === undefined ? 0.45 : neck) * k; }
   // arms down and out, fists clenched, shoulders up - the power-up stance; `back` throws the head back (the scream)
   function power(Mo, k, back, t) { if (k <= 0.001) return; for (const [Ar, sd] of [[Mo.armL, 1], [Mo.armR, -1]]) { sl(Ar.sh, 0.15, 0, sd * (0.45 + 0.25 * back), k, 'XZY'); sl(Ar.elbow, -0.55 - 0.3 * back, 0, 0, k); }
     Mo.torso.rotation.x -= (0.05 + 0.12 * back) * k; Mo.chest.rotation.x -= 0.1 * back * k; Mo.neck.rotation.x += (0.15 - 0.75 * back) * k; Mo.body.position.y -= 0.06 * k; const tr = 0.012 * k * (1 + 2 * back); Mo.chest.rotation.z += (Math.random() - 0.5) * tr; Mo.neck.rotation.y += (Math.random() - 0.5) * tr; }
@@ -5213,8 +5218,35 @@ const FXK = (() => {
     sl(Mo.armL.sh, 0.04, 0, 0.13, k, 'XZY'); sl(Mo.armL.elbow, -0.22, 0, 0, k); sl(Mo.armL.hand, 0.05, 0, 0, k);
     sl(Mo.armR.sh, 0.02, 0, -0.17, k, 'XZY'); sl(Mo.armR.elbow, -0.32, 0, 0, k); sl(Mo.armR.hand, 0.25, 0, 0, k);
   }
+  // (v248) walking - or running - like a person, for cutscenes: hips, knees and feet through a stride, the hips' rise and
+  //  fall and sway, a little twist, arms swinging against the legs. In place of the match's footwork, which is made for
+  //  tennis (split-steps, shuffles, a crouch) and read as a strange shuffle at a walk. The stride's phase is kept on the
+  //  model and moves on with the distance covered along the way he faces (backwards too), so the feet don't skate.
+  function walk(Mo, h, dt, k, arms) {
+    if (k <= 0.001 || !Mo.legL) return; k = Math.min(1, k);
+    const yaw = Mo.root.rotation.y, fv = h.vel.x * Math.sin(yaw) + h.vel.z * Math.cos(yaw), v = Math.abs(fv);
+    const r = Math.max(0, Math.min(1, (v - 2.3) / 1.6)), L = (0.95 + 0.32 * Math.min(v, 2)) * (1 - r) + (2.0 + 0.16 * v) * r; // (0 a walk ... 1 a run; one full stride, two steps)
+    const a = Math.min(1, v / 0.7); Mo.wkA = (Mo.wkA || 0) + (a - (Mo.wkA || 0)) * Math.min(1, (dt || 0) * 8); const A = Mo.wkA;
+    Mo.wkP = (Mo.wkP || 0) + Math.sign(fv) * v * (dt || 0) / L; const p = Mo.wkP * Math.PI * 2, s = Math.sin(p), c = Math.cos(p);
+    const lerp = (x, y) => x + (y - x) * r, H = lerp(0.34, 0.62) * A;
+    for (const [L2, sd, ss, cc] of [[Mo.legL, 1, s, c], [Mo.legR, -1, -s, -c]]) {
+      const swing = Math.max(0, cc), push = Math.max(0, -ss);
+      sl(L2.hip, -H * ss - lerp(0.02, 0.12) * A, 0, sd * 0.04, k);
+      sl(L2.knee, A * (lerp(0.08, 0.3) + lerp(1.0, 1.75) * swing * swing + 0.12 * Math.max(0, ss) * (1 - r)), 0, 0, k);
+      sl(L2.foot, A * (0.3 * push * push - 0.18 * swing) - 0.04, 0, 0, k);
+    }
+    Mo.body.position.y += (lerp(-0.025, -0.07) + A * lerp(0.016, 0.04) * Math.cos(2 * p) - Mo.body.position.y) * k;
+    Mo.body.position.x += (A * 0.018 * s * (1 - r) - Mo.body.position.x) * k; Mo.body.position.z *= 1 - k; Mo.body.rotation.x *= 1 - k; Mo.body.rotation.z *= 1 - k;
+    Mo.body.rotation.y += (A * 0.1 * s - Mo.body.rotation.y) * k;
+    for (const b of [Mo.torso, Mo.chest]) { b.rotation.x *= 1 - k; b.rotation.z *= 1 - k; b.rotation.y *= 1 - k; }
+    Mo.torso.rotation.x += lerp(0.04, 0.2) * A * k; Mo.chest.rotation.y += -0.16 * s * A * k; Mo.neck.rotation.x -= lerp(0.02, 0.12) * A * k;
+    if (arms === false) return;
+    const W = lerp(0.3, 0.75) * A;
+    sl(Mo.armL.sh, W * s + 0.02, 0, 0.12, k, 'XZY'); sl(Mo.armL.elbow, -lerp(0.25, 1.5) - 0.25 * Math.max(0, -s) * A * (1 - r), 0, 0, k); sl(Mo.armL.hand, 0.05, 0, 0, k);
+    sl(Mo.armR.sh, -W * s + 0.02, 0, -0.16, k, 'XZY'); sl(Mo.armR.elbow, -lerp(0.32, 1.5) - 0.25 * Math.max(0, s) * A * (1 - r), 0, 0, k); sl(Mo.armR.hand, 0.25, 0, 0, k);
+  }
   // sitting, forearms resting on the thighs, hands hanging between the knees
-  function rest(Mo, k) { if (k <= 0.001) return; for (const [Ar, sd] of [[Mo.armL, 1], [Mo.armR, -1]]) { sl(Ar.sh, -0.72, 0, -sd * 0.12, k, 'XZY'); sl(Ar.elbow, -0.95, 0, 0, k); sl(Ar.hand, 0.15, 0, 0, k); } }
+  function rest(Mo, k) { if (k <= 0.001) return; for (const [Ar, sd] of [[Mo.armL, 1], [Mo.armR, -1]]) { sl(Ar.sh, -0.72, 0, -sd * 0.12, k, 'XZY'); sl(Ar.elbow, -0.95, 0, 0, k); sl(Ar.hand, 0.4, -sd * 1.3, 0, k); } } // (v248: hands resting palm-down on the knees)
   // sunglasses on a player's face (Victor's): dark lenses in a gold frame, on the head, over the eyes
   function shades(Mo, on, make) {
     if (!Mo || !Mo.headG) return null; let g = Mo.headG.userData.shades;
@@ -5227,7 +5259,7 @@ const FXK = (() => {
       g.traverse(o => { if (o.isMesh) o.userData.noMerge = true; }); Mo.headG.add(g); Mo.headG.userData.shades = g; }
     g.visible = !!on; return g;
   }
-  return { parts, arcs, eyes, prepEyes, hairGlow, hairMesh, sit, kneel, phone, power, gesture, flick, stand, rest, shades, sl };
+  return { parts, arcs, eyes, prepEyes, hairGlow, hairMesh, sit, kneel, phone, power, gesture, flick, stand, rest, shades, walk, sl };
 })();
 // (v246) the after-effects of the newer abilities in the match, round whoever has one (either player online):
 //  Sungye's violet aura and lightning, Jehan's drifting motes of starlight, Victor's gold sparkle - a few dozen
@@ -5393,7 +5425,7 @@ function mkCut(spec) {
     pose(i, h, Mo) { if (!X.on || restored || !Mo || !Mo.legL) return; if (h === X.E || h === X.O) { try { spec.pose(X, i, h, Mo); } catch (e) {} Mo.root.updateMatrixWorld(true); } },
     draw() {},
     tick(dt0) {
-      const slo = spec.slo ? spec.slo(X.t) : 1, dt = dt0 * slo; X.t += dt; const t = X.t, D = spec.D;
+      const slo = spec.slo ? spec.slo(X.t) : 1, dt = dt0 * slo; X.t += dt; X.dt = dt; const t = X.t, D = spec.D;
       let ns = 1; while (ns <= spec.B.length && t >= spec.B[ns - 1]) ns++;
       const cutNow = ns !== X.shot; if (cutNow) { X.shot = ns; for (const i of [0, 1]) if (models[i]) models[i].rpos = null; if (ns > 1 && !(spec.quietCuts && spec.quietCuts.includes(ns))) try { AU.whoosh(0); } catch (e) {} }
       if (!restored) { sim.S.timeScale = slo; try { spec.update(X, t, dt, dt0, cutNow); } catch (e) { console.error(e); } }
@@ -5443,7 +5475,7 @@ const CUTP = {
   phone() { const g = new THREE.Group(); g.visible = false;
     g.add(new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({ color: 0x111215, roughness: 0.4, metalness: 0.3 })));
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.142), new THREE.MeshBasicMaterial({ color: 0x0a0c10 })); scr.position.z = 0.0052; g.add(scr); g.userData.scr = scr;
-    const pg = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pg); g.userData.glow = pg;
+    const pg = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pg); g.userData.glow = pg;
     scene.add(g); CUT_ROOTS.push(g); return g; },
   canvas(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t; },
 };
@@ -5519,7 +5551,7 @@ const CUTS = (() => {
       E.pos.x = hx; E.pos.z = hz; E.vel.x = (hx1 - hx) / 0.05; E.vel.z = 0; if (M0) M0.cutYaw = Math.PI / 2;
       // the phone: in his hand from S2 to S6; it lights at the buzz, cracks at 15.6
       const pk = phoneK(t);
-      if (pk > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (F.phone.parent !== Ar.hand) { Ar.hand.add(F.phone); F.phone.position.set(0, -0.09, 0.035); F.phone.rotation.set(-1.25, 0, 0); } F.phone.visible = true;
+      if (pk > 0.01 && M0) { const Ar = (E.hand || 1) === 1 ? M0.armL : M0.armR; if (F.phone.parent !== Ar.hand) { Ar.hand.add(F.phone); F.phone.position.set(-0.038, -0.095, 0); F.phone.rotation.set(0, -Math.PI / 2, 0); } /* (v248: in the palm, its screen up to his face) */ F.phone.visible = true;
         const on1 = t > 5.95, cr = t > 15.6, fl = cr ? Math.max(0, 1 - (t - 15.6) * 3) : 0;
         F.phone.userData.scr.material.color.setRGB(on1 ? 0.55 + 0.45 * fl : 0.04, on1 ? 0.7 + 0.3 * fl - (cr ? 0.35 : 0) : 0.05, on1 ? 0.95 - (cr ? 0.2 : 0) : 0.07);
         F.phone.userData.glow.material.opacity = (on1 ? (X.shot === 3 ? 0.3 : 0.12) : 0) + fl * 0.8 + (cr ? 0.15 * Math.random() : 0); }
@@ -5574,6 +5606,7 @@ const CUTS = (() => {
       Mo.neck.rotation.set(0, 0, 0); Mo.headG.rotation.set(0, 0, 0);
       const sk = sitK(t), walking = t > 18.1 && t < 19.6; // (v247: standing properly once he's up - no ready crouch, no hand reaching for a racket)
       FXK.stand(Mo, 1 - sk, true, !walking); FXK.sit(Mo, sk); FXK.rest(Mo, sk);
+      if (walking) FXK.walk(Mo, h, X.dt || 0, _cseg(t, 18.1, 18.3) * (1 - _cseg(t, 19.4, 19.6))); // (v248: a real walk)
       if (sk > 0.5 && t < 3.9) { Mo.torso.rotation.x += 0.22 * sk + 0.03 * Math.sin(t * 2.6); Mo.neck.rotation.x += 0.35 * sk; } // (head down, getting his breath back)
       FXK.phone(Mo, phoneK(t), h.hand || 1); if (t > 12.4 && t < 15.0) Mo.neck.rotation.x -= 0.18 * _cseg(t, 12.4, 13.2); // (he looks up from it, slowly)
       if (t > 15.0 && t < 16.8) { const tr = 0.02 * _cseg(t, 15, 15.6); Mo.chest.rotation.z += (Math.random() - 0.5) * tr; } // (shaking)
@@ -6088,7 +6121,7 @@ function netCutLive(rdt, now) {
   if (NET.role === 'host') { netHostPre(now); CUT.tick(rdt); netHostPost(now); netCutHost(); }
   else { netGuestRx(now); if (NET.buf.length > 30) NET.buf.splice(0, NET.buf.length - 12); CUT.tick(rdt); netGuestSend(now); }
 }
-window.__nightCut = CUT; window.__perk = PERK; window.__cutk = CUTK; window.__cutSkip = () => cutSkipPress(); // (for testing)
+window.__nightCut = CUT; window.__cute = CUTE; window.__perk = PERK; window.__cutk = CUTK; window.__cutSkip = () => cutSkipPress(); // (for testing)
 window.__warden = TITAN; Object.defineProperty(window, '__models', { get: () => models }); // (for testing)
 const H = {
   // (v233) Saayan's summon: the prompt, then Ansh's entrance

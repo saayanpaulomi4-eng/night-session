@@ -2,6 +2,25 @@
 
 Game: https://claude.ai/artifact/DoEPww8UGhFNTtjxJLd8Q2 · Website (online play): https://saayanpaulomi4-eng.github.io/night-session/ · Old versions archive: https://claude.ai/artifact/YbzdonpCqyYwxsQmNwPbdf · Source: github.com/saayanpaulomi4-eng/night-session
 
+## v248 — Cutscenes: people walk and run like people, and hold their phones properly
+**Walking and running.** In cutscenes, people walked and ran with the match's tennis footwork: split-steps, shuffles, a crouch. At a walk that looked like a strange shuffle.
+- They now use a real stride:
+  - The hips swing each leg through, and the knee bends as the leg comes forward and straightens to land.
+  - The foot pushes off behind.
+  - The hips rise and fall, sway and twist a little, and the arms swing against the legs.
+- The stride keeps pace with the distance covered, so the feet don't slide, and it works walking backwards too.
+- At speed it becomes a run: longer strides, knees driving higher, arms bent and pumping, leaning forward.
+- **Ansh's chase:** Ansh runs (and staggers) and Saayan walks after him with it.
+- **Sungye:** walks from his bench out onto the court with it.
+- **Edwin's cutscene:** Sungye steps back from the Titan with it.
+
+**Holding the phone.** The phone stood upright, 9 cm off the side of the hand, with the arm raised by the face.
+- Now it lies in the palm with its screen up to his eyes, the fingers round its top edge.
+- **Sungye on the bench:** the hand is turned palm-up under it in front of his chest, his head down over it. His other hand rests palm-down on his knee.
+- **Edwin, standing:** his elbow is in at his side and the phone is in front of his chest.
+- From his own eyes (Sungye's shot looking down at the phone) you see the lit screen in his palm.
+- The glow round the phone is smaller, no longer a big pink disc.
+
 ## v247 — Cutscenes online for both players (skip by vote), proper poses, bigger cutscenes, Victor's new Jackpot
 **Online cutscenes:**
 - When a custom player's power switches on in an online match (Sungye, Jehan, Victor, Edwin), **both players see the cutscene**. It plays a moment after the current point ends, because a ball frozen mid-flight on two screens would come apart. The power itself switches on straight away.
